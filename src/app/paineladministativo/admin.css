@@ -4590,3 +4590,566 @@
   .sp-cards-grid { grid-template-columns: 1fr; }
   .sp-current-quota-pill { white-space: normal; }
 }
+
+
+/* Garante barra de progresso do limite funcionando tanto com <span> quanto com <i> */
+.admin-limit-bar span,
+.admin-limit-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f59e0b, #f25c05);
+}
+.admin-limit-banner.is-reached .admin-limit-bar span,
+.admin-limit-banner.is-reached .admin-limit-bar i {
+  background: #dc2626;
+}
+
+/* =========================================================
+   MODO ESCURO — CORREÇÃO COMPLETA DO PAINEL ADMINISTRATIVO
+   ========================================================= */
+html[data-theme='dark'] .admin-shell {
+  background: #130d12;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .admin-sidebar {
+  background: linear-gradient(180deg, #191118 0%, #140d13 100%);
+  border-right-color: #342533;
+}
+html[data-theme='dark'] .admin-store-picker {
+  background: #241923;
+  border-color: #3b2a3a;
+}
+html[data-theme='dark'] .admin-store-picker select,
+html[data-theme='dark'] .admin-store-name strong {
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-sidebar nav button:not(.active):hover {
+  background: #281c27;
+}
+html[data-theme='dark'] .admin-nav-badge {
+  background: #2e202d;
+  color: #e4cde2;
+}
+html[data-theme='dark'] .admin-topbar {
+  background: rgba(23, 16, 22, 0.94);
+  border-bottom-color: #342533;
+}
+html[data-theme='dark'] .admin-topbar .button {
+  border-color: #ff6914;
+  color: #ff8c47;
+  background: #241923;
+}
+html[data-theme='dark'] .admin-notification i {
+  border-color: #171016;
+}
+html[data-theme='dark'] .admin-profile > span {
+  background: #2e202d;
+  color: #ff9c66;
+}
+
+/* Visão geral — KPIs com gradientes */
+html[data-theme='dark'] .admin-stat,
+html[data-theme='dark'] .admin-card,
+html[data-theme='dark'] .admin-quick-actions > button {
+  background: #1b131a;
+  border-color: #342533;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .admin-stat.is-revenue {
+  background: linear-gradient(145deg, rgba(22, 163, 74, 0.16) 0%, #1b131a 100%);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+html[data-theme='dark'] .admin-stat.is-revenue > span {
+  background: rgba(22, 163, 74, 0.22);
+  color: #6ee79c;
+}
+html[data-theme='dark'] .admin-stat.is-revenue strong {
+  color: #6ee79c;
+}
+html[data-theme='dark'] .admin-stat.is-pending {
+  background: linear-gradient(145deg, rgba(255, 105, 20, 0.16) 0%, #1b131a 100%);
+  border-color: rgba(255, 138, 61, 0.42);
+}
+html[data-theme='dark'] .admin-stat.is-pending > span {
+  background: rgba(255, 105, 20, 0.22);
+  color: #ff9c66;
+}
+html[data-theme='dark'] .admin-stat.is-pending strong {
+  color: #ff9c66;
+}
+html[data-theme='dark'] .admin-stat.is-cancelled {
+  background: linear-gradient(145deg, rgba(225, 29, 72, 0.16) 0%, #1b131a 100%);
+  border-color: rgba(251, 113, 133, 0.38);
+}
+html[data-theme='dark'] .admin-stat.is-cancelled > span {
+  background: rgba(225, 29, 72, 0.22);
+  color: #fda4af;
+}
+html[data-theme='dark'] .admin-stat.is-cancelled strong {
+  color: #fda4af;
+}
+html[data-theme='dark'] .admin-stat.is-rating {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.16) 0%, #1b131a 100%);
+  border-color: rgba(251, 191, 36, 0.38);
+}
+html[data-theme='dark'] .admin-stat.is-rating > span {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+html[data-theme='dark'] .admin-stat.is-rating strong {
+  color: #fcd34d;
+}
+html[data-theme='dark'] .admin-chart-empty {
+  background: rgba(27, 19, 26, 0.92);
+  color: #b8a3b6;
+}
+
+/* Pedidos — filtros, busca, KPIs e cards */
+html[data-theme='dark'] .orders-period-pills button,
+html[data-theme='dark'] .orders-status-pills button {
+  background: #241923;
+  color: #e6d5e4;
+  border-color: #3d2c3c;
+}
+html[data-theme='dark'] .orders-period-pills button:hover,
+html[data-theme='dark'] .orders-status-pills button:hover {
+  border-color: #ff6914;
+  color: #ff9c66;
+}
+html[data-theme='dark'] .orders-period-pills button.active,
+html[data-theme='dark'] .orders-status-pills button.active {
+  background: #ff5900;
+  border-color: #ff5900;
+  color: #ffffff;
+}
+html[data-theme='dark'] .orders-custom-dates {
+  background: #221721;
+  border-color: #382837;
+}
+html[data-theme='dark'] .orders-custom-dates input,
+html[data-theme='dark'] .orders-search-input input {
+  background: #241923;
+  border-color: #463244;
+  color: #ffffff;
+}
+html[data-theme='dark'] .orders-search-input input::placeholder {
+  color: #9e879c;
+}
+html[data-theme='dark'] .orders-kpi-card {
+  background: #1b131a;
+  border-color: #362735;
+  color: #f6edf4;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+html[data-theme='dark'] .orders-kpi-card strong {
+  color: #ffffff;
+}
+html[data-theme='dark'] .orders-kpi-card span,
+html[data-theme='dark'] .orders-kpi-card small {
+  color: #b8a3b6;
+}
+html[data-theme='dark'] .orders-kpi-icon {
+  background: #2c1f2b;
+  color: #e4cde2;
+}
+html[data-theme='dark'] .orders-kpi-card.is-revenue {
+  background: linear-gradient(145deg, rgba(22, 163, 74, 0.16) 0%, #1b131a 100%);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+html[data-theme='dark'] .orders-kpi-card.is-revenue .orders-kpi-icon {
+  background: rgba(22, 163, 74, 0.22);
+  color: #6ee79c;
+}
+html[data-theme='dark'] .orders-kpi-card.is-revenue strong {
+  color: #6ee79c;
+}
+html[data-theme='dark'] .orders-kpi-card.is-pending {
+  background: linear-gradient(145deg, rgba(255, 105, 20, 0.16) 0%, #1b131a 100%);
+  border-color: rgba(255, 138, 61, 0.42);
+}
+html[data-theme='dark'] .orders-kpi-card.is-pending .orders-kpi-icon {
+  background: rgba(255, 105, 20, 0.22);
+  color: #ff9c66;
+}
+html[data-theme='dark'] .orders-kpi-card.is-pending strong {
+  color: #ff9c66;
+}
+html[data-theme='dark'] .orders-kpi-card.is-cancelled {
+  background: linear-gradient(145deg, rgba(225, 29, 72, 0.16) 0%, #1b131a 100%);
+  border-color: rgba(251, 113, 133, 0.38);
+}
+html[data-theme='dark'] .orders-kpi-card.is-cancelled .orders-kpi-icon {
+  background: rgba(225, 29, 72, 0.22);
+  color: #fda4af;
+}
+html[data-theme='dark'] .orders-kpi-card.is-cancelled strong {
+  color: #fda4af;
+}
+html[data-theme='dark'] .orders-kpi-card.is-rating {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.16) 0%, #1b131a 100%);
+  border-color: rgba(251, 191, 36, 0.38);
+}
+html[data-theme='dark'] .orders-kpi-card.is-rating .orders-kpi-icon {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+html[data-theme='dark'] .orders-kpi-card.is-rating strong {
+  color: #fcd34d;
+}
+html[data-theme='dark'] .order-card.is-cancelled {
+  background: rgba(225, 29, 72, 0.08);
+  border-color: rgba(251, 113, 133, 0.35);
+}
+html[data-theme='dark'] .order-customer-name {
+  color: #ffffff;
+}
+html[data-theme='dark'] .order-customer-address {
+  color: #b8a3b6;
+}
+html[data-theme='dark'] .order-status-pill {
+  background: #2c1f2b;
+  color: #e6d0ea;
+}
+html[data-theme='dark'] .order-status-pill.status-cancelled {
+  background: rgba(225, 29, 72, 0.2);
+  color: #fda4af;
+}
+html[data-theme='dark'] .order-timers {
+  border-bottom-color: #342533;
+  color: #b8a3b6;
+}
+html[data-theme='dark'] .order-whatsapp-highlight {
+  background: linear-gradient(90deg, rgba(22, 163, 74, 0.18) 0%, rgba(22, 163, 74, 0.08) 100%);
+  border-color: rgba(74, 222, 128, 0.45);
+}
+html[data-theme='dark'] .order-wa-text small {
+  color: #86efac;
+}
+html[data-theme='dark'] .order-wa-text strong {
+  color: #ffffff;
+}
+html[data-theme='dark'] .order-wa-mini-btn {
+  background: #1b131a;
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #86efac;
+}
+html[data-theme='dark'] .order-wa-mini-btn:hover {
+  background: rgba(22, 163, 74, 0.25);
+}
+html[data-theme='dark'] .order-wa-mini-btn.is-chat {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+html[data-theme='dark'] .order-evaluated-badge,
+html[data-theme='dark'] .order-review-quote {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fde68a;
+}
+html[data-theme='dark'] .share-logo-banner {
+  background: #241923;
+  border-color: #3e2d3d;
+}
+html[data-theme='dark'] .share-logo-copy strong {
+  color: #ffffff;
+}
+html[data-theme='dark'] .share-logo-copy small {
+  color: #b8a3b6;
+}
+html[data-theme='dark'] .share-status-option {
+  background: #241923;
+  border-color: #3e2d3d;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .share-status-option:hover,
+html[data-theme='dark'] .share-status-option.selected {
+  background: rgba(22, 163, 74, 0.16);
+  border-color: #4ade80;
+}
+html[data-theme='dark'] .share-status-icon {
+  background: #1b131a;
+  border-color: #3e2d3d;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .share-message-preview textarea,
+html[data-theme='dark'] .edit-order-item-row input {
+  background: #241923;
+  border-color: #463244;
+  color: #ffffff;
+}
+html[data-theme='dark'] .edit-order-items,
+html[data-theme='dark'] .edit-order-totals {
+  background: #241923;
+  border-color: #3e2d3d;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .edit-order-totals > div {
+  color: #b8a3b6;
+}
+html[data-theme='dark'] .edit-order-totals strong {
+  color: #ffffff;
+}
+
+/* Formulários — Restaurante, Banner, Produto, Pagamentos e Entrega */
+html[data-theme='dark'] .admin-field input,
+html[data-theme='dark'] .admin-field select,
+html[data-theme='dark'] .admin-field textarea,
+html[data-theme='dark'] .admin-inline-add > input,
+html[data-theme='dark'] .admin-extras input,
+html[data-theme='dark'] .admin-hours input,
+html[data-theme='dark'] .admin-meal-link-box input {
+  background: #241923;
+  border-color: #463244;
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-field select option {
+  background: #1b131a;
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-field input::placeholder,
+html[data-theme='dark'] .admin-field textarea::placeholder,
+html[data-theme='dark'] .admin-inline-add > input::placeholder {
+  color: #9e879c;
+}
+html[data-theme='dark'] .admin-slug {
+  border-color: #463244;
+  background: #241923;
+}
+html[data-theme='dark'] .admin-slug > span {
+  background: #2e202d;
+  color: #cdb8cb;
+}
+html[data-theme='dark'] .admin-slug > input {
+  background: #241923;
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-divider {
+  background: #342533;
+}
+html[data-theme='dark'] .admin-upload-image {
+  background: #261a25;
+}
+html[data-theme='dark'] .admin-toggle-title {
+  background: #261a25;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .admin-toggle-title.bordered {
+  background: #241923;
+  border-color: #3e2d3d;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .admin-toggle-title strong {
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-toggle-title small {
+  color: #b8a3b6;
+}
+html[data-theme='dark'] .admin-area-tags > span {
+  background: #2b1e2a;
+  border: 1px solid #443143;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .admin-schedule-live-pill.is-open {
+  background: rgba(22, 163, 74, 0.18);
+  border-color: rgba(74, 222, 128, 0.4);
+  color: #86efac;
+}
+html[data-theme='dark'] .admin-schedule-live-pill.is-closed {
+  background: #261a25;
+  border-color: #3e2d3d;
+  color: #cdb8cb;
+}
+
+/* Prévia no aplicativo (Restaurante) */
+html[data-theme='dark'] .admin-phone {
+  background: #181017;
+  border-color: #483346;
+}
+html[data-theme='dark'] .admin-phone-body {
+  background: #1d141c;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .admin-phone-body h3 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-phone-body p {
+  color: #b8a3b6;
+}
+html[data-theme='dark'] .admin-phone-body > .food-image {
+  border-color: #1d141c;
+}
+html[data-theme='dark'] .admin-status {
+  background: #2c1f2b;
+  color: #e6d0ea;
+}
+html[data-theme='dark'] .admin-status.green {
+  background: rgba(22, 163, 74, 0.2);
+  color: #86efac;
+}
+
+/* Banner promocional — caixa de especificações e link */
+html[data-theme='dark'] .admin-banner-specs-box {
+  background: linear-gradient(135deg, rgba(255, 105, 20, 0.14) 0%, #241923 100%);
+  border-color: rgba(255, 138, 61, 0.38);
+}
+html[data-theme='dark'] .admin-banner-specs-box h4 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-banner-specs-box ul {
+  color: #dfd0dc;
+}
+html[data-theme='dark'] .admin-banner-specs-box code {
+  background: #161016;
+  border-color: #463244;
+  color: #ff9c66;
+}
+html[data-theme='dark'] .admin-meal-link-box {
+  background: #241923;
+  border-color: #3e2d3d;
+  color: #e6d5e4;
+}
+
+/* Cardápio — contadores, busca, limite e paginação */
+html[data-theme='dark'] .admin-counts > span {
+  background: #241923;
+  border: 1px solid #3c2b3b;
+  color: #e6d5e4;
+}
+html[data-theme='dark'] .admin-counts > span b {
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-menu-search > label,
+html[data-theme='dark'] .admin-menu-search select {
+  background: #241923;
+  border-color: #463244;
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-menu-search input {
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-limit-banner {
+  background: linear-gradient(90deg, #241824 0%, #1d141c 100%);
+  border-color: #423041;
+}
+html[data-theme='dark'] .admin-limit-banner.is-reached {
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.18) 0%, rgba(242, 92, 5, 0.14) 100%);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+html[data-theme='dark'] .admin-limit-icon {
+  background: #2e202d;
+  border-color: #4a3548;
+  color: #ff9c66;
+}
+html[data-theme='dark'] .admin-limit-copy strong {
+  color: #ffffff;
+}
+html[data-theme='dark'] .admin-limit-banner.is-reached .admin-limit-copy strong {
+  color: #fca5a5;
+}
+html[data-theme='dark'] .admin-limit-copy small {
+  color: #c4afc2;
+}
+html[data-theme='dark'] .admin-limit-bar {
+  background: #362635;
+}
+html[data-theme='dark'] .admin-pagination > button {
+  background: #241923;
+  color: #f6edf4;
+}
+
+/* Serviços e Planos (novo layout) */
+html[data-theme='dark'] .sp-persuasive-strip {
+  background: linear-gradient(90deg, rgba(255, 105, 20, 0.15) 0%, #231822 100%);
+  border-color: rgba(255, 138, 61, 0.38);
+}
+html[data-theme='dark'] .sp-persuasive-left {
+  color: #e6d5e4;
+}
+html[data-theme='dark'] .sp-persuasive-left strong {
+  color: #ffb17a;
+}
+html[data-theme='dark'] .sp-current-quota-pill {
+  background: #3a1228;
+  border: 1px solid #6b264d;
+  color: #ffffff;
+}
+html[data-theme='dark'] .sp-section-heading h2 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .sp-offer-card {
+  background: #1b131a;
+  border-color: #3a2a38;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34);
+}
+html[data-theme='dark'] .sp-offer-card:hover {
+  border-color: #ff7a33;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+html[data-theme='dark'] .sp-offer-card.is-featured {
+  border-color: #ff6914;
+  background: linear-gradient(180deg, #271923 0%, #1b131a 65%);
+}
+html[data-theme='dark'] .sp-offer-card:not(.is-featured) .sp-card-ribbon {
+  background: #3d142b;
+  border: 1px solid #642547;
+}
+html[data-theme='dark'] .sp-icon-box {
+  background: rgba(255, 105, 20, 0.16);
+  color: #ff8c47;
+}
+html[data-theme='dark'] .sp-card-head h3 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .sp-card-desc {
+  color: #c4afc2;
+}
+html[data-theme='dark'] .sp-card-benefits li {
+  color: #e6d7e4;
+}
+html[data-theme='dark'] .sp-card-benefits li svg {
+  color: #4ade80;
+}
+html[data-theme='dark'] .sp-card-footer {
+  border-top-color: #3a2a38;
+}
+html[data-theme='dark'] .sp-price-wrap strong {
+  color: #ffffff;
+}
+html[data-theme='dark'] .sp-price-wrap small {
+  color: #b8a3b6;
+}
+html[data-theme='dark'] .sp-coming-soon-modal h2 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .sp-modal-tag {
+  background: #2c1e2b;
+  color: #e4cde2;
+}
+html[data-theme='dark'] .sp-modal-subtext {
+  color: #c4afc2;
+}
+
+/* Telas de Login e Cadastro no Modo Escuro */
+html[data-theme='dark'] .auth-page-shell,
+html[data-theme='dark'] .auth-form-pane {
+  background: #130d12;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .auth-topbar {
+  background: #191118;
+  border-bottom-color: #342533;
+}
+html[data-theme='dark'] .auth-section-title h2 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .auth-section-title span {
+  background: #342533;
+}
+html[data-theme='dark'] .auth-field input,
+html[data-theme='dark'] .auth-field select {
+  background: #241923;
+  border-color: #463244;
+  color: #ffffff;
+}
