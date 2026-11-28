@@ -881,3 +881,31 @@ html[data-theme='dark'] .rest-faq-card {
   background: #1b131a;
   border-color: #362735;
 }
+
+
+/* Complemento Modo Escuro — Para Restaurantes (lista de vantagens e faixa 3 passos) */
+html[data-theme='dark'] .rest-feature-list li h3,
+html[data-theme='dark'] .rest-step-item h3 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .rest-feature-list li p,
+html[data-theme='dark'] .rest-step-item p {
+  color: #d3c0d1;
+}
+html[data-theme='dark'] .rest-feature-list li p strong {
+  color: #ffffff;
+}
+html[data-theme='dark'] .rest-feature-icon {
+  background: #2b1d2a;
+  border: 1px solid #453043;
+}
+html[data-theme='dark'] .rest-steps-band {
+  background: #1d131c;
+  border-top: 1px solid #322230;
+  border-bottom: 1px solid #322230;
+}
+html[data-theme='dark'] .rest-step-circle,
+html[data-theme='dark'] .rest-step-icon {
+  background: #2b1d2a;
+  border: 1.5px solid #453043;
+}

@@ -749,3 +749,44 @@ html[data-theme='dark'] .uniform-meal-card .meal-old-price,
 html[data-theme='dark'] .old-price {
   color: #b8a3b6 !important;
 }
+
+
+/* Buscas — barra de filtros e faixa de resultados */
+html[data-theme='dark'] .buscas-filter-wrap {
+  background: #130d12 !important;
+}
+html[data-theme='dark'] .buscas-filter-bar {
+  background: #1d131c !important;
+  border: 1px solid #3a2a38 !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+}
+html[data-theme='dark'] .buscas-filter-field label {
+  color: #e6d5e4 !important;
+}
+html[data-theme='dark'] .buscas-select-box,
+html[data-theme='dark'] .buscas-search-box,
+html[data-theme='dark'] .buscas-search-field > div {
+  background: #251a24 !important;
+  border-color: #463244 !important;
+  color: #ffffff !important;
+}
+html[data-theme='dark'] .buscas-select-box select,
+html[data-theme='dark'] .buscas-search-field input {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+html[data-theme='dark'] .buscas-select-box select option {
+  background: #1b131a;
+  color: #ffffff;
+}
+html[data-theme='dark'] .buscas-search-field input::placeholder {
+  color: #9e879c !important;
+}
+html[data-theme='dark'] .buscas-results-band {
+  background: #1d131c !important;
+  border-top: 1px solid #322230;
+  border-bottom: 1px solid #322230;
+}
+html[data-theme='dark'] .buscas-results-subtitle {
+  color: #cbb7c9 !important;
+}
