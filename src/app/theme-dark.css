@@ -654,3 +654,98 @@ html[data-theme='dark'] .support-bubble {
   border-color: var(--line) !important;
   color: var(--plum) !important;
 }
+
+
+/* ==========================================================================
+   MODO ESCURO — CORREÇÃO COMPLETA DAS PÁGINAS PÚBLICAS (Home, Buscas, Loja)
+   ========================================================================== */
+html[data-theme='dark'] .home-landing-shell,
+html[data-theme='dark'] .home-cravings-section,
+html[data-theme='dark'] .buscas-page,
+html[data-theme='dark'] .buscas-section,
+html[data-theme='dark'] .buscas-results-section,
+html[data-theme='dark'] .buscas-categories-section {
+  background: #130d12 !important;
+  color: #f6edf4 !important;
+}
+
+html[data-theme='dark'] .home-section-heading {
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .home-steps-section {
+  background: #1d131c !important;
+  border-top: 1px solid #322230;
+  border-bottom: 1px solid #322230;
+}
+
+html[data-theme='dark'] .home-step-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme='dark'] .home-step-circle {
+  background: #2b1d2a !important;
+  border: 1.5px solid #453043 !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme='dark'] .home-step-text {
+  color: #f7edf5 !important;
+}
+
+html[data-theme='dark'] .home-step-chevron {
+  color: #ff7a2e !important;
+}
+
+/* Explorar / Buscas */
+html[data-theme='dark'] .catalog-filters-card,
+html[data-theme='dark'] .empty-catalog-card,
+html[data-theme='dark'] .buscas-store-card,
+html[data-theme='dark'] .buscas-filters-bar,
+html[data-theme='dark'] .buscas-filter-card {
+  background: #1b131a !important;
+  border-color: #362735 !important;
+  color: #f6edf4 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34) !important;
+}
+
+html[data-theme='dark'] .catalog-search-input input,
+html[data-theme='dark'] .buscas-search-input input,
+html[data-theme='dark'] .buscas-filter-select select {
+  background: #241923 !important;
+  border-color: #463244 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .buscas-store-body h3 {
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .buscas-store-meta {
+  color: #c2aec0 !important;
+}
+
+html[data-theme='dark'] .buscas-store-rating {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.38) !important;
+  color: #fde68a !important;
+}
+
+/* Página do Restaurante / Cardápio */
+html[data-theme='dark'] .store-city-inline,
+html[data-theme='dark'] .store-rating-inline,
+html[data-theme='dark'] .store-open-pill {
+  color: #d8c5d6 !important;
+}
+
+html[data-theme='dark'] .uniform-meal-card.is-promo-card {
+  background: linear-gradient(180deg, #2b1a18 0%, #1c131b 100%) !important;
+  border-color: rgba(242, 92, 5, 0.65) !important;
+}
+
+html[data-theme='dark'] .uniform-meal-card .meal-old-price,
+html[data-theme='dark'] .old-price {
+  color: #b8a3b6 !important;
+}

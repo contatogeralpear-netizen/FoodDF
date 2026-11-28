@@ -257,3 +257,40 @@
     padding: 24px 20px;
   }
 }
+
+
+/* Modo Escuro — Páginas Institucionais e Guias */
+html[data-theme='dark'] .institutional-wrapper {
+  background: #130d12;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .institutional-header {
+  background: rgba(20, 13, 19, 0.94);
+  border-bottom-color: #342533;
+}
+html[data-theme='dark'] .institutional-brand,
+html[data-theme='dark'] .institutional-title,
+html[data-theme='dark'] .institutional-content h2,
+html[data-theme='dark'] .institutional-content h3,
+html[data-theme='dark'] .institutional-faq-item h3 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .institutional-nav a,
+html[data-theme='dark'] .institutional-breadcrumbs span,
+html[data-theme='dark'] .institutional-lead,
+html[data-theme='dark'] .institutional-content,
+html[data-theme='dark'] .institutional-faq-item p {
+  color: #d3c0d1;
+}
+html[data-theme='dark'] .institutional-content h2 {
+  border-bottom-color: #342533;
+}
+html[data-theme='dark'] .institutional-card-box,
+html[data-theme='dark'] .institutional-faq-item {
+  background: #1b131a;
+  border-color: #362735;
+}
+html[data-theme='dark'] .institutional-highlight-box {
+  background: rgba(255, 105, 20, 0.14);
+  color: #ffe3d1;
+}

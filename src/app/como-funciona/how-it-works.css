@@ -108,3 +108,27 @@
     font-size: 14.5px;
   }
 }
+
+
+/* Modo Escuro — Página Como Funciona */
+html[data-theme='dark'] .how-faq-section {
+  background: #130d12;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .how-faq-item {
+  background: #1b131a;
+  border-color: #362735;
+}
+html[data-theme='dark'] .how-faq-item:hover {
+  border-color: #ff6914;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+}
+html[data-theme='dark'] .how-faq-text h3 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .how-faq-text p {
+  color: #d5c2d3;
+}
+html[data-theme='dark'] .home-nav-link.is-active {
+  color: #ff7a2e;
+}

@@ -841,3 +841,43 @@
     padding: 46px 0 52px;
   }
 }
+
+
+/* Modo Escuro — Página Para Restaurantes */
+html[data-theme='dark'] .rest-page,
+html[data-theme='dark'] .rest-appetite-section,
+html[data-theme='dark'] .rest-middle-zone {
+  background: #130d12;
+  color: #f6edf4;
+}
+html[data-theme='dark'] .rest-page .site-global-footer {
+  border-top-color: #2b1d2a;
+}
+html[data-theme='dark'] .rest-display-heading {
+  color: #ffffff;
+}
+html[data-theme='dark'] .rest-appetite-lead,
+html[data-theme='dark'] .rest-benefit-text p,
+html[data-theme='dark'] .rest-step-body p,
+html[data-theme='dark'] .rest-panel-text p,
+html[data-theme='dark'] .rest-faq-card p {
+  color: #d3c0d1;
+}
+html[data-theme='dark'] .rest-benefit-text h3,
+html[data-theme='dark'] .rest-step-body h3,
+html[data-theme='dark'] .rest-faq-card h3 {
+  color: #ffffff;
+}
+html[data-theme='dark'] .rest-steps-section {
+  background: #1d131c;
+  border-top: 1px solid #322230;
+  border-bottom: 1px solid #322230;
+}
+html[data-theme='dark'] .rest-panel-card {
+  background: #231622;
+  border: 1px solid #3c2a3a;
+}
+html[data-theme='dark'] .rest-faq-card {
+  background: #1b131a;
+  border-color: #362735;
+}
