@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { ArrowRight, ChevronRight, Menu, Plus, Search, ShoppingBag } from 'lucide-react';
 import SiteFooter from '@/components/footer';
+import ThemeToggle from '@/components/theme-toggle';
 import { isFreePromotionActive } from '@/lib/promotion';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
 import './restaurant-landing.css';
@@ -222,6 +223,7 @@ export default function RestaurantsLanding() {
           </div>
 
           <div className="rest-topbar-right">
+            <ThemeToggle variant="pill" />
             <a className="rest-login-link" href="/painel">
               Entrar
             </a>

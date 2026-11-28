@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import SiteFooter from './footer';
+import ThemeToggle from './theme-toggle';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowRight, Bike, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Copy, CreditCard, Flame, Info, LoaderCircle, MapPin, MessageCircle, Minus, Banknote, Pencil, Plus, QrCode, Search, ShieldCheck, ShoppingBag, Sparkles, Star, Store, Trash2, Truck, UserRound, UtensilsCrossed, X, CheckCircle2, Share2 } from 'lucide-react';
@@ -277,6 +278,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
           <a className="home-nav-link" href="/para-restaurantes">Para restaurantes</a>
         </nav>
         <div className="home-topbar-actions">
+          <ThemeToggle variant="pill" />
           <button className="home-location-pill" type="button" onClick={() => setLocation(true)} aria-label={`Localização atual: ${city || 'Brasília'}, ${state}. Clique para alterar`}>
             <MapPin size={17} strokeWidth={2.4} />
             <span>{city || 'Brasília'} · {state}</span>

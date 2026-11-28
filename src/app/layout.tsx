@@ -5,6 +5,7 @@ import CookieConsent from '@/components/cookie-consent';
 import './globals.css';
 import './discovery.css';
 import './support.css';
+import './theme-dark.css';
 
 const nunito = Nunito_Sans({ subsets: ['latin'], display: 'swap', variable: '--font-nunito' });
 const fraunces = Fraunces({ subsets: ['latin'], display: 'swap', variable: '--font-fraunces', axes: ['SOFT', 'WONK', 'opsz'] });
@@ -59,10 +60,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="pt-BR" className={`${nunito.variable} ${fraunces.variable}`}>
+    <html lang="pt-BR" className={`${nunito.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <head>
         <meta name="view-transition" content="same-origin" />
         <style>{'@view-transition { navigation: auto; }'}</style>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('fooddf-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationSchema, webSiteSchema]).replace(/</g, '\\u003c') }}

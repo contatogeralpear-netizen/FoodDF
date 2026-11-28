@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { ArrowRight, ChevronDown, ChevronRight, ChevronUp, MapPin, X } from 'lucide-react';
 import SiteFooter from '@/components/footer';
+import ThemeToggle from '@/components/theme-toggle';
 import { states } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
 
@@ -140,6 +141,7 @@ export default function HowItWorksClient({ faqs }: { faqs: readonly FaqItem[] })
             </a>
           </nav>
           <div className="home-topbar-actions">
+            <ThemeToggle variant="pill" />
             <button
               className="home-location-pill"
               type="button"

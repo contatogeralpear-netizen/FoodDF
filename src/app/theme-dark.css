@@ -1,0 +1,656 @@
+/* ==========================================================================
+   FOODDF — Modo Claro / Escuro (Botão + Paleta Escura Completa)
+   ========================================================================== */
+
+/* Botão alternador Claro / Escuro */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #e9dce5);
+  background: #ffffff;
+  color: var(--plum, #38102f);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 8px rgba(56, 16, 47, 0.06);
+}
+
+.theme-toggle-btn.is-icon {
+  width: 40px;
+  padding: 0;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--orange, #ff5900);
+  color: var(--orange, #ff5900);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(255, 89, 0, 0.14);
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--orange, #ff5900);
+}
+
+.theme-toggle-label {
+  line-height: 1;
+}
+
+@media (max-width: 720px) {
+  .theme-toggle-btn.is-pill {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+  }
+  .theme-toggle-btn.is-pill .theme-toggle-label {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   MODO ESCURO — Variáveis e Superfícies Globais
+   ========================================================================== */
+html[data-theme='dark'] {
+  --orange: #ff6914;
+  --orange-dark: #ff5200;
+  --plum: #f6edf4;
+  --muted: #b8a3b6;
+  --cream: #130d12;
+  --lavender: #221721;
+  --line: #342533;
+  --surface-1: #1b131a;
+  --surface-2: #241923;
+  --surface-3: #2e202c;
+  --surface-elevated: #271c26;
+  --text-strong: #ffffff;
+  --text-body: #dfd0dc;
+  --text-soft: #b8a3b6;
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] body {
+  background: var(--cream);
+  color: var(--plum);
+}
+
+/* Botão do tema no escuro */
+html[data-theme='dark'] .theme-toggle-btn {
+  background: var(--surface-2);
+  border-color: #463244;
+  color: #f8eef6;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .theme-toggle-btn:hover {
+  background: var(--surface-3);
+  border-color: var(--orange);
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .theme-toggle-icon {
+  color: #ffb830;
+}
+
+/* Cabeçalhos públicos */
+html[data-theme='dark'] .header,
+html[data-theme='dark'] .home-topbar,
+html[data-theme='dark'] .rest-topbar,
+html[data-theme='dark'] .instit-header {
+  background: rgba(20, 13, 19, 0.92) !important;
+  border-bottom-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .home-topbar-divider,
+html[data-theme='dark'] .rest-topbar-divider {
+  background: var(--line) !important;
+}
+
+html[data-theme='dark'] .home-nav-link,
+html[data-theme='dark'] .header-nav-link,
+html[data-theme='dark'] .rest-topbar-nav a,
+html[data-theme='dark'] .rest-login-link,
+html[data-theme='dark'] .instit-header a {
+  color: #ebdceb !important;
+}
+
+html[data-theme='dark'] .home-nav-link:hover,
+html[data-theme='dark'] .home-nav-link.is-active,
+html[data-theme='dark'] .header-nav-link:hover,
+html[data-theme='dark'] .rest-topbar-nav a:hover,
+html[data-theme='dark'] .rest-login-link:hover {
+  color: var(--orange) !important;
+  background: rgba(255, 105, 20, 0.12) !important;
+}
+
+html[data-theme='dark'] .home-location-pill {
+  background: var(--surface-2) !important;
+  border-color: #463244 !important;
+  color: #f6edf4 !important;
+}
+
+html[data-theme='dark'] .home-location-pill:hover {
+  background: var(--surface-3) !important;
+  border-color: var(--orange) !important;
+}
+
+/* Home, descoberta e cards públicos */
+html[data-theme='dark'] .home-landing-shell,
+html[data-theme='dark'] .catalog-page,
+html[data-theme='dark'] .how-page,
+html[data-theme='dark'] .rest-landing,
+html[data-theme='dark'] .instit-page {
+  background: var(--cream) !important;
+  color: var(--plum) !important;
+}
+
+html[data-theme='dark'] .home-section-head h2,
+html[data-theme='dark'] .new-hero-title,
+html[data-theme='dark'] .new-hero-title > span,
+html[data-theme='dark'] .listing-header h2,
+html[data-theme='dark'] .store-top-info h1,
+html[data-theme='dark'] .menu-title h2,
+html[data-theme='dark'] .checkout-heading h1,
+html[data-theme='dark'] .details-panel h2,
+html[data-theme='dark'] .payment-panel h2,
+html[data-theme='dark'] .checkout-summary h2,
+html[data-theme='dark'] .cart-panel h2,
+html[data-theme='dark'] .modal h2,
+html[data-theme='dark'] .tracking-modal h2,
+html[data-theme='dark'] .instit-main h1,
+html[data-theme='dark'] .instit-main h2,
+html[data-theme='dark'] .how-section h2,
+html[data-theme='dark'] .rest-section h2 {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .new-hero-desc,
+html[data-theme='dark'] .home-section-head p,
+html[data-theme='dark'] .instit-main p,
+html[data-theme='dark'] .instit-main li,
+html[data-theme='dark'] .how-section p,
+html[data-theme='dark'] .rest-section p {
+  color: var(--text-soft) !important;
+}
+
+html[data-theme='dark'] .home-cat-card,
+html[data-theme='dark'] .home-rest-card,
+html[data-theme='dark'] .home-step-card,
+html[data-theme='dark'] .home-faq-item,
+html[data-theme='dark'] .home-city-pill,
+html[data-theme='dark'] .finder,
+html[data-theme='dark'] .restaurant-card,
+html[data-theme='dark'] .panel,
+html[data-theme='dark'] .catalog-filter-bar,
+html[data-theme='dark'] .catalog-card,
+html[data-theme='dark'] .catalog-empty,
+html[data-theme='dark'] .how-card,
+html[data-theme='dark'] .how-step-card,
+html[data-theme='dark'] .how-faq-item,
+html[data-theme='dark'] .rest-feature-card,
+html[data-theme='dark'] .rest-step-card,
+html[data-theme='dark'] .rest-faq-item,
+html[data-theme='dark'] .instit-card,
+html[data-theme='dark'] .instit-box {
+  background: var(--surface-1) !important;
+  border-color: var(--line) !important;
+  color: var(--plum) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.32) !important;
+}
+
+html[data-theme='dark'] .home-rest-card-foot,
+html[data-theme='dark'] .restaurant-bottom,
+html[data-theme='dark'] .business-invite,
+html[data-theme='dark'] .market-hero,
+html[data-theme='dark'] .lavender,
+html[data-theme='dark'] .delivery-card,
+html[data-theme='dark'] .pickup-address,
+html[data-theme='dark'] .review-notes,
+html[data-theme='dark'] .subtle-notice,
+html[data-theme='dark'] .empty-results {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: var(--plum) !important;
+}
+
+html[data-theme='dark'] .home-cat-card span,
+html[data-theme='dark'] .home-rest-card h3,
+html[data-theme='dark'] .restaurant-info h3,
+html[data-theme='dark'] .home-step-card h3,
+html[data-theme='dark'] .home-faq-item summary {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .home-city-pill:hover,
+html[data-theme='dark'] .home-cat-card:hover {
+  border-color: var(--orange) !important;
+  background: var(--surface-3) !important;
+}
+
+/* Página do Restaurante / Cardápio */
+html[data-theme='dark'] .store-kind-pill,
+html[data-theme='dark'] .demo-small,
+html[data-theme='dark'] .count-pill {
+  background: var(--surface-2) !important;
+  color: #e4cde2 !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .store-open-pill.is-open {
+  background: rgba(34, 197, 94, 0.16) !important;
+  color: #6ee79c !important;
+}
+
+html[data-theme='dark'] .store-open-pill.is-closed {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme='dark'] .store-share-btn-new,
+html[data-theme='dark'] .outline {
+  background: var(--surface-2) !important;
+  border-color: var(--orange) !important;
+  color: #ff8c47 !important;
+}
+
+html[data-theme='dark'] .store-share-btn-new:hover,
+html[data-theme='dark'] .outline:hover {
+  background: rgba(255, 105, 20, 0.16) !important;
+}
+
+html[data-theme='dark'] .search-field,
+html[data-theme='dark'] .listing-header > .search-field,
+html[data-theme='dark'] .store-search-input {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: var(--plum) !important;
+}
+
+html[data-theme='dark'] .search-field input,
+html[data-theme='dark'] .finder select {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .category-tabs button,
+html[data-theme='dark'] .store-cat-pills button {
+  background: var(--surface-2) !important;
+  color: #dfd0dc !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .category-tabs button.selected,
+html[data-theme='dark'] .store-cat-pills button.is-active,
+html[data-theme='dark'] .store-cat-pills button.selected {
+  background: var(--orange) !important;
+  color: #ffffff !important;
+  border-color: var(--orange) !important;
+}
+
+html[data-theme='dark'] .product-card,
+html[data-theme='dark'] .store-dish-card {
+  background: var(--surface-1) !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .product-photo,
+html[data-theme='dark'] .store-dish-photo {
+  background: var(--surface-2) !important;
+}
+
+html[data-theme='dark'] .product-info h3,
+html[data-theme='dark'] .store-dish-body h3 {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .product-info > p,
+html[data-theme='dark'] .store-dish-body > p,
+html[data-theme='dark'] .store-dish-rating-text {
+  color: var(--text-soft) !important;
+}
+
+html[data-theme='dark'] .quantity {
+  background: var(--surface-2) !important;
+  border-color: #4b3549 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .empty-cart > span {
+  background: var(--surface-2) !important;
+  color: #b898b5 !important;
+}
+
+/* Inputs, selects, textareas, modais e checkout */
+html[data-theme='dark'] .field input,
+html[data-theme='dark'] .field textarea,
+html[data-theme='dark'] .field select,
+html[data-theme='dark'] .tracking-modal .field input,
+html[data-theme='dark'] .modal input,
+html[data-theme='dark'] .modal select,
+html[data-theme='dark'] .modal textarea {
+  background: var(--surface-2) !important;
+  border-color: #463244 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .field input::placeholder,
+html[data-theme='dark'] .field textarea::placeholder,
+html[data-theme='dark'] .search-field input::placeholder {
+  color: #8f7a8d !important;
+}
+
+html[data-theme='dark'] .delivery-tabs > button,
+html[data-theme='dark'] .payment-option,
+html[data-theme='dark'] .pix-key,
+html[data-theme='dark'] .pix-steps li > span,
+html[data-theme='dark'] .step > span,
+html[data-theme='dark'] .steps {
+  background: var(--surface-2) !important;
+  color: var(--plum) !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .delivery-tabs > button.selected,
+html[data-theme='dark'] .step.active > span {
+  background: var(--orange) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .payment-option.selected {
+  background: rgba(255, 105, 20, 0.14) !important;
+  border-color: var(--orange) !important;
+}
+
+html[data-theme='dark'] .payment-option small,
+html[data-theme='dark'] .payment-info > p {
+  color: var(--text-soft) !important;
+}
+
+html[data-theme='dark'] .notice,
+html[data-theme='dark'] .pending-note,
+html[data-theme='dark'] .demo-send-note,
+html[data-theme='dark'] .pix-deadline-warning {
+  background: rgba(255, 138, 0, 0.14) !important;
+  border-color: rgba(255, 138, 0, 0.35) !important;
+  color: #ffd099 !important;
+}
+
+html[data-theme='dark'] .demo-qr {
+  background: repeating-linear-gradient(45deg, #1b131a, #1b131a 6px, #241923 6px, #241923 12px) !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .modal,
+html[data-theme='dark'] .tracking-modal,
+html[data-theme='dark'] .cookie-banner,
+html[data-theme='dark'] .cookie-modal {
+  background: var(--surface-1) !important;
+  color: var(--plum) !important;
+  border: 1px solid var(--line) !important;
+}
+
+html[data-theme='dark'] .tracking-result,
+html[data-theme='dark'] .order-rating-card,
+html[data-theme='dark'] .order-meal-rating-item {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: var(--plum) !important;
+}
+
+html[data-theme='dark'] .tracking-result li {
+  border-top-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .toast {
+  background: #2f1b2d !important;
+  border: 1px solid #4d324a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .photo-label,
+html[data-theme='dark'] .demo-label {
+  background: rgba(24, 16, 23, 0.92) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .photo-label b {
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .icon-tile,
+html[data-theme='dark'] .how-it-works > div > span {
+  background: rgba(255, 105, 20, 0.16) !important;
+  border-color: rgba(255, 105, 20, 0.3) !important;
+}
+
+/* ==========================================================================
+   MODO ESCURO — Painel Administrativo (/painel e /paineladministativo)
+   ========================================================================== */
+html[data-theme='dark'] .admin-shell {
+  background: var(--cream) !important;
+  color: var(--plum) !important;
+}
+
+html[data-theme='dark'] .admin-sidebar {
+  background: #171016 !important;
+  border-right-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .admin-sidebar nav button,
+html[data-theme='dark'] .admin-sidebar-bottom button,
+html[data-theme='dark'] .admin-new-store {
+  color: #dfd0dc !important;
+}
+
+html[data-theme='dark'] .admin-sidebar nav button:hover:not(:disabled),
+html[data-theme='dark'] .admin-sidebar-bottom button:hover {
+  background: var(--surface-2) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .admin-sidebar nav button.active {
+  background: var(--orange) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .admin-store-picker {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .admin-store-picker select,
+html[data-theme='dark'] .admin-store-name strong {
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .admin-topbar {
+  background: rgba(23, 16, 22, 0.94) !important;
+  border-bottom-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .admin-breadcrumb strong,
+html[data-theme='dark'] .admin-profile b,
+html[data-theme='dark'] .admin-page-heading h1,
+html[data-theme='dark'] .admin-card h2,
+html[data-theme='dark'] .admin-card h3,
+html[data-theme='dark'] .admin-stat strong,
+html[data-theme='dark'] .admin-counts b,
+html[data-theme='dark'] .admin-table-product strong,
+html[data-theme='dark'] .admin-quick-actions h3 {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .admin-card,
+html[data-theme='dark'] .admin-stat,
+html[data-theme='dark'] .admin-quick-actions button,
+html[data-theme='dark'] .admin-auth-card,
+html[data-theme='dark'] .admin-modal,
+html[data-theme='dark'] .admin-order-card,
+html[data-theme='dark'] .sp-card,
+html[data-theme='dark'] .sp-modal {
+  background: var(--surface-1) !important;
+  border-color: var(--line) !important;
+  color: var(--plum) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34) !important;
+}
+
+html[data-theme='dark'] .admin-auth {
+  background: var(--cream) !important;
+}
+
+html[data-theme='dark'] .admin-stat > span,
+html[data-theme='dark'] .admin-quick-actions button > span,
+html[data-theme='dark'] .admin-tag,
+html[data-theme='dark'] .admin-period,
+html[data-theme='dark'] .admin-category-tabs button,
+html[data-theme='dark'] .admin-menu-search label,
+html[data-theme='dark'] .admin-menu-search select,
+html[data-theme='dark'] .admin-tip,
+html[data-theme='dark'] .admin-trial-banner,
+html[data-theme='dark'] .admin-limit-banner,
+html[data-theme='dark'] .sp-persuasion-strip,
+html[data-theme='dark'] .sp-card-icon,
+html[data-theme='dark'] .sp-modal-badge {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: var(--plum) !important;
+}
+
+html[data-theme='dark'] .admin-category-tabs button.active {
+  background: var(--orange) !important;
+  color: #ffffff !important;
+  border-color: var(--orange) !important;
+}
+
+html[data-theme='dark'] .admin-limit-banner.is-reached {
+  background: rgba(255, 89, 0, 0.14) !important;
+  border-color: rgba(255, 105, 20, 0.45) !important;
+}
+
+html[data-theme='dark'] .admin-limit-bar {
+  background: #362535 !important;
+}
+
+html[data-theme='dark'] .admin-pending-banner {
+  background: rgba(255, 105, 20, 0.14) !important;
+  border-color: rgba(255, 105, 20, 0.4) !important;
+  color: #ffe3d1 !important;
+}
+
+html[data-theme='dark'] .admin-open-badge {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: #e6d5e4 !important;
+}
+
+html[data-theme='dark'] .admin-open-badge.open {
+  background: rgba(34, 197, 94, 0.14) !important;
+  border-color: rgba(34, 197, 94, 0.35) !important;
+  color: #86efac !important;
+}
+
+html[data-theme='dark'] .admin-table-card thead th {
+  background: var(--surface-2) !important;
+  color: #cdb8cb !important;
+  border-bottom-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .admin-table-card tbody td {
+  border-bottom-color: var(--line) !important;
+  color: var(--plum) !important;
+}
+
+html[data-theme='dark'] .admin-table-card tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+html[data-theme='dark'] .admin-alert {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.38) !important;
+  color: #fecaca !important;
+}
+
+html[data-theme='dark'] .admin-notification,
+html[data-theme='dark'] .admin-hamburger {
+  color: #f6edf4 !important;
+}
+
+html[data-theme='dark'] .admin-profile > span {
+  background: var(--surface-3) !important;
+  color: #ff9c66 !important;
+}
+
+html[data-theme='dark'] .sp-section-head h2,
+html[data-theme='dark'] .sp-card-head h3,
+html[data-theme='dark'] .sp-card-price strong,
+html[data-theme='dark'] .sp-modal h3,
+html[data-theme='dark'] .sp-persuasion-strip strong {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .sp-card-desc,
+html[data-theme='dark'] .sp-card-benefits li,
+html[data-theme='dark'] .sp-modal-sub,
+html[data-theme='dark'] .sp-persuasion-strip span {
+  color: var(--text-soft) !important;
+}
+
+html[data-theme='dark'] .sp-card.is-popular {
+  border-color: rgba(255, 105, 20, 0.55) !important;
+  background: linear-gradient(180deg, #241720 0%, #1b131a 100%) !important;
+}
+
+html[data-theme='dark'] .sp-quota-pill {
+  background: var(--surface-1) !important;
+  border-color: #4a3548 !important;
+  color: #f8eef6 !important;
+}
+
+html[data-theme='dark'] .sp-modal-message {
+  background: rgba(255, 105, 20, 0.14) !important;
+  border-color: rgba(255, 105, 20, 0.38) !important;
+  color: #ffd7bd !important;
+}
+
+/* Pedidos no Admin — destaque do WhatsApp e controles */
+html[data-theme='dark'] .order-wa-highlight {
+  background: rgba(37, 211, 102, 0.14) !important;
+  border-color: rgba(37, 211, 102, 0.38) !important;
+  color: #bbf7d0 !important;
+}
+
+html[data-theme='dark'] .order-wa-highlight strong {
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .admin-order-period select,
+html[data-theme='dark'] .admin-order-period input,
+html[data-theme='dark'] .admin-tabs button {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: #f6edf4 !important;
+}
+
+html[data-theme='dark'] .admin-tabs button.active {
+  background: var(--orange) !important;
+  border-color: var(--orange) !important;
+  color: #ffffff !important;
+}
+
+/* Suporte / Mensagens */
+html[data-theme='dark'] .support-panel,
+html[data-theme='dark'] .support-card,
+html[data-theme='dark'] .support-thread,
+html[data-theme='dark'] .support-bubble {
+  background: var(--surface-1) !important;
+  border-color: var(--line) !important;
+  color: var(--plum) !important;
+}

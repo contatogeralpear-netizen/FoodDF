@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import SiteFooter from './footer';
+import ThemeToggle from './theme-toggle';
 
 import { useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, MapPin, Search, Star, X } from 'lucide-react';
@@ -223,6 +224,7 @@ export default function RestaurantCatalog({
             </a>
           </nav>
           <div className="home-topbar-actions">
+            <ThemeToggle variant="pill" />
             <button
               className="home-location-pill"
               type="button"
