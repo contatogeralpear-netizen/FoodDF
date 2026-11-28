@@ -790,3 +790,58 @@ html[data-theme='dark'] .buscas-results-band {
 html[data-theme='dark'] .buscas-results-subtitle {
   color: #cbb7c9 !important;
 }
+
+
+/* Cardápio — card "Da cozinha até você", avaliações dos pratos e alerta Pix */
+html[data-theme='dark'] .delivery-card-clean {
+  background: #1d141c !important;
+  border-color: #3a2a38 !important;
+  color: #f6edf4 !important;
+}
+html[data-theme='dark'] .delivery-card-top strong {
+  color: #ffffff !important;
+}
+html[data-theme='dark'] .delivery-card-top p {
+  color: #c7b2c5 !important;
+}
+html[data-theme='dark'] .delivery-card-top svg {
+  color: #ff8c47 !important;
+}
+html[data-theme='dark'] .delivery-card-metrics {
+  border-top-color: #3a2a38 !important;
+  color: #f6edf4 !important;
+}
+html[data-theme='dark'] .delivery-card-metrics span,
+html[data-theme='dark'] .delivery-card-metrics b {
+  color: #ffffff !important;
+}
+html[data-theme='dark'] .delivery-card-metrics svg {
+  color: #ff8c47 !important;
+}
+html[data-theme='dark'] .delivery-card-metrics i {
+  background: #463244 !important;
+}
+
+html[data-theme='dark'] .product-rating-row {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(251, 191, 36, 0.32) !important;
+  color: #fde68a !important;
+}
+html[data-theme='dark'] .product-rating-score {
+  color: #fef08a !important;
+}
+html[data-theme='dark'] .product-rating-count {
+  color: #e4d2c0 !important;
+}
+
+html[data-theme='dark'] .pix-deadline-alert {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(251, 191, 36, 0.42) !important;
+  color: #fde68a !important;
+}
+html[data-theme='dark'] .pix-deadline-alert strong {
+  color: #ffffff !important;
+}
+html[data-theme='dark'] .pix-deadline-alert p {
+  color: #fde68a !important;
+}
