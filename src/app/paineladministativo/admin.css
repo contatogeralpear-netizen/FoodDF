@@ -5272,3 +5272,325 @@ html[data-theme='dark'] .sp-deadline-pill {
   border-color: rgba(74, 222, 128, 0.4);
   color: #bbf7d0;
 }
+
+/* =========================================================
+   TELA PERSUASIVA DE PRIMEIRO CADASTRO & AVISO DEMO
+   ========================================================= */
+.auth-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-new-store {
+  width: 100%;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 89, 0, 0.1);
+  border: 1.5px dashed rgba(255, 89, 0, 0.45);
+  color: #d94b00;
+  margin: 10px 0 22px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.15s ease;
+}
+
+.admin-new-store:hover {
+  background: rgba(255, 89, 0, 0.16);
+  border-color: #ff5900;
+  transform: translateY(-1px);
+}
+
+.admin-empty-onboarding {
+  max-width: 780px;
+  padding: 36px 38px !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, #fffaf5 0%, #ffffff 100%);
+  border: 1.5px solid #f4d3bc !important;
+  box-shadow: 0 14px 36px rgba(56, 16, 47, 0.08);
+}
+
+.admin-onboarding-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #fff0e4;
+  border: 1px solid #f9c29b;
+  color: #d94b00;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+.admin-empty-onboarding h2 {
+  font-size: clamp(24px, 2.6vw, 31px);
+  font-weight: 900;
+  line-height: 1.18;
+  color: #38102f;
+  margin: 0 0 12px;
+  letter-spacing: -0.02em;
+}
+
+.admin-empty-onboarding > p {
+  font-size: 15px;
+  line-height: 1.58;
+  color: #5b4056;
+  margin: 0 0 22px;
+  max-width: 660px;
+}
+
+.admin-empty-onboarding > p strong {
+  color: #38102f;
+  font-weight: 850;
+}
+
+.admin-onboarding-perks {
+  display: grid;
+  gap: 11px;
+  margin-bottom: 26px;
+}
+
+.admin-onboarding-perks > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #fdf6f0;
+  border: 1px solid #f0dfd2;
+  color: #46233e;
+  font-size: 13.5px;
+}
+
+.admin-onboarding-perks > div svg {
+  color: #16a34a;
+  flex-shrink: 0;
+}
+
+.admin-onboarding-actions .button.primary {
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 14.5px;
+  font-weight: 850;
+  border-radius: 12px;
+}
+
+.admin-demo-create-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #fff3e8 0%, #fffaf6 100%);
+  border: 1.5px solid #f7b689;
+}
+
+.admin-demo-create-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.admin-demo-create-copy > svg {
+  color: #ef5a0c;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.admin-demo-create-copy strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 850;
+  color: #38102f;
+  margin-bottom: 3px;
+}
+
+.admin-demo-create-copy small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #6b4b63;
+}
+
+/* =========================================================
+   CORREÇÃO COMPLETA DE CORES E CONTRASTE NO MODO ESCURO
+   (Login, Cadastro, Recuperação de Senha e Painel Admin)
+   ========================================================= */
+html[data-theme='dark'] .auth-topbar-divider {
+  background: #3d2a3b;
+}
+
+html[data-theme='dark'] .auth-topbar-context,
+html[data-theme='dark'] .auth-topbar-back {
+  color: #f3e6f1;
+}
+
+html[data-theme='dark'] .auth-topbar-context:hover,
+html[data-theme='dark'] .auth-topbar-back:hover {
+  color: #ff853d;
+}
+
+html[data-theme='dark'] .auth-heading-block h1 {
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .auth-heading-block p {
+  color: #d6c3d4;
+}
+
+html[data-theme='dark'] .auth-label {
+  color: #f6edf4;
+}
+
+html[data-theme='dark'] .auth-label em {
+  color: #ff853d;
+}
+
+html[data-theme='dark'] .auth-field input::placeholder {
+  color: #9e879c;
+}
+
+html[data-theme='dark'] .auth-field select option,
+html[data-theme='dark'] .admin-store-picker select option,
+html[data-theme='dark'] .admin-menu-search select option {
+  background: #1b131a;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .auth-select-box svg {
+  color: #d6c3d4;
+}
+
+html[data-theme='dark'] .auth-eye-btn {
+  color: #cdb8cb;
+}
+
+html[data-theme='dark'] .auth-eye-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme='dark'] .auth-field-hint {
+  color: #baa4b8;
+}
+
+html[data-theme='dark'] .auth-switch-prompt {
+  color: #e4d4e2;
+}
+
+html[data-theme='dark'] .auth-inline-link.plum,
+html[data-theme='dark'] .auth-inline-link.orange {
+  color: #ff853d;
+}
+
+html[data-theme='dark'] .auth-forgot-link {
+  color: #cbb6c9;
+}
+
+html[data-theme='dark'] .auth-forgot-link:hover {
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .auth-back-inline {
+  color: #f6edf4;
+}
+
+html[data-theme='dark'] .auth-back-inline:hover {
+  color: #ff853d;
+}
+
+html[data-theme='dark'] .admin-field > span {
+  color: #f4e8f2;
+}
+
+html[data-theme='dark'] .admin-field > small,
+html[data-theme='dark'] .admin-page-heading p,
+html[data-theme='dark'] .admin-breadcrumb {
+  color: #bfa9bd;
+}
+
+html[data-theme='dark'] .admin-topbar .button {
+  border-color: #ff7a2f;
+  color: #ff9c63;
+}
+
+html[data-theme='dark'] .admin-topbar .button:hover {
+  background: rgba(255, 105, 20, 0.14);
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .admin-new-store {
+  background: rgba(255, 105, 20, 0.14) !important;
+  border-color: rgba(255, 138, 61, 0.5) !important;
+  color: #ff9c63 !important;
+}
+
+html[data-theme='dark'] .admin-new-store:hover {
+  background: rgba(255, 105, 20, 0.24) !important;
+  border-color: #ff7a2f !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .admin-empty-onboarding {
+  background: linear-gradient(145deg, #211620 0%, #191118 100%) !important;
+  border-color: rgba(255, 138, 61, 0.42) !important;
+}
+
+html[data-theme='dark'] .admin-onboarding-badge {
+  background: rgba(255, 105, 20, 0.18);
+  border-color: rgba(255, 138, 61, 0.45);
+  color: #ff9c63;
+}
+
+html[data-theme='dark'] .admin-empty-onboarding h2,
+html[data-theme='dark'] .admin-empty-onboarding > p strong {
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .admin-empty-onboarding > p {
+  color: #d4c0d2;
+}
+
+html[data-theme='dark'] .admin-onboarding-perks > div {
+  background: #261924;
+  border-color: #3d2a3b;
+  color: #f4e8f2;
+}
+
+html[data-theme='dark'] .admin-onboarding-perks > div svg {
+  color: #4ade80;
+}
+
+html[data-theme='dark'] .admin-demo-create-cta {
+  background: linear-gradient(90deg, rgba(255, 105, 20, 0.18) 0%, #1e141d 100%);
+  border-color: rgba(255, 138, 61, 0.48);
+}
+
+html[data-theme='dark'] .admin-demo-create-copy strong {
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .admin-demo-create-copy small {
+  color: #d2bed0;
+}
+
+@media (max-width: 640px) {
+  .admin-empty-onboarding {
+    padding: 24px 20px !important;
+  }
+  .auth-topbar-right {
+    gap: 10px;
+  }
+}

@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronDown, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { adminClient, formatContactPhone } from '@/lib/admin';
 import { RESTAURANT_CATEGORIES, states } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
+import ThemeToggle from '../theme-toggle';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'recovery';
 
@@ -190,9 +191,12 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
             </a>
           </div>
 
-          <a href="/" className="auth-topbar-back">
-            Voltar ao FOODDF
-          </a>
+          <div className="auth-topbar-right">
+            <ThemeToggle variant="pill" />
+            <a href="/" className="auth-topbar-back">
+              Voltar ao FOODDF
+            </a>
+          </div>
         </div>
       </header>
 

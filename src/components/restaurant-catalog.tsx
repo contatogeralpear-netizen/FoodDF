@@ -153,9 +153,9 @@ export default function RestaurantCatalog({
     });
   }, [featuredIds, allKnownRestaurants, selectedCategory, search]);
 
-  // Restaurantes reais publicados (não-demo)
+  // Restaurantes publicados (reais + restaurante modelo quando ativo no painel master)
   const realFilteredRestaurants = useMemo(() => {
-    let list = initialRestaurants.filter(r => !r.isDemo);
+    let list = [...initialRestaurants];
 
     if (selectedUf) {
       list = list.filter(r => r.state.toUpperCase() === selectedUf.toUpperCase());
@@ -177,6 +177,7 @@ export default function RestaurantCatalog({
     }
 
     list.sort((a, b) => {
+      if (Boolean(a.isDemo) !== Boolean(b.isDemo)) return a.isDemo ? 1 : -1;
       if (a.isOpen !== false && b.isOpen === false) return -1;
       if (a.isOpen === false && b.isOpen !== false) return 1;
       const ratingDiff = (b.rating ?? 0) - (a.rating ?? 0);
@@ -513,6 +514,7 @@ export default function RestaurantCatalog({
                         </div>
                         {(r.cuisine || r.deliveryFee >= 0) && (
                           <p className="buscas-store-meta">
+                            {r.isDemo ? 'Cardápio demonstrativo · ' : ''}
                             {r.cuisine || 'Cardápio digital'} ·{' '}
                             {r.deliveryFee > 0 ? `Entrega ${money(r.deliveryFee)}` : 'Frete Grátis'}
                           </p>

@@ -965,3 +965,9 @@ html[data-theme='dark'] .mobile-nav-secondary-btn {
   border-color: #3f2b3d !important;
   color: #f6edf4 !important;
 }
+
+/* Opções nativas de <select> legíveis em todo o sistema no Modo Escuro */
+html[data-theme='dark'] select option {
+  background-color: #1b131a;
+  color: #f6edf4;
+}

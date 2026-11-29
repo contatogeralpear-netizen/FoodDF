@@ -77,9 +77,8 @@ export async function getRestaurants(state?: string, city?: string): Promise<{ r
     }
   }
 
-  // O restaurante modelo (Brasa Burger) é exclusivo para testes e demonstração.
-  // Fica visível apenas se NEXT_PUBLIC_SHOW_DEMO=true ou em ambiente não-produção.
-  const showDemo = process.env.NEXT_PUBLIC_SHOW_DEMO === 'true' || process.env.NODE_ENV !== 'production';
+  // Exibe o restaurante modelo (Brasa Burger) como fallback se não vier do banco quando não há lojas ou em modo demo.
+  const showDemo = process.env.NEXT_PUBLIC_SHOW_DEMO === 'true' || process.env.NODE_ENV !== 'production' || list.length === 0;
   const matchesDemo = (!state || state === demoRestaurant.state) && (!city || city.toLocaleLowerCase('pt-BR') === demoRestaurant.city.toLocaleLowerCase('pt-BR'));
   if (showDemo && matchesDemo && !list.some(r => r.id === demoRestaurant.id || r.slug === demoRestaurant.slug)) {
     list.push({ ...demoRestaurant, acceptingOrders: false, isDemo: true, rating: undefined, reviewCount: 0 });
