@@ -114,3 +114,34 @@
 .master-shell[data-theme=dark] .master-pagination-info{color:#c0aac2}
 .master-shell[data-theme=dark] .master-page-btn,.master-shell[data-theme=dark] .master-page-num{background:#1d1621;border-color:#533e57;color:#ebd9ee}
 .master-shell[data-theme=dark] .master-page-num.active{background:#ff5b08;border-color:#ff5b08;color:#fff}
+
+
+/* Galeria de prévias visuais de cada banner selecionado no Admin Master */
+.master-banners-selector-heading{margin:18px 0 10px}
+.master-banners-selector-heading h3{font-size:16px;margin:4px 0 0}
+.master-banner-slots-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px}
+@media(max-width:1180px){.master-banner-slots-grid{grid-template-columns:1fr}}
+
+.master-banner-selector-card{display:block;width:100%;padding:0;text-align:left;border-radius:18px;transition:transform .16s ease}
+.master-banner-selector-card:hover{transform:translateY(-2px)}
+
+.master-banner-live-preview{border:2.5px solid transparent;transition:border-color .18s ease,box-shadow .18s ease}
+.master-banner-live-preview.is-selected{border-color:#ff5b08;box-shadow:0 0 0 3px rgba(255,91,8,.24),0 10px 26px rgba(0,0,0,.22)}
+.master-banner-live-preview.is-compact{min-height:168px;margin:0}
+.master-banner-live-preview.is-compact .master-banner-live-copy{padding:26px 16px 14px;width:52%}
+.master-banner-live-preview.is-compact .master-banner-live-copy strong{font-size:16.5px;line-height:1.1}
+.master-banner-live-preview.is-compact .master-banner-live-copy p{font-size:10.5px!important;line-height:1.35;margin:5px 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.master-banner-live-preview.is-compact .master-banner-live-copy i{font-size:10px;padding:5px 10px}
+
+.master-banner-preview-badge{position:absolute;top:8px;left:10px;z-index:4;padding:3px 9px;border-radius:999px;background:rgba(19,8,16,.78);border:1px solid rgba(255,255,255,.22);color:#ffd5b5;font-size:9.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;backdrop-filter:blur(4px)}
+.master-banner-live-preview.is-selected .master-banner-preview-badge{background:#ff5b08;border-color:#ff8b36;color:#fff}
+
+.master-selected-preview-block{margin:16px 0}
+.master-selected-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.master-selected-preview-head small{font-size:11.5px;color:#8e7590;font-weight:700}
+.master-shell[data-theme=dark] .master-selected-preview-head small{color:#c0aac2}
+
+.master-banner-list.is-preview-cards{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.master-saved-banner-card{display:flex !important;flex-direction:column;align-items:stretch !important;gap:12px !important;padding:14px !important;border-radius:16px !important}
+.master-saved-banner-card img{width:100% !important;max-width:none !important;aspect-ratio:auto !important}
+.master-saved-banner-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}

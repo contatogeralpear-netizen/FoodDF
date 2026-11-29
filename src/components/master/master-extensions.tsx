@@ -499,6 +499,60 @@ export function SiteVitrineManager({restaurants}:{restaurants:MasterRestaurantIt
  </div>;
 }
 
+function BannerCurvedPreview({
+ badge,
+ title,
+ description1,
+ description2,
+ ctaLabel,
+ imageUrl,
+ compact=false,
+ selected=false,
+ onSelect,
+}:{
+ badge?:string;
+ title:string;
+ description1?:string;
+ description2?:string;
+ ctaLabel:string;
+ imageUrl:string;
+ compact?:boolean;
+ selected?:boolean;
+ onSelect?:()=>void;
+}){
+ const inner=(
+  <div className={`master-banner-live-preview ${compact?'is-compact':''} ${selected?'is-selected':''}`}>
+   {badge&&(
+    <span className="master-banner-preview-badge">
+     {badge}{selected?' · SELECIONADO':''}
+    </span>
+   )}
+   <div className="master-banner-live-photo">
+    <img src={imageUrl} alt={title||'Prévia do banner'}/>
+   </div>
+   <svg className="master-banner-live-curve" viewBox="0 0 520 280" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0 L418 0 Q512 140 398 280 L0 280 Z" fill="#4f0b27"/>
+   </svg>
+   <div className="master-banner-live-copy">
+    <strong>
+     {title}
+     {description1?<span>{description1}</span>:null}
+    </strong>
+    {description2?<p>{description2}</p>:null}
+    <i>{ctaLabel} <ArrowRight size={compact?12:14}/></i>
+   </div>
+  </div>
+ );
+ if(onSelect){
+  return (
+   <button type="button" className="master-banner-selector-card" onClick={onSelect}>
+    {inner}
+   </button>
+  );
+ }
+ return inner;
+}
+
 export function Banners(){
  const [items,setItems]=useState<SiteBannerItem[]>([]);
  const [placement,setPlacement]=useState<'home_hero'|'buscas_hero'|'home_extra'>('home_extra');
@@ -516,9 +570,20 @@ export function Banners(){
  const [position,setPosition]=useState(0);
 
  async function load(){
-  const {data,error}=await adminClient().from('platform_banners').select('*').order('sort_order').order('created_at');
-  if(error)setError('Não foi possível carregar os banners.');
-  else setItems((data||[]) as SiteBannerItem[]);
+  const dbClient=adminClient();
+  const direct=await dbClient.from('platform_banners').select('*').order('sort_order').order('created_at');
+  if(!direct.error){
+   setError('');
+   setItems((direct.data||[]) as SiteBannerItem[]);
+   return;
+  }
+  const rpcRes=await dbClient.rpc('fooddf_master_list_banners');
+  if(!rpcRes.error&&Array.isArray(rpcRes.data)){
+   setError('');
+   setItems(rpcRes.data as SiteBannerItem[]);
+  }else{
+   setError('Não foi possível carregar os banners.');
+  }
  }
 
  useEffect(()=>{void load()},[]);
@@ -530,33 +595,35 @@ export function Banners(){
   return()=>URL.revokeObjectURL(obj);
  },[file]);
 
- function loadPreset(kind:'home_hero'|'buscas_hero'){
-  const existing=items.find(b=>b.placement===kind);
-  if(existing){
-   setEditing(existing);
-   setPlacement(existing.placement);
-   setTitle(existing.title);
-   setDescription1(existing.description_1||'');
-   setDescription2(existing.description_2||'');
-   setLink(existing.link_url||'');
-   setPosition(existing.sort_order||0);
+ function applyPlacementSelection(nextPlacement:'home_hero'|'buscas_hero'|'home_extra',sourceItems:SiteBannerItem[]=items){
+  setError('');
+  setNotice('');
+  if(nextPlacement==='home_hero'||nextPlacement==='buscas_hero'){
+   const existing=sourceItems.find(b=>b.placement===nextPlacement);
+   if(existing){
+    setEditing(existing);
+    setPlacement(nextPlacement);
+    setTitle(existing.title);
+    setDescription1(existing.description_1||'');
+    setDescription2(existing.description_2||'');
+    setLink(existing.link_url||'');
+    setPosition(existing.sort_order||0);
+    setFile(null);
+    setInputKey(x=>x+1);
+    return;
+   }
+   const preset=nextPlacement==='home_hero'?DEFAULT_HOME_HERO_BANNER:DEFAULT_BUSCAS_HERO_BANNER;
+   setEditing(null);
+   setPlacement(nextPlacement);
+   setTitle(preset.title);
+   setDescription1(preset.description_1);
+   setDescription2(preset.description_2);
+   setLink(preset.link_url);
+   setPosition(0);
    setFile(null);
    setInputKey(x=>x+1);
    return;
   }
-  const preset=kind==='home_hero'?DEFAULT_HOME_HERO_BANNER:DEFAULT_BUSCAS_HERO_BANNER;
-  setEditing(null);
-  setPlacement(kind);
-  setTitle(preset.title);
-  setDescription1(preset.description_1);
-  setDescription2(preset.description_2);
-  setLink(preset.link_url);
-  setPosition(0);
-  setFile(null);
-  setInputKey(x=>x+1);
- }
-
- function resetForm(){
   setEditing(null);
   setPlacement('home_extra');
   setTitle('');
@@ -566,6 +633,10 @@ export function Banners(){
   setPosition(0);
   setFile(null);
   setInputKey(x=>x+1);
+ }
+
+ function resetForm(){
+  applyPlacementSelection('home_extra');
  }
 
  async function create(e:React.FormEvent){
@@ -628,13 +699,14 @@ export function Banners(){
   setBusy(false);
  }
 
+ const db=adminClient();
+
  async function toggle(b:SiteBannerItem){
   setError('');
   const {error}=await db.from('platform_banners').update({active:!b.active}).eq('id',b.id);
   if(error)setError('Não foi possível alterar o banner.');
   else await load();
  }
- const db=adminClient();
 
  async function remove(b:SiteBannerItem){
   if(!window.confirm(`Excluir o banner “${b.title}”?`))return;
@@ -651,13 +723,45 @@ export function Banners(){
   setNotice('Banner excluído.');
  }
 
- const activePreviewImg=previewUrl||editing?.image_url||(placement==='buscas_hero'?DEFAULT_BUSCAS_HERO_BANNER.image_url:DEFAULT_HOME_HERO_BANNER.image_url);
+ const savedHomeHero=items.find(b=>b.placement==='home_hero');
+ const savedBuscasHero=items.find(b=>b.placement==='buscas_hero');
+ const savedFirstExtra=items.find(b=>b.placement!=='home_hero'&&b.placement!=='buscas_hero');
+
+ const defaultForSelected=
+  placement==='home_hero'
+   ?{
+     badge:'BANNER PRINCIPAL — PÁGINA INICIAL',
+     title:DEFAULT_HOME_HERO_BANNER.title,
+     desc1:DEFAULT_HOME_HERO_BANNER.description_1,
+     desc2:DEFAULT_HOME_HERO_BANNER.description_2,
+     cta:'Ver restaurantes disponíveis',
+     img:DEFAULT_HOME_HERO_BANNER.image_url,
+    }
+   :placement==='buscas_hero'
+    ?{
+      badge:'BANNER PRINCIPAL — EXPLORAR CARDÁPIOS (/buscas)',
+      title:DEFAULT_BUSCAS_HERO_BANNER.title,
+      desc1:DEFAULT_BUSCAS_HERO_BANNER.description_1,
+      desc2:DEFAULT_BUSCAS_HERO_BANNER.description_2,
+      cta:'Explorar restaurantes agora',
+      img:DEFAULT_BUSCAS_HERO_BANNER.image_url,
+     }
+    :{
+      badge:'BANNER EXTRA — PÁGINA INICIAL (DESTAQUES)',
+      title:'Novidades da semana',
+      desc1:'no FOODDF',
+      desc2:'Descubra promoções especiais dos restaurantes da sua região e peça pelo WhatsApp.',
+      cta:'Conferir agora',
+      img:savedFirstExtra?.image_url||'/images/admin/servicos-planos-hero.webp',
+     };
+
+ const activePreviewImg=previewUrl||editing?.image_url||defaultForSelected.img;
 
  return <div className="master-fade">
   <section className="master-card">
    <span className="master-kicker">BANNERS OFICIAIS DO SITE</span>
    <h2>Gestão de banners do FOODDF</h2>
-   <p>Gerencie os banners principais do site e banners promocionais seguindo o padrão oficial (Título, Descrição 1, Descrição 2 e Link).</p>
+   <p>Selecione qualquer um dos banners abaixo ou no menu suspenso para visualizar sua prévia exata e personalizar Título, Descrição 1, Descrição 2, Link e Imagem.</p>
 
    <div className="master-specs-callout">
     <Info size={18}/>
@@ -671,25 +775,58 @@ export function Banners(){
     </div>
    </div>
 
-   <div className="master-control-buttons" style={{marginBottom:'16px'}}>
-    <button type="button" className="master-outline" onClick={()=>loadPreset('home_hero')}>
-     Carregar/Editar Banner da Página Inicial
-    </button>
-    <button type="button" className="master-outline" onClick={()=>loadPreset('buscas_hero')}>
-     Carregar/Editar Banner de Explorar Cardápios
-    </button>
-    <button type="button" className="master-outline" onClick={resetForm}>
-     + Novo Banner Extra na Página Inicial
-    </button>
+   {/* GALERIA DE PRÉVIAS DE CADA BANNER DISPONÍVEL NO SITE */}
+   <div className="master-banners-selector-heading">
+    <span className="master-kicker">CLIQUE EM UM BANNER PARA CARREGAR OU SELECIONE NO MENU SUSPENSO</span>
+    <h3>Prévia dos locais de banner no site</h3>
+   </div>
+   <div className="master-banner-slots-grid">
+    <BannerCurvedPreview
+     compact
+     selected={placement==='home_hero'}
+     onSelect={()=>applyPlacementSelection('home_hero')}
+     badge="1 · Página Inicial (Hero)"
+     title={savedHomeHero?.title||DEFAULT_HOME_HERO_BANNER.title}
+     description1={savedHomeHero?.description_1??DEFAULT_HOME_HERO_BANNER.description_1}
+     description2={savedHomeHero?.description_2||DEFAULT_HOME_HERO_BANNER.description_2}
+     ctaLabel="Ver restaurantes disponíveis"
+     imageUrl={savedHomeHero?.image_url||DEFAULT_HOME_HERO_BANNER.image_url}
+    />
+    <BannerCurvedPreview
+     compact
+     selected={placement==='buscas_hero'}
+     onSelect={()=>applyPlacementSelection('buscas_hero')}
+     badge="2 · Explorar Cardápios (/buscas)"
+     title={savedBuscasHero?.title||DEFAULT_BUSCAS_HERO_BANNER.title}
+     description1={savedBuscasHero?.description_1??DEFAULT_BUSCAS_HERO_BANNER.description_1}
+     description2={savedBuscasHero?.description_2||DEFAULT_BUSCAS_HERO_BANNER.description_2}
+     ctaLabel="Explorar restaurantes agora"
+     imageUrl={savedBuscasHero?.image_url||DEFAULT_BUSCAS_HERO_BANNER.image_url}
+    />
+    <BannerCurvedPreview
+     compact
+     selected={placement==='home_extra'}
+     onSelect={()=>applyPlacementSelection('home_extra')}
+     badge="3 · Banner Extra (Destaques)"
+     title={savedFirstExtra?.title||'Novidades da semana'}
+     description1={savedFirstExtra?.description_1||'no FOODDF'}
+     description2={savedFirstExtra?.description_2||'Adicione banners extras promocionais na Página Inicial.'}
+     ctaLabel="Conferir agora"
+     imageUrl={savedFirstExtra?.image_url||'/images/admin/servicos-planos-hero.webp'}
+    />
    </div>
 
    <form onSubmit={create} className="master-banner-form">
-    <h3>{editing?'Editar banner':'Configurar banner'}</h3>
+    <h3>{editing?'Editar banner selecionado':'Configurar banner selecionado'}</h3>
 
     <div className="master-two">
      <label className="master-label">
       Local do banner no site
-      <select aria-label="Local do banner no site" value={placement} onChange={e=>setPlacement(e.target.value as 'home_hero'|'buscas_hero'|'home_extra')}>
+      <select
+       aria-label="Local do banner no site"
+       value={placement}
+       onChange={e=>applyPlacementSelection(e.target.value as 'home_hero'|'buscas_hero'|'home_extra')}
+      >
        <option value="home_extra">Banner Extra — Página Inicial (Destaques)</option>
        <option value="home_hero">Banner Principal (Hero) — Página Inicial</option>
        <option value="buscas_hero">Banner Principal (Hero) — Explorar Cardápios (/buscas)</option>
@@ -704,17 +841,17 @@ export function Banners(){
     <div className="master-two">
      <label className="master-label">
       Título
-      <input required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex.: Hoje a fome"/>
+      <input required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)} placeholder={`Ex.: ${defaultForSelected.title}`}/>
      </label>
      <label className="master-label">
       Descrição 1 (destaque em laranja)
-      <input maxLength={120} value={description1} onChange={e=>setDescription1(e.target.value)} placeholder="Ex.: pede o quê?"/>
+      <input maxLength={120} value={description1} onChange={e=>setDescription1(e.target.value)} placeholder={`Ex.: ${defaultForSelected.desc1}`}/>
      </label>
     </div>
 
     <label className="master-label">
      Descrição 2 (texto complementar)
-     <input maxLength={220} value={description2} onChange={e=>setDescription2(e.target.value)} placeholder="Ex.: Explore os cardápios da sua região e peça direto pelo WhatsApp."/>
+     <input maxLength={220} value={description2} onChange={e=>setDescription2(e.target.value)} placeholder={`Ex.: ${defaultForSelected.desc2}`}/>
     </label>
 
     <label className="master-label">
@@ -733,27 +870,25 @@ export function Banners(){
      />
     </label>
 
-    {/* PRÉVIA VISUAL NO PADRÃO CURVO DO SITE */}
-    <div className="master-banner-live-preview">
-     <div className="master-banner-live-photo">
-      <img src={activePreviewImg} alt={title||'Prévia do banner'}/>
+    {/* PRÉVIA EM TEMPO REAL DO BANNER ATUALMENTE SELECIONADO */}
+    <div className="master-selected-preview-block">
+     <div className="master-selected-preview-head">
+      <span className="master-kicker">PRÉVIA EM TEMPO REAL DO BANNER SELECIONADO</span>
+      <small>{file?`Nova imagem selecionada: ${file.name}`:'Exibindo como ficará publicado no site'}</small>
      </div>
-     <svg className="master-banner-live-curve" viewBox="0 0 520 280" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 0 L418 0 Q512 140 398 280 L0 280 Z" fill="#4f0b27"/>
-     </svg>
-     <div className="master-banner-live-copy">
-      <strong>
-       {title||'Hoje a fome'}
-       <span>{description1||'pede o quê?'}</span>
-      </strong>
-      <p>{description2||'Explore os cardápios da sua região e peça direto pelo WhatsApp.'}</p>
-      <i>Ver restaurantes <ArrowRight size={14}/></i>
-     </div>
+     <BannerCurvedPreview
+      badge={defaultForSelected.badge}
+      title={title||defaultForSelected.title}
+      description1={title?description1:(description1||defaultForSelected.desc1)}
+      description2={title?description2:(description2||defaultForSelected.desc2)}
+      ctaLabel={defaultForSelected.cta}
+      imageUrl={activePreviewImg}
+     />
     </div>
 
     <div className="master-control-buttons">
      <button className="master-primary" style={{marginTop:0}} disabled={busy}>
-      {busy?'Salvando em WebP…':editing?'Salvar banner':'Adicionar banner'}
+      {busy?'Salvando em WebP…':editing||(placement!=='home_extra'&&items.some(b=>b.placement===placement))?'Salvar banner':'Adicionar banner'}
      </button>
      {editing&&(
       <button type="button" className="master-outline" onClick={resetForm}>
@@ -768,46 +903,57 @@ export function Banners(){
   </section>
 
   <section className="master-card">
-   <h2>Banners cadastrados</h2>
+   <h2>Banners cadastrados ({items.length})</h2>
    {items.length?(
-    <div className="master-banner-list">
-     {items.map(b=>(
-      <article key={b.id}>
-       <img src={b.image_url} alt=""/>
-       <div>
-        <small className="master-kicker">
-         {b.placement==='home_hero'?'HERO PÁGINA INICIAL':b.placement==='buscas_hero'?'HERO EXPLORAR CARDÁPIOS':'BANNER EXTRA HOME'}
-        </small>
-        <strong style={{display:'block',fontSize:'15px'}}>{b.title} {b.description_1?`· ${b.description_1}`:''}</strong>
-        {b.description_2&&<p style={{margin:'4px 0'}}>{b.description_2}</p>}
-        <p>{b.active?'Publicado':'Pausado'}{b.link_url?` · Link: ${b.link_url}`:''}</p>
-        <div className="master-control-buttons">
-         <button
-          className="master-outline"
-          onClick={()=>{
-           setEditing(b);
-           setPlacement(b.placement||'home_extra');
-           setTitle(b.title);
-           setDescription1(b.description_1||'');
-           setDescription2(b.description_2||'');
-           setLink(b.link_url||'');
-           setPosition(b.sort_order||0);
-           setFile(null);
-           setInputKey(x=>x+1);
-           window.scrollTo({top:0,behavior:'smooth'});
-          }}
-         >
-          Editar
-         </button>
-         <button className="master-outline" onClick={()=>void toggle(b)}>{b.active?'Pausar':'Publicar'}</button>
-         <button className="master-danger" onClick={()=>void remove(b)}>Excluir</button>
+    <div className="master-banner-list is-preview-cards">
+     {items.map(b=>{
+      const bBadge=b.placement==='home_hero'?'HERO PÁGINA INICIAL':b.placement==='buscas_hero'?'HERO EXPLORAR CARDÁPIOS':'BANNER EXTRA HOME';
+      const bCta=b.placement==='home_hero'?'Ver restaurantes disponíveis':b.placement==='buscas_hero'?'Explorar restaurantes agora':'Conferir agora';
+      return (
+       <article key={b.id} className="master-saved-banner-card">
+        <BannerCurvedPreview
+         compact
+         selected={editing?.id===b.id}
+         badge={`${bBadge} · ${b.active?'PUBLICADO':'PAUSADO'}`}
+         title={b.title}
+         description1={b.description_1}
+         description2={b.description_2}
+         ctaLabel={bCta}
+         imageUrl={b.image_url}
+        />
+        <div className="master-saved-banner-meta">
+         <div>
+          <strong style={{display:'block',fontSize:'15px'}}>{b.title}</strong>
+          <p style={{margin:'2px 0'}}>{b.active?'Publicado':'Pausado'}{b.link_url?` · Link: ${b.link_url}`:''} · Ordem: {b.sort_order||0}</p>
+         </div>
+         <div className="master-control-buttons" style={{marginTop:0}}>
+          <button
+           className="master-outline"
+           onClick={()=>{
+            setEditing(b);
+            setPlacement(b.placement||'home_extra');
+            setTitle(b.title);
+            setDescription1(b.description_1||'');
+            setDescription2(b.description_2||'');
+            setLink(b.link_url||'');
+            setPosition(b.sort_order||0);
+            setFile(null);
+            setInputKey(x=>x+1);
+            window.scrollTo({top:0,behavior:'smooth'});
+           }}
+          >
+           Editar
+          </button>
+          <button className="master-outline" onClick={()=>void toggle(b)}>{b.active?'Pausar':'Publicar'}</button>
+          <button className="master-danger" onClick={()=>void remove(b)}>Excluir</button>
+         </div>
         </div>
-       </div>
-      </article>
-     ))}
+       </article>
+      );
+     })}
     </div>
    ):(
-    <p className="master-empty">Nenhum banner personalizado salvo (o site usa os banners padrão até você personalizar ou adicionar).</p>
+    <p className="master-empty">Nenhum banner personalizado salvo (o site usa os banners padrão exibidos nas prévias acima até você personalizar ou adicionar).</p>
    )}
   </section>
  </div>;
