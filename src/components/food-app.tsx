@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import SiteFooter from './footer';
-import ThemeToggle from './theme-toggle';
+import { PublicTopbar } from './public-topbar';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowRight, Bike, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Copy, CreditCard, Flame, Info, LoaderCircle, MapPin, MessageCircle, Minus, Banknote, Pencil, Plus, QrCode, Search, ShieldCheck, ShoppingBag, Sparkles, Star, Store, Trash2, Truck, UserRound, UtensilsCrossed, X, CheckCircle2, Share2 } from 'lucide-react';
@@ -287,42 +287,30 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
 
   return <div className={!restaurant ? 'home-landing-shell' : undefined}>
     <a href="#main" className="skip-link">Pular para o conteúdo</a>
-    <header className="header home-topbar">
-      <div className="header-inner home-topbar-inner">
-        <div className="home-brand-group">
-          <button className="brand home-brand-btn" aria-label="FOODDF, início" onClick={goHome}>
-            <Image src="/images/home/fooddf-logo-hd.webp" alt="FOODDF" width={176} height={47} quality={95} preload className="brand-logo-img" />
+    <PublicTopbar
+      activeNav={!restaurant ? 'home' : undefined}
+      exploreHref={exploreHref}
+      locationLabel={`${city || 'Brasília'} · ${state}`}
+      locationAriaLabel={`Localização atual: ${city || 'Brasília'}, ${state}. Clique para alterar`}
+      onLocationClick={() => setLocation(true)}
+      onBrandClick={goHome}
+      showFavorite={!restaurant}
+      rightSlot={
+        restaurant ? (
+          <button
+            className="bag-button"
+            aria-label={`Abrir sacola com ${count} itens`}
+            onClick={() => {
+              if (step !== 'menu') go('menu');
+              setCartOpen(true);
+            }}
+          >
+            <ShoppingBag size={22} />
+            {count > 0 && <b>{count}</b>}
           </button>
-          {!restaurant && (
-            <a
-              className="topbar-favorite-btn"
-              href={FAVORITE_GOOGLE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Definir o FOODDF como fonte favorita no Google"
-            >
-              <Star size={15} fill="currentColor" strokeWidth={2.2} />
-              <span>Favoritar</span>
-            </a>
-          )}
-        </div>
-        <span className="home-topbar-divider" aria-hidden="true" />
-        <nav className="header-nav home-topbar-nav" aria-label="Navegação principal">
-          <a className="home-nav-link" href={exploreHref}>Explorar cardápios</a>
-          <a className="home-nav-link" href="/como-funciona">Como funciona</a>
-          <a className="home-nav-link" href="/para-restaurantes">Para restaurantes</a>
-        </nav>
-        <div className="home-topbar-actions">
-          <ThemeToggle variant="pill" />
-          <button className="home-location-pill" type="button" onClick={() => setLocation(true)} aria-label={`Localização atual: ${city || 'Brasília'}, ${state}. Clique para alterar`}>
-            <MapPin size={17} strokeWidth={2.4} />
-            <span>{city || 'Brasília'} · {state}</span>
-            <ChevronDown size={15} strokeWidth={2.5} />
-          </button>
-          {restaurant && <button className="bag-button" aria-label={`Abrir sacola com ${count} itens`} onClick={() => { if (step !== 'menu') go('menu'); setCartOpen(true) }}><ShoppingBag size={23} />{count > 0 && <b>{count}</b>}</button>}
-        </div>
-      </div>
-    </header>
+        ) : null
+      }
+    />
     <main id="main" className={restaurant ? 'main store-main' : 'home-main'}>
       {loading && <div className="loading-bar" role="status">Preparando seu cardápio…</div>}
       {error && <div className="error-banner" role="alert"><Info size={19} />{error}<button onClick={() => setError('')} aria-label="Fechar aviso"><X size={16} /></button></div>}

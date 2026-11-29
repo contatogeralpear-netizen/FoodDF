@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import SiteFooter from './footer';
-import ThemeToggle from './theme-toggle';
+import { PublicTopbar } from './public-topbar';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, MapPin, Search, Star, X } from 'lucide-react';
@@ -268,60 +268,13 @@ export default function RestaurantCatalog({
       </a>
 
       {/* Cabeçalho Padrão Idêntico à Página Inicial */}
-      <header className="header home-topbar">
-        <div className="header-inner home-topbar-inner">
-          <div className="home-brand-group">
-            <a className="brand home-brand-btn" href="/" aria-label="FOODDF, início">
-              <Image
-                src="/images/home/fooddf-logo-hd.webp"
-                alt="FOODDF"
-                width={176}
-                height={47}
-                quality={95}
-                preload
-                className="brand-logo-img"
-              />
-            </a>
-            <a
-              className="topbar-favorite-btn"
-              href={FAVORITE_GOOGLE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Definir o FOODDF como fonte favorita no Google"
-            >
-              <Star size={15} fill="currentColor" strokeWidth={2.2} />
-              <span>Favoritar</span>
-            </a>
-          </div>
-          <span className="home-topbar-divider" aria-hidden="true" />
-          <nav className="header-nav home-topbar-nav" aria-label="Navegação principal">
-            <a className="home-nav-link is-active" href="/buscas" aria-current="page">
-              Explorar cardápios
-            </a>
-            <a className="home-nav-link" href="/como-funciona">
-              Como funciona
-            </a>
-            <a className="home-nav-link" href="/para-restaurantes">
-              Para restaurantes
-            </a>
-          </nav>
-          <div className="home-topbar-actions">
-            <ThemeToggle variant="pill" />
-            <button
-              className="home-location-pill"
-              type="button"
-              onClick={focusLocationFilter}
-              aria-label={`Localização selecionada: ${selectedCity || 'Todas'}, ${selectedUf || 'BR'}. Clique para filtrar`}
-            >
-              <MapPin size={17} strokeWidth={2.4} />
-              <span>
-                {selectedCity || 'Todas'} {selectedUf ? `· ${selectedUf}` : ''}
-              </span>
-              <ChevronDown size={15} strokeWidth={2.5} />
-            </button>
-          </div>
-        </div>
-      </header>
+      <PublicTopbar
+        activeNav="buscas"
+        exploreHref="/buscas"
+        locationLabel={`${selectedCity || 'Todas'}${selectedUf ? ` · ${selectedUf}` : ''}`}
+        locationAriaLabel={`Localização selecionada: ${selectedCity || 'Todas'}, ${selectedUf || 'BR'}. Clique para filtrar`}
+        onLocationClick={focusLocationFilter}
+      />
 
       <main id="conteudo" className="home-main">
         {/* Seção 1: Hero Banner Full-Bleed */}

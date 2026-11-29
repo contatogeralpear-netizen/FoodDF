@@ -866,3 +866,102 @@ html[data-theme='dark'] .store-favorite-hint strong {
 html[data-theme='dark'] .store-favorite-hint svg {
   color: #ffb800 !important;
 }
+
+/* Menu responsivo móvel & barra de região — Modo Escuro */
+html[data-theme='dark'] .mobile-menu-toggle {
+  background: var(--surface-2) !important;
+  border-color: #463244 !important;
+  color: #f6edf4 !important;
+}
+
+html[data-theme='dark'] .mobile-menu-toggle:hover {
+  background: var(--surface-3) !important;
+  border-color: var(--orange) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .mobile-menu-toggle.is-open {
+  background: var(--orange) !important;
+  border-color: var(--orange) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .mobile-location-bar {
+  background: #1b121a !important;
+  border-top-color: #342332 !important;
+}
+
+html[data-theme='dark'] .mobile-location-btn {
+  color: #dec9db !important;
+}
+
+html[data-theme='dark'] .mobile-location-left strong {
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .mobile-nav-sheet {
+  background: #1a1219 !important;
+  border-color: #392737 !important;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65) !important;
+}
+
+html[data-theme='dark'] .mobile-nav-header {
+  border-bottom-color: #2f202d !important;
+}
+
+html[data-theme='dark'] .mobile-nav-eyebrow {
+  color: #b79ab3 !important;
+}
+
+html[data-theme='dark'] .mobile-nav-close {
+  background: #2b1d29 !important;
+  color: #f6edf4 !important;
+}
+
+html[data-theme='dark'] .mobile-nav-item {
+  color: #f6edf4 !important;
+}
+
+html[data-theme='dark'] .mobile-nav-item:hover,
+html[data-theme='dark'] .mobile-nav-item:active {
+  background: #261a24 !important;
+  border-color: #453042 !important;
+}
+
+html[data-theme='dark'] .mobile-nav-item.is-active {
+  background: rgba(255, 105, 20, 0.15) !important;
+  border-color: rgba(255, 105, 20, 0.55) !important;
+}
+
+html[data-theme='dark'] .mobile-nav-icon {
+  background: #2c1d2a !important;
+  color: #ff7e36 !important;
+}
+
+html[data-theme='dark'] .mobile-nav-item.is-active .mobile-nav-icon {
+  background: var(--orange) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .mobile-nav-text strong {
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .mobile-nav-text small {
+  color: #c7b1c4 !important;
+}
+
+html[data-theme='dark'] .mobile-nav-arrow {
+  color: #8c6e88 !important;
+}
+
+html[data-theme='dark'] .mobile-nav-footer {
+  background: #140d13 !important;
+  border-top-color: #2f202d !important;
+}
+
+html[data-theme='dark'] .mobile-nav-secondary-btn {
+  background: #241822 !important;
+  border-color: #3f2b3d !important;
+  color: #f6edf4 !important;
+}

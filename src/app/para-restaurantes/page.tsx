@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { ArrowRight, ChevronRight, Menu, Plus, Search, ShoppingBag } from 'lucide-react';
 import SiteFooter from '@/components/footer';
-import ThemeToggle from '@/components/theme-toggle';
+import { RestaurantLandingTopbar } from '@/components/public-topbar';
 import { isFreePromotionActive } from '@/lib/promotion';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
 import './restaurant-landing.css';
@@ -201,39 +201,7 @@ export default function RestaurantsLanding() {
       </a>
 
       {/* Cabeçalho Superior */}
-      <header className="rest-topbar">
-        <div className="rest-topbar-inner">
-          <div className="rest-topbar-left">
-            <a className="rest-brand-link" href="/" aria-label="FOODDF, início">
-              <Image
-                src="/images/home/fooddf-logo-hd.webp"
-                alt="FOODDF"
-                width={172}
-                height={46}
-                quality={95}
-                preload
-                className="rest-brand-logo"
-              />
-            </a>
-            <span className="rest-topbar-divider" aria-hidden="true" />
-            <nav className="rest-topbar-nav" aria-label="Seções da página">
-              <a href="#vantagens">Vantagens</a>
-              <a href="#como-funciona">Como funciona</a>
-            </nav>
-          </div>
-
-          <div className="rest-topbar-right">
-            <ThemeToggle variant="pill" />
-            <a className="rest-login-link" href="/painel">
-              Entrar
-            </a>
-            <a className="rest-register-pill" href="/painel?cadastro=1">
-              <span>Cadastrar restaurante</span>
-              <ArrowRight size={16} strokeWidth={2.5} />
-            </a>
-          </div>
-        </div>
-      </header>
+      <RestaurantLandingTopbar />
 
       <main id="conteudo" className="rest-main">
         {/* Seção 1: Hero Full-Bleed */}
