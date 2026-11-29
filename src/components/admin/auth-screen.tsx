@@ -4,12 +4,12 @@ import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { adminClient, formatContactPhone } from '@/lib/admin';
-import { states } from '@/lib/domain';
+import { RESTAURANT_CATEGORIES, states } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'recovery';
 
-const CATEGORIES = ['Restaurante', 'Lanchonete', 'Pizzaria', 'Cafeteria', 'Hamburgueria', 'Outros'] as const;
+const CATEGORIES = RESTAURANT_CATEGORIES;
 
 export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; onRecoveryDone: () => void }) {
   const [mode, setMode] = useState<Mode>('login');

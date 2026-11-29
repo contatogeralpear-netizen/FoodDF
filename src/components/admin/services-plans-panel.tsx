@@ -10,6 +10,7 @@ import {
   List,
   Megaphone,
   Settings,
+  ShieldCheck,
   Sparkles,
   Tag,
   TrendingUp,
@@ -143,15 +144,23 @@ function SectionSparks() {
 export default function ServicesPlansPanel({
   productsCount,
   itemLimit,
+  activePlan = 'none',
+  activeServices = [],
 }: {
   productsCount: number;
   itemLimit: number | null;
+  activePlan?: string;
+  activeServices?: string[];
 }) {
   const [selectedOffer, setSelectedOffer] = useState<OfferItem | null>(null);
 
+  const normalizedPlan = activePlan === 'pro' ? 'plano-ilimitado' : activePlan;
+  const activePlanObj = MONTHLY_PLANS.find(p => p.id === normalizedPlan);
+  const activeServiceObjs = RESTAURANT_SERVICES.filter(s => activeServices.includes(s.id));
+
   return (
     <div className="sp-page">
-      {/* BANNER HERO SERVIÇOS E PLANOS (IDÊNTICO À IMAGEM DE REFERÊNCIA) */}
+      {/* BANNER HERO SERVIÇOS E PLANOS */}
       <section className="sp-hero-banner" aria-label="Serviços e Planos">
         <div className="sp-hero-photo">
           <Image
@@ -188,6 +197,28 @@ export default function ServicesPlansPanel({
         </div>
       </section>
 
+      {/* RESUMO DOS SERVIÇOS E PLANOS ATIVOS LIBERADOS PELO PAINEL MASTER */}
+      {(activePlanObj || activeServiceObjs.length > 0) && (
+        <div className="sp-active-banner" role="status">
+          <div className="sp-active-banner-head">
+            <ShieldCheck size={20} />
+            <strong>Ativos no seu restaurante:</strong>
+          </div>
+          <div className="sp-active-pills">
+            {activePlanObj && (
+              <span className="sp-active-pill is-plan">
+                <CheckCircle2 size={14} /> Plano {activePlanObj.title} ({itemLimit === null ? 'Ilimitado' : `até ${itemLimit} itens`})
+              </span>
+            )}
+            {activeServiceObjs.map(svc => (
+              <span key={svc.id} className="sp-active-pill is-service">
+                <CheckCircle2 size={14} /> {svc.title}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* FAIXA DE GATILHO PERSUASIVO E USO ATUAL */}
       <div className="sp-persuasive-strip">
         <div className="sp-persuasive-left">
@@ -214,12 +245,15 @@ export default function ServicesPlansPanel({
         <div className="sp-cards-grid">
           {RESTAURANT_SERVICES.map(item => {
             const Icon = item.Icon;
+            const isServiceActive = activeServices.includes(item.id);
             return (
               <article
                 key={item.id}
-                className={`sp-offer-card ${item.featured ? 'is-featured' : ''}`}
+                className={`sp-offer-card ${item.featured ? 'is-featured' : ''} ${isServiceActive ? 'is-active-offer' : ''}`}
               >
-                {item.badge && <span className="sp-card-ribbon">{item.badge}</span>}
+                <span className={`sp-card-ribbon ${isServiceActive ? 'is-active-ribbon' : ''}`}>
+                  {isServiceActive ? 'Serviço ativo' : item.badge}
+                </span>
 
                 <div className="sp-card-head">
                   <span className="sp-icon-box" aria-hidden="true">
@@ -244,13 +278,19 @@ export default function ServicesPlansPanel({
                     <strong>{item.priceLabel}</strong>
                     {item.priceSub && <small>{item.priceSub}</small>}
                   </div>
-                  <button
-                    type="button"
-                    className="sp-acquire-btn"
-                    onClick={() => setSelectedOffer(item)}
-                  >
-                    ADQUIRIR
-                  </button>
+                  {isServiceActive ? (
+                    <span className="sp-active-badge-btn">
+                      <CheckCircle2 size={15} /> ATIVO
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="sp-acquire-btn"
+                      onClick={() => setSelectedOffer(item)}
+                    >
+                      ADQUIRIR
+                    </button>
+                  )}
                 </div>
               </article>
             );
@@ -268,12 +308,15 @@ export default function ServicesPlansPanel({
         <div className="sp-cards-grid">
           {MONTHLY_PLANS.map(plan => {
             const Icon = plan.Icon;
+            const isPlanActive = normalizedPlan === plan.id;
             return (
               <article
                 key={plan.id}
-                className={`sp-offer-card ${plan.featured ? 'is-featured' : ''}`}
+                className={`sp-offer-card ${plan.featured ? 'is-featured' : ''} ${isPlanActive ? 'is-active-offer' : ''}`}
               >
-                {plan.badge && <span className="sp-card-ribbon">{plan.badge}</span>}
+                <span className={`sp-card-ribbon ${isPlanActive ? 'is-active-ribbon' : ''}`}>
+                  {isPlanActive ? 'Seu plano atual' : plan.badge}
+                </span>
 
                 <div className="sp-card-head">
                   <span className="sp-icon-box" aria-hidden="true">
@@ -298,13 +341,19 @@ export default function ServicesPlansPanel({
                     <strong>{plan.priceLabel}</strong>
                     <small>Sem fidelidade · 0% comissão</small>
                   </div>
-                  <button
-                    type="button"
-                    className="sp-acquire-btn"
-                    onClick={() => setSelectedOffer(plan)}
-                  >
-                    ADQUIRIR
-                  </button>
+                  {isPlanActive ? (
+                    <span className="sp-active-badge-btn">
+                      <CheckCircle2 size={15} /> PLANO ATIVO
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="sp-acquire-btn"
+                      onClick={() => setSelectedOffer(plan)}
+                    >
+                      ADQUIRIR
+                    </button>
+                  )}
                 </div>
               </article>
             );

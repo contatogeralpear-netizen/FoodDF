@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatContactPhone, type AdminProduct, type AdminRestaurant, type Category, type Hours } from '@/lib/admin';
-import { hasEnabledHours, isOpenNowByHours, money, states } from '@/lib/domain';
+import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, states } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
 import { FoodImage } from '../food-image';
 import { PromoHeroBanner } from '../promo-banner';
@@ -372,19 +372,11 @@ export function RestaurantEditor({
                   </Field>
                   <Field label="Categoria">
                     <select value={r.cuisine} onChange={e => update('cuisine', e.target.value)}>
-                      {[
-                        'Restaurante',
-                        'Lanchonete',
-                        'Pizzaria',
-                        'Cafeteria',
-                        'Hamburgueria',
-                        'Comida brasileira',
-                        'Japonesa',
-                        'Saudável',
-                        'Doces e sobremesas',
-                        'Outros',
-                      ].map(c => (
-                        <option key={c}>{c}</option>
+                      {(r.cuisine && !RESTAURANT_CATEGORIES.includes(r.cuisine as (typeof RESTAURANT_CATEGORIES)[number])
+                        ? [r.cuisine, ...RESTAURANT_CATEGORIES]
+                        : [...RESTAURANT_CATEGORIES]
+                      ).map(c => (
+                        <option key={c} value={c}>{c}</option>
                       ))}
                     </select>
                   </Field>

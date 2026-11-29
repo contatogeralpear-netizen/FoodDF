@@ -14,6 +14,43 @@ export const demoProducts: Product[] = [
  { id: 'refrigerante-lata', name: 'Refrigerante lata', description: 'Lata 350 ml bem gelada.', price: 600, category: 'Bebidas', image: 'drink', rating: 4.9, reviewCount: 15 },
 ];
 export const states = [ ['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],['SE','Sergipe'],['TO','Tocantins'] ];
+
+export const RESTAURANT_CATEGORIES = [
+ 'Hamburgueria',
+ 'Lanchonete',
+ 'Pizzaria',
+ 'Fast Food',
+ 'Pastelaria e Salgados',
+ 'Cachorro-quente',
+ 'Frango Frito',
+ 'Açaí e Sorvetes',
+ 'Espetinhos e Churrasco',
+ 'Árabe e Esfihas',
+ 'Comida Mexicana',
+ 'Japonesa e Sushi',
+ 'Restaurante',
+ 'Comida brasileira',
+ 'Marmitaria',
+ 'Cafeteria',
+ 'Padaria e Confeitaria',
+ 'Saudável',
+ 'Doces e sobremesas',
+ 'Bebidas',
+ 'Outros',
+] as const;
+
+export const MASTER_PLAN_OPTIONS = [
+ { id: 'none', label: 'Plano Padrão / Gratuito (até 10 itens)', shortLabel: 'Padrão (até 10 itens)', itemLimit: 10 as number | null },
+ { id: 'plano-20-itens', label: 'Até 20 itens — R$ 19,90/mês', shortLabel: 'Até 20 itens', itemLimit: 20 as number | null },
+ { id: 'plano-50-itens', label: 'Até 50 itens — R$ 49,90/mês', shortLabel: 'Até 50 itens', itemLimit: 50 as number | null },
+ { id: 'plano-ilimitado', label: 'Cadastro ilimitado — R$ 119,90/mês', shortLabel: 'Cadastro ilimitado', itemLimit: null as number | null },
+] as const;
+
+export const MASTER_SERVICE_OPTIONS = [
+ { id: 'criacao-imagens', label: 'Criação de imagens para restaurante — R$ 74,90', shortLabel: 'Criação de imagens (HD)' },
+ { id: 'configuracao-restaurante', label: 'Configuração do restaurante — R$ 149,90', shortLabel: 'Configuração do restaurante' },
+ { id: 'destaque-restaurante', label: 'Destaque do restaurante — R$ 49,90', shortLabel: 'Destaque do restaurante' },
+] as const;
 export const money = (cents: number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
 export function formatPhone(value: string) { const n=value.replace(/\D/g,'').slice(0,11); return n.length>6?`(${n.slice(0,2)}) ${n.slice(2,n.length>10?7:6)}-${n.slice(n.length>10?7:6)}`:n.length>2?`(${n.slice(0,2)}) ${n.slice(2)}`:n; }
 export function pixPayload(key:string,name:string,city:string,total:number) {

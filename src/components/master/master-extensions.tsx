@@ -1,30 +1,163 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { CheckCircle2, Sparkles, X } from 'lucide-react';
 import { adminClient } from '@/lib/admin';
+import { MASTER_PLAN_OPTIONS, MASTER_SERVICE_OPTIONS } from '@/lib/domain';
 
 type Restriction={restaurant_id:string;blocked:boolean;deleted_at:string|null};
-type Assignment={restaurant_id:string;plan:string};
+type Assignment={restaurant_id:string;plan:string;plan_tier?:string;item_limit?:number|null;active_services?:string[]};
 type Extras={restrictions:Restriction[];plans:Assignment[]};
+type SubscriptionState={plan_tier:string;item_limit:number|null;active_services:string[]};
 type Ranked={id:string;name:string;city:string;state:string;cuisine:string;sales:number;total:number};
 type Banner={id:string;title:string;image_url:string;link_url:string;active:boolean;sort_order:number};
 const money=(n:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100);
+
 export function RestaurantControls({id,name,onChange}:{id:string;name:string;onChange:()=>void}){
- const [details,setDetails]=useState<Extras>({restrictions:[],plans:[]});const [plan,setPlan]=useState('none');const [error,setError]=useState('');const [busy,setBusy]=useState(false);const [notice,setNotice]=useState('');
- async function load(){const db=adminClient();const [extra,current]=await Promise.all([db.rpc('fooddf_master_extras'),db.rpc('fooddf_current_plan',{rid:id})]);if(extra.error||current.error){setError('Não foi possível carregar os controles.');return;}setDetails(extra.data as Extras);setPlan(current.data||'none');}
+ const [details,setDetails]=useState<Extras>({restrictions:[],plans:[]});
+ const [sub,setSub]=useState<SubscriptionState>({plan_tier:'none',item_limit:10,active_services:[]});
+ const [selectedOption,setSelectedOption]=useState('plan:none');
+ const [error,setError]=useState('');
+ const [busy,setBusy]=useState(false);
+ const [notice,setNotice]=useState('');
+
+ async function load(){
+  const db=adminClient();
+  const [extra,subRes]=await Promise.all([
+   db.rpc('fooddf_master_extras'),
+   db.rpc('fooddf_restaurant_services_plans',{rid:id}),
+  ]);
+  if(extra.error||subRes.error){
+   setError('Não foi possível carregar os controles.');
+   return;
+  }
+  setDetails(extra.data as Extras);
+  const s=(subRes.data||{}) as Partial<SubscriptionState>;
+  const tier=typeof s.plan_tier==='string'&&s.plan_tier?s.plan_tier:'none';
+  const services=Array.isArray(s.active_services)?s.active_services.map(String):[];
+  const limit=s.item_limit===null?null:typeof s.item_limit==='number'?s.item_limit:10;
+  setSub({plan_tier:tier,item_limit:limit,active_services:services});
+  setSelectedOption(`plan:${tier}`);
+ }
+
  useEffect(()=>{void load()},[id]);
+
  const restriction=details.restrictions.find(r=>r.restaurant_id===id);
+ const currentPlanLabel=MASTER_PLAN_OPTIONS.find(p=>p.id===sub.plan_tier)?.label||MASTER_PLAN_OPTIONS[0].label;
+
  async function restrict(action:'block'|'unblock'|'delete'|'restore'){
   const labels={block:`Bloquear ${name}? O estabelecimento sairá do catálogo.`,unblock:`Desbloquear ${name}? Você poderá reativá-lo no cadastro.`,delete:`Excluir ${name}? Ele sairá do catálogo e do painel do dono. Os dados serão preservados para recuperação.`,restore:`Restaurar ${name}? O estabelecimento permanecerá inativo até ser reativado.`};
-  if(!window.confirm(labels[action]))return;setBusy(true);setError('');setNotice('');const {error}=await adminClient().rpc('fooddf_master_restrict',{rid:id,action});if(error)setError(error.message);else{await load();onChange();setNotice('Situação atualizada.')}setBusy(false);
+  if(!window.confirm(labels[action]))return;
+  setBusy(true);setError('');setNotice('');
+  const {error}=await adminClient().rpc('fooddf_master_restrict',{rid:id,action});
+  if(error)setError(error.message);
+  else{await load();onChange();setNotice('Situação atualizada.')}
+  setBusy(false);
  }
- async function savePlan(){setBusy(true);setError('');setNotice('');const {error}=await adminClient().rpc('fooddf_master_set_plan',{rid:id,selected_plan:plan});if(error)setError(error.message);else{await load();onChange();setNotice('Plano atualizado. A alteração não realiza cobrança.')}setBusy(false)}
- return <div className="master-controls"><h3>Plano e acesso</h3><label className="master-label">Plano atual<select aria-label="Plano atual" value={plan} onChange={e=>setPlan(e.target.value)}><option value="none">Sem plano</option><option value="trial">Plano anterior</option><option value="pro">Pro</option></select></label><button type="button" className="master-outline" disabled={busy} onClick={()=>void savePlan()}>Salvar plano</button><p>Alteração administrativa; nenhuma cobrança é feita automaticamente.</p><p><strong>Situação: </strong>{restriction?.deleted_at?'Excluído':restriction?.blocked?'Bloqueado':'Sem bloqueio'}</p><div className="master-control-buttons">{restriction?.deleted_at?<button type="button" className="master-outline" disabled={busy} onClick={()=>void restrict('restore')}>Restaurar restaurante</button>:<><button type="button" className="master-outline" disabled={busy} onClick={()=>void restrict(restriction?.blocked?'unblock':'block')}>{restriction?.blocked?'Desbloquear restaurante':'Bloquear restaurante'}</button><button type="button" className="master-danger" disabled={busy} onClick={()=>void restrict('delete')}>Excluir restaurante</button></>}</div>{error&&<p role="alert" className="master-error">{error}</p>}{notice&&<p role="status">{notice}</p>}</div>;
+
+ async function saveServicesPlans(){
+  setBusy(true);setError('');setNotice('');
+  const {data,error}=await adminClient().rpc('fooddf_master_set_services_plans',{
+   rid:id,
+   selected_option:selectedOption,
+   remove_service:null,
+  });
+  if(error){
+   setError(error.message);
+  }else{
+   if(data&&typeof data==='object'){
+    const s=data as Partial<SubscriptionState>;
+    setSub({
+     plan_tier:typeof s.plan_tier==='string'?s.plan_tier:'none',
+     item_limit:s.item_limit===null?null:typeof s.item_limit==='number'?s.item_limit:10,
+     active_services:Array.isArray(s.active_services)?s.active_services.map(String):[],
+    });
+   }
+   await load();
+   onChange();
+   const isService=selectedOption.startsWith('service:');
+   setNotice(isService?'Serviço ativado e exibido no painel do restaurante.':'Plano atualizado e limite de itens sincronizado no painel do restaurante.');
+  }
+  setBusy(false);
+ }
+
+ async function removeActiveService(serviceId:string){
+  setBusy(true);setError('');setNotice('');
+  const {error}=await adminClient().rpc('fooddf_master_set_services_plans',{
+   rid:id,
+   selected_option:'',
+   remove_service:serviceId,
+  });
+  if(error)setError(error.message);
+  else{
+   await load();
+   onChange();
+   setNotice('Serviço removido do restaurante.');
+  }
+  setBusy(false);
+ }
+
+ return <div className="master-controls">
+  <h3>Serviços e Planos</h3>
+  <label className="master-label">
+   Selecionar Serviço ou Plano
+   <select aria-label="Serviços e Planos" value={selectedOption} onChange={e=>setSelectedOption(e.target.value)}>
+    <optgroup label="Planos mensais de cadastro de itens">
+     {MASTER_PLAN_OPTIONS.map(opt=>(
+      <option key={opt.id} value={`plan:${opt.id}`}>{opt.label}</option>
+     ))}
+    </optgroup>
+    <optgroup label="Serviços para o restaurante">
+     {MASTER_SERVICE_OPTIONS.map(svc=>(
+      <option key={svc.id} value={`service:${svc.id}`}>
+       {svc.label}{sub.active_services.includes(svc.id)?' (Ativo)':''}
+      </option>
+     ))}
+    </optgroup>
+   </select>
+  </label>
+  <button type="button" className="master-outline" disabled={busy} onClick={()=>void saveServicesPlans()}>
+   {selectedOption.startsWith('service:')?'Ativar serviço no restaurante':'Salvar plano no restaurante'}
+  </button>
+
+  <div className="master-active-summary">
+   <div className="master-active-row">
+    <CheckCircle2 size={15}/>
+    <span><strong>Plano ativo:</strong> {currentPlanLabel} ({sub.item_limit===null?'itens ilimitados':`limite de ${sub.item_limit} itens`})</span>
+   </div>
+   {sub.active_services.length>0&&(
+    <div className="master-active-services">
+     <small><Sparkles size={13}/> Serviços contratados/ativos:</small>
+     <div className="master-service-chips">
+      {sub.active_services.map(svcId=>{
+       const label=MASTER_SERVICE_OPTIONS.find(x=>x.id===svcId)?.shortLabel||svcId;
+       return (
+        <span key={svcId} className="master-service-chip">
+         {label}
+         <button type="button" disabled={busy} aria-label={`Remover ${label}`} title="Remover serviço" onClick={()=>void removeActiveService(svcId)}>
+          <X size={13}/>
+         </button>
+        </span>
+       );
+      })}
+     </div>
+    </div>
+   )}
+  </div>
+
+  <p>As alterações feitas aqui são aplicadas imediatamente no painel administrativo do restaurante.</p>
+  <p><strong>Situação: </strong>{restriction?.deleted_at?'Excluído':restriction?.blocked?'Bloqueado':'Sem bloqueio'}</p>
+  <div className="master-control-buttons">{restriction?.deleted_at?<button type="button" className="master-outline" disabled={busy} onClick={()=>void restrict('restore')}>Restaurar restaurante</button>:<><button type="button" className="master-outline" disabled={busy} onClick={()=>void restrict(restriction?.blocked?'unblock':'block')}>{restriction?.blocked?'Desbloquear restaurante':'Bloquear restaurante'}</button><button type="button" className="master-danger" disabled={busy} onClick={()=>void restrict('delete')}>Excluir restaurante</button></>}</div>
+  {error&&<p role="alert" className="master-error">{error}</p>}
+  {notice&&<p role="status" className="master-notice" style={{marginTop:'10px'}}>{notice}</p>}
+ </div>;
 }
+
 export function Ranking({from,to,state,city,category}:{from:string;to:string;state:string;city:string;category:string}){
  const [rows,setRows]=useState<Ranked[]>([]);const [error,setError]=useState('');const [loading,setLoading]=useState(true);
  useEffect(()=>{let current=true;setLoading(true);void adminClient().rpc('fooddf_master_top20',{date_from:from||null,date_to:to||null,uf:state,municipality:city,category}).then(({data,error})=>{if(!current)return;setLoading(false);if(error)setError('Não foi possível carregar o ranking.');else{setError('');setRows(data as Ranked[])}});return()=>{current=false}},[from,to,state,city,category]);
  return <section className="master-card master-fade"><span className="master-kicker">DESEMPENHO DOS RESTAURANTES</span><h2>Top 20 · Pedidos concluídos</h2><p>Ranking por quantidade de pedidos concluídos registrados no FOODDF. Pedidos enviados apenas pelo WhatsApp não são contabilizados.</p>{error?<p className="master-error" role="alert">{error}</p>:loading?<p className="master-empty">Carregando ranking…</p>:rows.length?<div className="master-table-wrap"><table><thead><tr><th>Posição</th><th>Restaurante</th><th>Região</th><th>Pedidos concluídos</th><th>Valor dos pedidos</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.id}><td>#{i+1}</td><td><strong>{r.name}</strong></td><td>{r.city} / {r.state}</td><td>{r.sales}</td><td>{money(r.total)}</td></tr>)}</tbody></table></div>:<p className="master-empty">Ainda não há pedidos concluídos registrados para os filtros selecionados.</p>}</section>;
 }
+
 export function Banners(){
  const [items,setItems]=useState<Banner[]>([]);const [title,setTitle]=useState('');const [link,setLink]=useState('');const [file,setFile]=useState<File|null>(null);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('');const [inputKey,setInputKey]=useState(0);const [editing,setEditing]=useState<Banner|null>(null);const [position,setPosition]=useState(0);
  async function load(){const {data,error}=await adminClient().from('platform_banners').select('*').order('sort_order').order('created_at');if(error)setError('Não foi possível carregar os banners.');else setItems(data||[])}

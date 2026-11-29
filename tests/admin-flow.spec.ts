@@ -24,6 +24,7 @@ async function fixture(page:Page, allowed=true,empty=false){
   else if(url.pathname.endsWith('/rpc/fooddf_update_order')){const body=req.postDataJSON();Object.assign(order,{customer_name:body.p_customer_name,customer_phone:body.p_customer_phone,fulfillment:body.p_fulfillment,address:body.p_address,notes:body.p_notes,payment_method:body.p_payment_method,payment_status:body.p_payment_status,status:body.p_status,items:body.p_items,total:body.p_total});data={id:order.id,total:order.total,status:order.status};}
   else if(url.pathname.endsWith('/rpc/fooddf_remove_order')){data=true;}
   else if(url.pathname.endsWith('/rpc/fooddf_product_limit')){data=10;}
+  else if(url.pathname.endsWith('/rpc/fooddf_restaurant_services_plans')){data={plan_tier:'none',item_limit:10,active_services:[]};}
   else if(url.pathname.endsWith('/rpc/fooddf_rename_category')){const body=req.postDataJSON();const c=tables.categories.find(c=>c.id===body.category_id)!;tables.products.forEach(p=>{if(p.category===c.name)p.category=body.new_name});c.name=body.new_name;}
   else if(url.pathname.startsWith('/storage/v1/object/')){if(req.method()==='POST')data={Key:url.pathname};else return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jBzQAAAAASUVORK5CYII=','base64')});}
   else if(url.pathname.startsWith('/rest/v1/')){

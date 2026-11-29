@@ -5153,3 +5153,96 @@ html[data-theme='dark'] .auth-field select {
   border-color: #463244;
   color: #ffffff;
 }
+
+
+/* Destaque de Serviços e Planos ativos liberados pelo Admin Master */
+.sp-active-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #ecfdf3 0%, #f6fef9 100%);
+  border: 1.5px solid #4ade80;
+}
+.sp-active-banner-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #14532d;
+  font-size: 14px;
+}
+.sp-active-banner-head svg {
+  color: #16a34a;
+  flex-shrink: 0;
+}
+.sp-active-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sp-active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.sp-active-pill.is-service {
+  background: #ffffff;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+.sp-offer-card.is-active-offer {
+  border-color: #16a34a;
+  box-shadow: 0 8px 24px rgba(22, 163, 74, 0.12);
+}
+.sp-card-ribbon.is-active-ribbon {
+  background: #16a34a !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.28) !important;
+}
+.sp-active-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #dcfce7;
+  border: 1.5px solid #4ade80;
+  color: #15803d;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+html[data-theme='dark'] .sp-active-banner {
+  background: linear-gradient(90deg, rgba(22, 163, 74, 0.2) 0%, #1b131a 100%);
+  border-color: rgba(74, 222, 128, 0.5);
+}
+html[data-theme='dark'] .sp-active-banner-head {
+  color: #ffffff;
+}
+html[data-theme='dark'] .sp-active-banner-head svg {
+  color: #4ade80;
+}
+html[data-theme='dark'] .sp-active-pill.is-service {
+  background: rgba(22, 163, 74, 0.22);
+  border-color: rgba(74, 222, 128, 0.5);
+  color: #bbf7d0;
+}
+html[data-theme='dark'] .sp-offer-card.is-active-offer {
+  border-color: #4ade80;
+}
+html[data-theme='dark'] .sp-active-badge-btn {
+  background: rgba(22, 163, 74, 0.22);
+  border-color: #4ade80;
+  color: #86efac;
+}
