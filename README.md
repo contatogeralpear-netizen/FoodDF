@@ -14,7 +14,7 @@ Acesse `/paineladministativo` — a grafia da rota segue a solicitação origina
 
 O painel permite selecionar ou cadastrar restaurantes, editar endereço e horários, publicar ou manter a loja em rascunho, gerenciar categorias e produtos, fotos, promoções e adicionais. Também configura Pix, dinheiro, cartão, entrega, retirada, taxa, pedido mínimo, bairros e WhatsApp. As alterações salvas alimentam o cardápio público. Os horários são informativos; a chave “Restaurante aberto” controla manualmente a abertura para novos pedidos.
 
-Visitas e cliques no WhatsApp são contados por sessão/dia. Cliques não equivalem a pedidos confirmados. Novos restaurantes podem se cadastrar e usar a plataforma gratuitamente até 31 de dezembro de 2026. As condições posteriores ainda serão definidas; não há cobrança automática.
+Visitas e cliques no WhatsApp são contados por sessão/dia. Cliques não equivalem a pedidos confirmados. Novos restaurantes podem se cadastrar e usar os recursos padrão da plataforma gratuitamente; planos e serviços opcionais são apresentados no painel, sem cobrança automática.
 
 O endereço de retorno de confirmação e recuperação configurado pelo aplicativo é `https://fooddf.vercel.app/`; esse endereço deve estar permitido no Supabase. A entrega de e-mails depende da configuração do serviço de autenticação.
 

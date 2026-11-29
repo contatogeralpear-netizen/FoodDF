@@ -97,7 +97,7 @@ const emptyCustomer: Customer = { name: '', phone: '', cep: '', city: 'Brasília
 
 
 type PlatformBanner = Partial<SiteBannerItem> & { id: string; title: string; image_url: string; link_url: string };
-export default function FoodApp({ initialRestaurants = [], initialCatalog, initialCatalogError = false, promotionActive = false }: { initialRestaurants?: Restaurant[]; initialCatalog?: PublicCatalog; initialCatalogError?: boolean; promotionActive?: boolean }) {
+export default function FoodApp({ initialRestaurants = [], initialCatalog, initialCatalogError = false }: { initialRestaurants?: Restaurant[]; initialCatalog?: PublicCatalog; initialCatalogError?: boolean }) {
   const [banners, setBanners] = useState<PlatformBanner[]>([]);
   const [cravings, setCravings] = useState<CravingCategoryItem[]>(DEFAULT_CRAVINGS_CATEGORIES);
   useEffect(() => {

@@ -47,7 +47,7 @@ const save=(page:Page,name:string)=>page.getByRole('button',{name,exact:true}).f
 test('painel: produto, foto, adicionais, categorias, configurações e persistência',async({page},info)=>{
  const tables=await fixture(page);const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/paineladministativo');await expect(page.getByRole('heading',{name:'Olá, Brasa Burger!'})).toBeVisible();
- await expect(page.getByRole('switch',{name:'Restaurante aberto'})).toBeChecked();await expect(page.getByLabel('Selecionar restaurante')).toHaveCount(0);await expect(page.getByRole('button',{name:'Cadastrar restaurante',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('switch',{name:'Restaurante aberto'})).toBeChecked();await expect(page.getByLabel('Selecionar restaurante')).toHaveCount(0);await expect(page.getByRole('button',{name:'Cadastrar restaurante',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Cadastrar meu restaurante',exact:true})).toHaveCount(0);await expect(page.getByText(/31\/12/)).toHaveCount(0);
  await page.screenshot({path:`artifacts/admin-overview-${info.project.name}.png`,fullPage:true});
  await nav(page,'Cardápio');await page.getByRole('button',{name:'Editar Brasa Bacon',exact:true}).click();
  await expect(page.getByText('1200 × 900 px · horizontal (4:3)')).toBeVisible();
@@ -66,7 +66,7 @@ test('painel: produto, foto, adicionais, categorias, configurações e persistê
 });
 
 test('painel: cadastro inicial individual e planos sem cobrança',async({page},info)=>{
- const tables=await fixture(page,true,true);await page.goto('/paineladministativo');await expect(page.getByRole('heading',{name:'Cadastro do restaurante'})).toBeVisible();
+ const tables=await fixture(page,true,true);await page.goto('/paineladministativo');await expect(page.getByRole('heading',{name:'Você ainda não cadastrou o seu restaurante!'})).toBeVisible();await expect(page.getByRole('button',{name:'Cadastrar meu restaurante',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Criar meu restaurante grátis'}).click();await expect(page.getByRole('heading',{name:'Cadastro do restaurante'})).toBeVisible();
  await expect(page.getByText('512 × 512 px · quadrada (1:1)')).toBeVisible();await expect(page.getByText('1600 × 600 px · horizontal (8:3)')).toBeVisible();
  await page.getByLabel('Nome do restaurante',{exact:true}).fill('Restaurante Modelo 2');await page.getByLabel('WhatsApp para pedidos').fill('5561982429847');await expect(page.getByLabel('WhatsApp para pedidos')).toHaveValue('(61) 98242-9847');await page.getByLabel('Telefone de contato').fill('6133330000');await expect(page.getByLabel('Telefone de contato')).toHaveValue('(61) 3333-0000');await page.locator('.admin-slug input').fill('modelo-dois');await save(page,'Salvar alterações');await expect(page.getByRole('status')).toContainText('Restaurante salvo');expect(tables.restaurants).toHaveLength(1);expect(tables.restaurants[0].status).toBe('draft');expect(tables.restaurants[0].whatsapp).toBe('5561982429847');
  await page.getByRole('button',{name:'Endereço',exact:true}).click();await page.getByLabel('Endereço completo').fill('Rua fictícia, 10');await page.getByLabel('Estado',{exact:true}).selectOption('SP');await page.getByLabel('Cidade',{exact:true}).selectOption('São Paulo');await save(page,'Salvar alterações');await expect(page.getByRole('status')).toContainText('Restaurante salvo');

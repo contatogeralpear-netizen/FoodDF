@@ -112,7 +112,7 @@ export default function SobrePage() {
 
           <div className="institutional-cta-banner">
             <h2>Quer fazer parte do FOODDF?</h2>
-            <p>Cadastre seu restaurante gratuitamente até 31/12/2026 e comece a receber pedidos diretamente pelo WhatsApp.</p>
+            <p>Cadastre seu restaurante gratuitamente e comece a receber pedidos diretamente pelo WhatsApp.</p>
             <a href="/para-restaurantes" className="button primary" style={{ background: '#ff5900', color: '#fff', border: 'none', padding: '12px 24px', borderRadius: '8px', fontWeight: 800, textDecoration: 'none' }}>
               Conhecer FOODDF para Restaurantes <ArrowRight size={18} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: 6 }} />
             </a>

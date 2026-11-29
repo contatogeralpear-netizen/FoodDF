@@ -22,8 +22,8 @@ export function GET() {
 - O FOODDF NÃO prepara, despacha ou realiza a entrega física dos pratos. A preparação, embalagem, prazo de entrega e logística são executadas integralmente pelo restaurante ou seus entregadores parceiros.
 
 ## Condições Comerciais Atuais
-- O cadastro e o uso do cardápio digital FOODDF para restaurantes são 100% gratuitos até 31 de dezembro de 2026.
-- As condições comerciais para períodos posteriores a essa data serão anunciadas com transparência e antecedência.
+- O cadastro de restaurantes e o uso do cardápio digital padrão no FOODDF são gratuitos, sem taxa de adesão e sem comissão sobre pedidos.
+- Planos de ampliação de limite de itens e serviços extras são opcionais e contratados sob demanda pelo restaurante.
 
 ## Meios de Pagamento Disponíveis
 1. **Pix direto ao restaurante**: O cardápio gera o código Pix Copia e Cola (BR Code) e o QR Code configurados com os dados bancários do estabelecimento. O cliente transfere diretamente no app do seu banco e envia o comprovante na conversa do WhatsApp.

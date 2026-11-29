@@ -9,7 +9,7 @@ export function GET() {
 
 - [Página inicial](${siteOrigin}/): Encontre restaurantes por estado e cidade, veja cardápios e envie pedidos pelo WhatsApp.
 - [Buscar restaurantes](${siteOrigin}/buscas): Catálogo completo com filtros de estados, cidades e ordenação.
-- [Para restaurantes](${siteOrigin}/para-restaurantes): Informações sobre como cadastrar seu restaurante e usar o cardápio digital gratuitamente até 31/12/2026.
+- [Para restaurantes](${siteOrigin}/para-restaurantes): Informações sobre como cadastrar seu restaurante e usar o cardápio digital gratuitamente.
 - [Como funciona](${siteOrigin}/como-funciona): Passo a passo detalhado para clientes e restaurantes realizarem pedidos.
 - [Cidades e estados](${siteOrigin}/cidades): Diretório com todas as unidades federativas e municípios do Brasil.
 

@@ -75,12 +75,12 @@ export default function TermosPage() {
             <li><strong>Pagamentos:</strong> A quitação de pedidos (seja por Pix, dinheiro ou máquina de cartão) é realizada diretamente ao estabelecimento comercial. O FOODDF não recebe, custodia ou processa os pagamentos.</li>
           </ul>
 
-          <h2>3. Cadastro e Período Promocional Gratuito</h2>
+          <h2>3. Cadastro Gratuito e Serviços Opcionais</h2>
           <p>
-            O cadastro de estabelecimentos e a utilização dos recursos padrão de cardápio digital do FOODDF são <strong>gratuitos até 31 de dezembro de 2026</strong>.
+            O cadastro de estabelecimentos e a utilização dos recursos padrão de cardápio digital do FOODDF são <strong>gratuitos</strong>, sem cobrança de taxa de adesão ou comissão sobre pedidos.
           </p>
           <p>
-            As condições comerciais para períodos posteriores a 31/12/2026 serão anunciadas publicamente pela administração da plataforma com antecedência razoável, assegurando total previsibilidade aos comerciantes parceiros, sem cobranças automáticas não autorizadas.
+            Planos adicionais de expansão de cardápio ou serviços opcionais de vitrine poderão ser contratados voluntariamente pelo estabelecimento no painel administrativo, sem cobranças automáticas não autorizadas.
           </p>
 
           <h2>4. Obrigações dos Usuários (Clientes)</h2>

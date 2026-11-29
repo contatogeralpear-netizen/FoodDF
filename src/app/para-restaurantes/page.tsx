@@ -3,15 +3,13 @@ import Image from 'next/image';
 import { ArrowRight, ChevronRight, Menu, Plus, Search, ShoppingBag } from 'lucide-react';
 import SiteFooter from '@/components/footer';
 import { RestaurantLandingTopbar } from '@/components/public-topbar';
-import { isFreePromotionActive } from '@/lib/promotion';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
 import './restaurant-landing.css';
 
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata(): Metadata {
-  const free = isFreePromotionActive();
-  const title = free ? 'Cardápio digital grátis para restaurantes' : 'Cardápio digital para restaurantes';
+  const title = 'Cardápio digital grátis para restaurantes';
   const description =
     'Tenha um cardápio digital 100% grátis para o seu restaurante e receba pedidos direto pelo WhatsApp no FOODDF.';
   return {

@@ -4,7 +4,6 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import FoodApp from '@/components/food-app';
 import { restaurantPath } from '@/lib/domain';
 import { getCatalog, RestaurantNotFoundError } from '@/lib/server/catalog';
-import { isFreePromotionActive } from '@/lib/promotion';
 import { indexableRobots, ogDefaults, twitterDefaults, siteOrigin } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -125,7 +124,7 @@ export default async function RestaurantPage({ params }: RestaurantPageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas).replace(/</g, '\\u003c') }}
         />
       )}
-      <FoodApp initialCatalog={catalog} promotionActive={isFreePromotionActive()} />
+      <FoodApp initialCatalog={catalog} />
     </>;
   } catch (error) {
     if (error instanceof RestaurantNotFoundError) notFound();

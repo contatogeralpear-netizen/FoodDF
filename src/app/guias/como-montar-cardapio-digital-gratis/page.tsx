@@ -28,7 +28,7 @@ export default function GuiaCardapioDigitalPage() {
         name: 'O cadastro no FOODDF é gratuito para restaurantes?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Sim! O cadastro e a utilização do cardápio digital no FOODDF são 100% gratuitos até 31 de dezembro de 2026. Condições comerciais após essa data serão anunciadas com ampla antecedência.',
+          text: 'Sim! O cadastro do restaurante e o uso do cardápio digital padrão no FOODDF são 100% gratuitos, sem taxa de adesão e sem comissão sobre suas vendas.',
         },
       },
       {
@@ -130,16 +130,16 @@ export default function GuiaCardapioDigitalPage() {
             No delivery, o cliente come primeiro com os olhos. Não é necessário contratar fotógrafos caros: fotos tiradas com o smartphone sob boa iluminação natural (próximo a uma janela durante o dia) com foco nítido no prato já superam imagens genéricas de banco de imagens. Evite textos grandes colados sobre a foto; deixe o texto descritivo no campo apropriado do cardápio.
           </p>
 
-          <h2>5. Como aproveitar o cadastro grátis do FOODDF até 31/12/2026</h2>
+          <h2>5. Como aproveitar o cadastro grátis do FOODDF</h2>
           <p>
-            O FOODDF nasceu com o compromisso de apoiar restaurantes locais sem cobrança de comissões por venda. Até 31 de dezembro de 2026, você cadastra seu estabelecimento, configura logotipo, foto de capa, horários de funcionamento, áreas de entrega, chave Pix e cardápio completo com custo zero de adesão ou mensalidade.
+            O FOODDF nasceu com o compromisso de apoiar restaurantes locais sem cobrança de comissões por venda. Você cadastra seu estabelecimento gratuitamente, configura logotipo, foto de capa, horários de funcionamento, áreas de entrega, chave Pix e cardápio com custo zero de adesão.
           </p>
 
           <div className="institutional-faq-block">
             <h2>Perguntas frequentes sobre o cardápio digital FOODDF</h2>
             <div className="institutional-faq-item">
               <h3>O cadastro no FOODDF é gratuito para restaurantes?</h3>
-              <p>Sim! O cadastro e a utilização do cardápio digital no FOODDF são 100% gratuitos até 31 de dezembro de 2026. Condições comerciais após essa data serão anunciadas com ampla antecedência.</p>
+              <p>Sim! O cadastro do restaurante e o uso do cardápio digital padrão no FOODDF são 100% gratuitos, sem taxa de adesão e sem comissão sobre suas vendas.</p>
             </div>
             <div className="institutional-faq-item">
               <h3>Quantos produtos posso cadastrar no cardápio digital?</h3>
