@@ -13,7 +13,7 @@ import { PromoHeroBanner } from './promo-banner';
 import TrackOrder from './track-order';
 import { getCitiesForState } from '@/lib/locations';
 import { demoProducts, formatPhone, isOpenNowByHours, money, pixPayload, restaurantPath, states, type Customer, type Product, type PublicCatalog, type Restaurant } from '@/lib/domain';
-import { DEFAULT_CRAVINGS_CATEGORIES, DEFAULT_HOME_HERO_BANNER, FAVORITE_GOOGLE_URL, type CravingCategoryItem, type SiteBannerItem } from '@/lib/vitrine';
+import { DEFAULT_CRAVINGS_CATEGORIES, DEFAULT_HOME_HERO_BANNER, FAVORITE_GOOGLE_URL, getRestaurantFavoriteGoogleUrl, type CravingCategoryItem, type SiteBannerItem } from '@/lib/vitrine';
 
 function SparkBurst() {
   return (
@@ -495,16 +495,35 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                 </>
               )}
               <span className="store-meta-divider" aria-hidden="true" />
-              <button
-                type="button"
-                className="store-share-btn-new"
-                onClick={handleShare}
-                aria-label={`Compartilhar cardápio de ${restaurant.name}`}
-              >
-                <Share2 size={15} />
-                <span>Compartilhar</span>
-              </button>
+              <div className="store-header-cta-group">
+                <button
+                  type="button"
+                  className="store-share-btn-new"
+                  onClick={handleShare}
+                  aria-label={`Compartilhar cardápio de ${restaurant.name}`}
+                >
+                  <Share2 size={15} />
+                  <span>Compartilhar</span>
+                </button>
+                <a
+                  href={getRestaurantFavoriteGoogleUrl(restaurant.slug)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="store-favorite-btn"
+                  aria-label={`Favoritar ${restaurant.name} no Google para pedir mais rápido`}
+                  title={`Destaque ${restaurant.name} nos seus favoritos do Google e peça em 1 clique!`}
+                >
+                  <Star size={15} fill="currentColor" strokeWidth={2.2} />
+                  <span>Favoritar {restaurant.name}</span>
+                </a>
+              </div>
             </div>
+            <p className="store-favorite-hint">
+              <Sparkles size={13} />
+              <span>
+                Gostou do cardápio? Clique em <strong>Favoritar</strong> para encontrar <strong>{restaurant.name}</strong> primeiro no Google sempre que bater a fome!
+              </span>
+            </p>
           </div>
         </header>
 

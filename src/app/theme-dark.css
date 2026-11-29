@@ -855,3 +855,14 @@ html[data-theme='dark'] .buscas-active-cat-pill {
   border-color: rgba(245, 157, 98, 0.5) !important;
   color: #ffe3d1 !important;
 }
+
+
+html[data-theme='dark'] .store-favorite-hint {
+  color: #cbb7c9 !important;
+}
+html[data-theme='dark'] .store-favorite-hint strong {
+  color: #ffd166 !important;
+}
+html[data-theme='dark'] .store-favorite-hint svg {
+  color: #ffb800 !important;
+}

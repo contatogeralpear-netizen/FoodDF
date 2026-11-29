@@ -22,6 +22,11 @@ export interface SiteBannerItem {
 export const FAVORITE_GOOGLE_URL =
   'https://www.google.com/preferences/source?q=http://fooddf.com.br/';
 
+export function getRestaurantFavoriteGoogleUrl(slug: string): string {
+  const cleanSlug = encodeURIComponent((slug || '').trim().replace(/^\/+|\/+$/g, ''));
+  return `https://www.google.com/preferences/source?q=https://fooddf.com.br/${cleanSlug}`;
+}
+
 export const DEFAULT_CRAVINGS_CATEGORIES: CravingCategoryItem[] = [
   {
     id: 'hamburgueres',
