@@ -16,6 +16,7 @@ async function fixture(page:Page, allowed=true,empty=false){
   else if(url.pathname.endsWith('/rpc/fooddf_is_admin'))data=false;
   else if(url.pathname.endsWith('/rpc/fooddf_has_panel_access'))data=allowed;
   else if(url.pathname.endsWith('/rpc/fooddf_create_restaurant')){data={...store,...req.postDataJSON().payload,id:crypto.randomUUID()};tables.restaurants.push(data as Record<string,unknown>);}
+  else if(url.pathname.endsWith('/rpc/fooddf_delete_restaurant')){const {rid}=req.postDataJSON();tables.restaurants=tables.restaurants.filter(r=>r.id!==rid);tables.products=tables.products.filter(p=>p.restaurant_id!==rid);tables.categories=tables.categories.filter(c=>c.restaurant_id!==rid);data=true;}
   else if(url.pathname.endsWith('/rpc/fooddf_admin_metrics'))data=[];
   else if(url.pathname.endsWith('/rpc/fooddf_current_plan'))data='none';
   else if(url.pathname.endsWith('/rpc/fooddf_restaurant_orders'))data=[order];
@@ -27,6 +28,7 @@ async function fixture(page:Page, allowed=true,empty=false){
   else if(url.pathname.endsWith('/rpc/fooddf_restaurant_services_plans')){data={plan_tier:'none',item_limit:10,active_services:[],orders:[]};}
   else if(url.pathname.endsWith('/rpc/fooddf_request_service_plan')){data={id:crypto.randomUUID(),status:'requested'};}
   else if(url.pathname.endsWith('/rpc/fooddf_rename_category')){const body=req.postDataJSON();const c=tables.categories.find(c=>c.id===body.category_id)!;tables.products.forEach(p=>{if(p.category===c.name)p.category=body.new_name});c.name=body.new_name;}
+  else if(url.pathname.startsWith('/storage/v1/object/list/')){data=[];}
   else if(url.pathname.startsWith('/storage/v1/object/')){if(req.method()==='POST')data={Key:url.pathname};else return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jBzQAAAAASUVORK5CYII=','base64')});}
   else if(url.pathname.startsWith('/rest/v1/')){
    const table=url.pathname.split('/').pop()!;const matches=(row:Record<string,unknown>)=>[...url.searchParams].every(([key,v])=>!v.startsWith('eq.')||String(row[key])===v.slice(3));
@@ -77,3 +79,24 @@ test('painel: cadastro inicial individual e planos sem cobrança',async({page},i
 test('conta não autorizada não recebe o painel',async({page})=>{await fixture(page,false);await page.goto('/paineladministativo');await expect(page.getByRole('heading',{name:'Acesso restrito'})).toBeVisible();await expect(page.getByRole('navigation',{name:'Navegação administrativa'})).toHaveCount(0);});
 
 test('restaurante acompanha e avança etapas do pedido',async({page})=>{await fixture(page);await page.goto('/paineladministativo');await expect(page.getByRole('heading',{name:'Olá, Brasa Burger!'})).toBeVisible();await nav(page,'Pedidos');await expect(page.getByRole('heading',{name:'Pedido FD1042'})).toBeVisible();await page.getByRole('button',{name:'Confirmar e iniciar preparo'}).click();await expect(page.getByText('Pedido sendo preparado').first()).toBeVisible();await page.getByRole('button',{name:'Marcar como embalado'}).click();await expect(page.getByText('Pedido sendo embalado').first()).toBeVisible();await page.getByRole('button',{name:'Marcar como enviado'}).click();await expect(page.getByText('Pedido enviado').first()).toBeVisible();await page.getByRole('button',{name:'Marcar como entregue'}).click();await expect(page.getByText('Pedido entregue').first()).toBeVisible();});
+
+test('painel: prévia 9:16 e exclusão permanente com confirmação',async({page})=>{
+ const tables=await fixture(page);
+ await page.goto('/paineladministativo');
+ await expect(page.getByRole('heading',{name:'Olá, Brasa Burger!'})).toBeVisible();
+ await nav(page,'Restaurante');
+ await expect(page.getByText('9:16',{exact:true})).toBeVisible();
+ const phoneBox=await page.locator('.admin-phone').boundingBox();
+ expect(phoneBox).toBeTruthy();
+ expect(Math.abs((phoneBox!.width/phoneBox!.height)-(9/16))).toBeLessThan(0.03);
+ await page.getByRole('button',{name:'Excluir restaurante permanentemente'}).click();
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await expect(page.getByText('Atenção: tudo será apagado permanentemente e será impossível recuperar.')).toBeVisible();
+ const confirmBtn=page.getByRole('button',{name:'Sim, excluir permanentemente'});
+ await expect(confirmBtn).toBeDisabled();
+ await page.getByRole('checkbox').check();
+ await expect(confirmBtn).toBeEnabled();
+ await confirmBtn.click();
+ await expect(page.getByRole('heading',{name:'Você ainda não cadastrou o seu restaurante!'})).toBeVisible();
+ expect(tables.restaurants).toHaveLength(0);
+});

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   Clock3,
   Copy,
@@ -250,6 +251,8 @@ export function RestaurantEditor({
   save,
   busy,
   isNew,
+  onDelete,
+  deleting = false,
 }: {
   value: AdminRestaurant;
   products?: AdminProduct[];
@@ -257,9 +260,13 @@ export function RestaurantEditor({
   save: () => void;
   busy: boolean;
   isNew: boolean;
+  onDelete?: () => Promise<void> | void;
+  deleting?: boolean;
 }) {
   const [tab, setTab] = useState('Dados da loja');
   const [cepBusy, setCepBusy] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [confirmDeleteChecked, setConfirmDeleteChecked] = useState(false);
   const update = (key: keyof AdminRestaurant, value: unknown) =>
     onChange(current => (current?.id === r.id ? { ...current, [key]: value } : current));
   const editorCities = getCitiesForState(r.state);
@@ -583,41 +590,186 @@ export function RestaurantEditor({
               {busy ? 'Salvando…' : 'Salvar alterações'}
             </button>
           </section>
-          <aside className="admin-card admin-preview">
-            <h2>
-              <Smartphone size={21} />
-              Prévia no aplicativo
-            </h2>
-            <div className="admin-phone">
-              <FoodImage kind={r.cover_url || 'hero'} label="Capa do restaurante" />
-              <div className="admin-phone-body">
-                <FoodImage kind={r.logo_url || 'logo'} label="Logo do restaurante" />
-                <h3>{r.name || 'Seu restaurante'}</h3>
-                <p>{r.description || 'Sua descrição aparecerá aqui.'}</p>
-                <span className={`admin-status ${previewIsOpen ? 'green' : ''}`}>
-                  <i />
-                  {previewIsOpen ? 'Aberto' : 'Fechado'}
-                </span>
-                <a
-                  className="button primary wide"
-                  href={isNew ? '#' : `/restaurantes/${encodeURIComponent(r.slug)}`}
-                  target={isNew ? undefined : '_blank'}
-                  onClick={e => {
-                    if (isNew) e.preventDefault();
-                  }}
-                  rel="noreferrer"
-                >
-                  <Store size={18} />
-                  Ver cardápio
-                </a>
+          <div className="admin-editor-side">
+            <aside className="admin-card admin-preview">
+              <div className="admin-preview-head">
+                <h2>
+                  <Smartphone size={21} />
+                  Prévia no aplicativo
+                </h2>
+                <span className="admin-preview-ratio-badge">9:16</span>
               </div>
-            </div>
-            <p className="admin-tip">
-              <Info size={17} />
-              As alterações aparecem para os clientes depois de salvar.
-            </p>
-          </aside>
+              <div className="admin-phone">
+                <div className="admin-phone-statusbar" aria-hidden="true">
+                  <span>19:30</span>
+                  <i className="admin-phone-island" />
+                  <b>5G</b>
+                </div>
+                <FoodImage kind={r.cover_url || 'hero'} label="Capa do restaurante" />
+                <div className="admin-phone-body">
+                  <FoodImage kind={r.logo_url || 'logo'} label="Logo do restaurante" />
+                  <h3>{r.name || 'Seu restaurante'}</h3>
+                  <span className="admin-phone-sub">
+                    {`${r.cuisine || 'Cardápio digital'} · ${r.city || 'Brasília'}/${r.state || 'DF'}`}
+                  </span>
+                  <p>{r.description || 'Sua descrição aparecerá aqui.'}</p>
+                  <div className="admin-phone-pills">
+                    <span className={`admin-status ${previewIsOpen ? 'green' : ''}`}>
+                      <i />
+                      {previewIsOpen ? 'Aberto' : 'Fechado'}
+                    </span>
+                    <span className="admin-phone-pill">
+                      {r.delivery_enabled
+                        ? r.delivery_fee > 0
+                          ? `Entrega ${money(r.delivery_fee)}`
+                          : 'Frete Grátis'
+                        : 'Retirada no local'}
+                    </span>
+                  </div>
+                  <div className="admin-phone-menu-strip" aria-hidden="true">
+                    {products.filter(p => p.active).slice(0, 2).length > 0
+                      ? products
+                          .filter(p => p.active)
+                          .slice(0, 2)
+                          .map(item => (
+                            <div key={item.id} className="admin-phone-menu-item">
+                              <FoodImage kind={item.image_url || item.image} label={item.name} />
+                              <div>
+                                <strong>{item.name}</strong>
+                                <small>{money(item.promo_price ?? item.price)}</small>
+                              </div>
+                            </div>
+                          ))
+                      : [
+                          { name: 'Prato em destaque', price: 'R$ 34,90' },
+                          { name: 'Combo especial', price: 'R$ 49,90' },
+                        ].map(placeholder => (
+                          <div key={placeholder.name} className="admin-phone-menu-item is-placeholder">
+                            <span className="admin-phone-menu-thumb" />
+                            <div>
+                              <strong>{placeholder.name}</strong>
+                              <small>{placeholder.price}</small>
+                            </div>
+                          </div>
+                        ))}
+                  </div>
+                  <a
+                    className="button primary wide"
+                    href={isNew ? '#' : `/restaurantes/${encodeURIComponent(r.slug)}`}
+                    target={isNew ? undefined : '_blank'}
+                    onClick={e => {
+                      if (isNew) e.preventDefault();
+                    }}
+                    rel="noreferrer"
+                  >
+                    <Store size={18} />
+                    Ver cardápio
+                  </a>
+                </div>
+              </div>
+              <p className="admin-tip">
+                <Info size={17} />
+                As alterações aparecem para os clientes depois de salvar.
+              </p>
+            </aside>
+
+            {!isNew && onDelete && (
+              <section className="admin-card admin-danger-zone" aria-labelledby="delete-restaurant-heading">
+                <div className="admin-danger-head">
+                  <span className="admin-danger-icon" aria-hidden="true">
+                    <AlertTriangle size={19} />
+                  </span>
+                  <div>
+                    <h3 id="delete-restaurant-heading">Excluir restaurante</h3>
+                    <p>Apaga definitivamente este restaurante do banco de dados.</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="admin-danger-btn"
+                  disabled={busy || deleting}
+                  onClick={() => {
+                    setConfirmDeleteChecked(false);
+                    setConfirmDeleteOpen(true);
+                  }}
+                >
+                  <Trash2 size={16} />
+                  Excluir restaurante permanentemente
+                </button>
+              </section>
+            )}
+          </div>
         </form>
+      )}
+      {confirmDeleteOpen && (
+        <div
+          className="admin-modal-backdrop"
+          onClick={() => {
+            if (!busy && !deleting) setConfirmDeleteOpen(false);
+          }}
+        >
+          <section
+            className="admin-modal admin-danger-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-delete-title"
+            onClick={e => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="admin-modal-close"
+              aria-label="Fechar janela"
+              disabled={busy || deleting}
+              onClick={() => setConfirmDeleteOpen(false)}
+            >
+              <X size={21} />
+            </button>
+            <div className="admin-danger-modal-badge" aria-hidden="true">
+              <AlertTriangle size={30} />
+            </div>
+            <h2 id="confirm-delete-title">Excluir restaurante permanentemente?</h2>
+            <div className="admin-danger-warning" role="alert">
+              <strong>Atenção: tudo será apagado permanentemente e será impossível recuperar.</strong>
+              <p>
+                Ao confirmar a exclusão de <strong>{r.name || 'este restaurante'}</strong>, serão removidos de forma
+                definitiva do banco de dados: dados do estabelecimento, logotipo, capa, banner, categorias, produtos do
+                cardápio, pedidos, avaliações, imagens e mensagens de suporte.
+              </p>
+            </div>
+            <label className="admin-danger-check">
+              <input
+                type="checkbox"
+                checked={confirmDeleteChecked}
+                disabled={busy || deleting}
+                onChange={e => setConfirmDeleteChecked(e.target.checked)}
+              />
+              <span>Confirmo que entendo que tudo será apagado e que é impossível recuperar.</span>
+            </label>
+            <div className="admin-danger-modal-actions">
+              <button
+                type="button"
+                className="button outline"
+                disabled={busy || deleting}
+                onClick={() => setConfirmDeleteOpen(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="admin-danger-btn"
+                disabled={!confirmDeleteChecked || busy || deleting}
+                onClick={async () => {
+                  if (!onDelete) return;
+                  await onDelete();
+                  setConfirmDeleteOpen(false);
+                }}
+              >
+                <Trash2 size={16} />
+                {deleting ? 'Excluindo…' : 'Sim, excluir permanentemente'}
+              </button>
+            </div>
+          </section>
+        </div>
       )}
     </>
   );

@@ -578,6 +578,44 @@ html[data-theme='dark'] .admin-alert {
   color: #fecaca !important;
 }
 
+html[data-theme='dark'] .admin-danger-zone {
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.12) 0%, #1b131a 100%) !important;
+  border-color: rgba(248, 113, 113, 0.42) !important;
+}
+
+html[data-theme='dark'] .admin-danger-icon,
+html[data-theme='dark'] .admin-danger-modal-badge {
+  background: rgba(220, 38, 38, 0.2) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-theme='dark'] .admin-danger-head h3 {
+  color: #fecaca !important;
+}
+
+html[data-theme='dark'] .admin-danger-head p {
+  color: #d8b8be !important;
+}
+
+html[data-theme='dark'] .admin-danger-warning {
+  background: rgba(185, 28, 28, 0.16) !important;
+  border-color: rgba(248, 113, 113, 0.45) !important;
+}
+
+html[data-theme='dark'] .admin-danger-warning strong {
+  color: #fecaca !important;
+}
+
+html[data-theme='dark'] .admin-danger-warning p {
+  color: #fca5a5 !important;
+}
+
+html[data-theme='dark'] .admin-danger-check {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: #f6edf4 !important;
+}
+
 html[data-theme='dark'] .admin-notification,
 html[data-theme='dark'] .admin-hamburger {
   color: #f6edf4 !important;
