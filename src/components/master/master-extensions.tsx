@@ -1,15 +1,23 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { CheckCircle2, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, CheckCircle2, Info, Plus, RotateCcw, Search, Sparkles, Store, Trash2, Upload, X } from 'lucide-react';
 import { adminClient } from '@/lib/admin';
-import { MASTER_PLAN_OPTIONS, MASTER_SERVICE_OPTIONS } from '@/lib/domain';
+import { demoRestaurant, MASTER_PLAN_OPTIONS, MASTER_SERVICE_OPTIONS, RESTAURANT_CATEGORIES } from '@/lib/domain';
+import {
+  convertFileToWebp,
+  DEFAULT_BUSCAS_HERO_BANNER,
+  DEFAULT_CRAVINGS_CATEGORIES,
+  DEFAULT_HOME_HERO_BANNER,
+  type CravingCategoryItem,
+  type SiteBannerItem,
+} from '@/lib/vitrine';
 
 type Restriction={restaurant_id:string;blocked:boolean;deleted_at:string|null};
 type Assignment={restaurant_id:string;plan:string;plan_tier?:string;item_limit?:number|null;active_services?:string[]};
 type Extras={restrictions:Restriction[];plans:Assignment[]};
 type SubscriptionState={plan_tier:string;item_limit:number|null;active_services:string[]};
 type Ranked={id:string;name:string;city:string;state:string;cuisine:string;sales:number;total:number};
-type Banner={id:string;title:string;image_url:string;link_url:string;active:boolean;sort_order:number};
+type MasterRestaurantItem={id:string;name:string;slug:string;city:string;state:string;cuisine:string;status:string;active:boolean;is_demo:boolean};
 const money=(n:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100);
 
 export function RestaurantControls({id,name,onChange}:{id:string;name:string;onChange:()=>void}){
@@ -158,12 +166,649 @@ export function Ranking({from,to,state,city,category}:{from:string;to:string;sta
  return <section className="master-card master-fade"><span className="master-kicker">DESEMPENHO DOS RESTAURANTES</span><h2>Top 20 · Pedidos concluídos</h2><p>Ranking por quantidade de pedidos concluídos registrados no FOODDF. Pedidos enviados apenas pelo WhatsApp não são contabilizados.</p>{error?<p className="master-error" role="alert">{error}</p>:loading?<p className="master-empty">Carregando ranking…</p>:rows.length?<div className="master-table-wrap"><table><thead><tr><th>Posição</th><th>Restaurante</th><th>Região</th><th>Pedidos concluídos</th><th>Valor dos pedidos</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.id}><td>#{i+1}</td><td><strong>{r.name}</strong></td><td>{r.city} / {r.state}</td><td>{r.sales}</td><td>{money(r.total)}</td></tr>)}</tbody></table></div>:<p className="master-empty">Ainda não há pedidos concluídos registrados para os filtros selecionados.</p>}</section>;
 }
 
+/**
+ * Gerenciador de Vitrine:
+ * 1) Seção "Escolha pelo que deu vontade" (imagens 1:1, texto e link de redirecionamento)
+ * 2) Seção "Restaurantes em Brasília" (busca + até 3 menus suspensos)
+ */
+export function SiteVitrineManager({restaurants}:{restaurants:MasterRestaurantItem[]}){
+ const [cravings,setCravings]=useState<CravingCategoryItem[]>(DEFAULT_CRAVINGS_CATEGORIES);
+ const [slots,setSlots]=useState<[string,string,string]>(['','','']);
+ const [searchRest,setSearchRest]=useState('');
+ const [busyCravings,setBusyCravings]=useState(false);
+ const [busyFeatured,setBusyFeatured]=useState(false);
+ const [uploadingId,setUploadingId]=useState<string|null>(null);
+ const [notice,setNotice]=useState('');
+ const [error,setError]=useState('');
+
+ const availableRestaurants=useMemo(()=>{
+  const list=[...restaurants];
+  if(!list.some(r=>r.id===demoRestaurant.id)){
+   list.push({
+    id:demoRestaurant.id,
+    name:demoRestaurant.name,
+    slug:demoRestaurant.slug,
+    city:demoRestaurant.city,
+    state:demoRestaurant.state,
+    cuisine:demoRestaurant.cuisine||'Hamburgueria',
+    status:'published',
+    active:true,
+    is_demo:true,
+   });
+  }
+  return list.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ },[restaurants]);
+
+ const filteredOptions=useMemo(()=>{
+  const q=searchRest.trim().toLocaleLowerCase('pt-BR');
+  if(!q)return availableRestaurants;
+  return availableRestaurants.filter(r=>
+   `${r.name} ${r.city} ${r.state} ${r.cuisine}`.toLocaleLowerCase('pt-BR').includes(q)
+  );
+ },[availableRestaurants,searchRest]);
+
+ useEffect(()=>{
+  let alive=true;
+  const db=adminClient();
+  void db.from('site_vitrine_config').select('key,value').in('key',['cravings_categories','featured_brasilia_restaurants']).then(({data,error})=>{
+   if(!alive||error||!Array.isArray(data))return;
+   const cRow=data.find(x=>x.key==='cravings_categories');
+   if(cRow&&Array.isArray(cRow.value)&&cRow.value.length>0){
+    setCravings(cRow.value as CravingCategoryItem[]);
+   }
+   const fRow=data.find(x=>x.key==='featured_brasilia_restaurants');
+   if(fRow&&Array.isArray(fRow.value)){
+    const arr=fRow.value.map(String);
+    setSlots([arr[0]||'',arr[1]||'',arr[2]||'']);
+   }
+  });
+  return()=>{alive=false};
+ },[]);
+
+ function updateCraving(id:string,patch:Partial<CravingCategoryItem>){
+  setCravings(old=>old.map(item=>item.id===id?{...item,...patch}:item));
+ }
+
+ async function handleUploadSquareImage(id:string,rawFile:File|null){
+  if(!rawFile)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(rawFile.type)||rawFile.size>5*1024*1024){
+   setError('Envie uma imagem WebP, PNG ou JPG de até 5 MB.');
+   return;
+  }
+  setError('');setNotice('');setUploadingId(id);
+  try{
+   const webpFile=await convertFileToWebp(rawFile,{squareSize:800,quality:0.9});
+   const db=adminClient();
+   const path=`cravings/${id}-${crypto.randomUUID()}.webp`;
+   const up=await db.storage.from('platform-banners').upload(path,webpFile,{contentType:'image/webp',upsert:true});
+   if(up.error)throw up.error;
+   const publicUrl=db.storage.from('platform-banners').getPublicUrl(path).data.publicUrl;
+   updateCraving(id,{image:publicUrl});
+   setNotice('Imagem convertida para formato 1:1 WebP HD! Clique em Salvar seção para publicar.');
+  }catch(e){
+   setError(e instanceof Error?e.message:'Não foi possível enviar a imagem 1:1.');
+  }finally{
+   setUploadingId(null);
+  }
+ }
+
+ function addCravingCard(){
+  const newId=`cat-${crypto.randomUUID().slice(0,6)}`;
+  setCravings(old=>[
+   ...old,
+   {
+    id:newId,
+    label:'Nova categoria',
+    category:'Lanchonete',
+    link:'/buscas?categoria=Lanchonete',
+    image:'/images/home/cat-hamburgueres.webp',
+    alt:'Nova categoria no FOODDF',
+   },
+  ]);
+ }
+
+ function removeCravingCard(id:string){
+  if(cravings.length<=1){
+   setError('Mantenha pelo menos 1 card na seção.');
+   return;
+  }
+  setCravings(old=>old.filter(c=>c.id!==id));
+ }
+
+ async function saveCravings(){
+  setBusyCravings(true);setError('');setNotice('');
+  const clean=cravings.map(c=>({
+   ...c,
+   label:c.label.trim()||'Categoria',
+   link:c.link.trim()||`/buscas?categoria=${encodeURIComponent(c.category||c.label)}`,
+   alt:c.alt?.trim()||c.label.trim(),
+  }));
+  const {error:rpcErr}=await adminClient().rpc('fooddf_master_save_vitrine',{
+   p_key:'cravings_categories',
+   p_value:clean,
+  });
+  if(rpcErr)setError(rpcErr.message);
+  else{
+   setCravings(clean);
+   setNotice('Seção "Escolha pelo que deu vontade" salva e atualizada na Página Inicial e em Explorar Cardápios!');
+  }
+  setBusyCravings(false);
+ }
+
+ async function saveFeaturedRestaurants(){
+  setBusyFeatured(true);setError('');setNotice('');
+  const uniqueIds=[...new Set(slots.filter(Boolean))].slice(0,3);
+  const {error:rpcErr}=await adminClient().rpc('fooddf_master_save_vitrine',{
+   p_key:'featured_brasilia_restaurants',
+   p_value:uniqueIds,
+  });
+  if(rpcErr)setError(rpcErr.message);
+  else{
+   setSlots([uniqueIds[0]||'',uniqueIds[1]||'',uniqueIds[2]||'']);
+   setNotice('Destaques da seção "Restaurantes em Brasília" salvos com sucesso!');
+  }
+  setBusyFeatured(false);
+ }
+
+ return <div className="master-fade">
+  {error&&<p role="alert" className="master-error" style={{marginBottom:'14px'}}>{error}</p>}
+  {notice&&<p role="status" className="master-notice">{notice}</p>}
+
+  {/* BLOCO 1: ESCOLHA PELO QUE DEU VONTADE (1:1) */}
+  <section className="master-card">
+   <span className="master-kicker">VITRINE DE CATEGORIAS (FORMATO 1:1)</span>
+   <h2>Seção “Escolha pelo que deu vontade”</h2>
+   <p>Edite as imagens quadradas (1:1), os textos e o link de redirecionamento de cada categoria na Página Inicial e em Explorar Cardápios.</p>
+
+   <div className="master-specs-callout">
+    <Info size={18}/>
+    <div>
+     <strong>Padrão das imagens desta seção:</strong> proporção <code>1:1</code> quadrada (recomendado <code>800 × 800 px</code> em qualidade HD, formato <code>.webp</code>). Qualquer PNG/JPG enviado aqui é recortado em <code>1:1</code> e convertido automaticamente para <code>.webp</code>.
+    </div>
+   </div>
+
+   <div className="master-cravings-grid">
+    {cravings.map((cat,index)=>(
+     <article key={cat.id} className="master-craving-editor-card">
+      <div className="master-craving-preview">
+       <img src={cat.image} alt={cat.label}/>
+       <span className="master-craving-shade"/>
+       <strong>{cat.label}</strong>
+       <small className="master-craving-pos">#{index+1} · 1:1</small>
+      </div>
+
+      <label className="master-upload-btn">
+       <Upload size={14}/>
+       <span>{uploadingId===cat.id?'Convertendo 1:1…':'Alterar imagem 1:1 (WebP)'}</span>
+       <input
+        type="file"
+        accept="image/webp,image/png,image/jpeg"
+        disabled={uploadingId===cat.id}
+        onChange={e=>void handleUploadSquareImage(cat.id,e.target.files?.[0]||null)}
+       />
+      </label>
+
+      <label className="master-label">
+       Texto do card
+       <input
+        value={cat.label}
+        maxLength={40}
+        placeholder="Ex.: Hambúrgueres"
+        onChange={e=>updateCraving(cat.id,{label:e.target.value,alt:e.target.value})}
+       />
+      </label>
+
+      <label className="master-label">
+       Categoria correspondente (preenche o link)
+       <select
+        value={cat.category||''}
+        onChange={e=>{
+         const chosen=e.target.value;
+         updateCraving(cat.id,{
+          category:chosen,
+          link:chosen?`/buscas?categoria=${encodeURIComponent(chosen)}`:cat.link,
+         });
+        }}
+       >
+        <option value="">Link personalizado</option>
+        {RESTAURANT_CATEGORIES.map(rc=>(
+         <option key={rc} value={rc}>{rc}</option>
+        ))}
+       </select>
+      </label>
+
+      <label className="master-label">
+       Link de redirecionamento
+       <input
+        value={cat.link}
+        maxLength={300}
+        placeholder="/buscas?categoria=Hamburgueria"
+        onChange={e=>updateCraving(cat.id,{link:e.target.value})}
+       />
+      </label>
+
+      <button type="button" className="master-danger" onClick={()=>removeCravingCard(cat.id)}>
+       <Trash2 size={14}/> Remover card
+      </button>
+     </article>
+    ))}
+   </div>
+
+   <div className="master-control-buttons" style={{marginTop:'18px'}}>
+    <button type="button" className="master-primary" style={{marginTop:0}} disabled={busyCravings} onClick={()=>void saveCravings()}>
+     {busyCravings?'Salvando…':'Salvar seção “Escolha pelo que deu vontade”'}
+    </button>
+    <button type="button" className="master-outline" onClick={addCravingCard}>
+     <Plus size={15}/> Adicionar card 1:1
+    </button>
+    <button type="button" className="master-outline" onClick={()=>setCravings(DEFAULT_CRAVINGS_CATEGORIES)}>
+     <RotateCcw size={14}/> Restaurar padrão
+    </button>
+   </div>
+  </section>
+
+  {/* BLOCO 2: RESTAURANTES EM BRASÍLIA (ATÉ 3 DESTAQUES COM BUSCA + MENU SUSPENSO) */}
+  <section className="master-card">
+   <span className="master-kicker">DESTAQUES DA REGIÃO (ATÉ 3 LOJAS)</span>
+   <h2>Seção “Restaurantes em Brasília”</h2>
+   <p>Pesquise e selecione até 3 restaurantes nos menus suspensos abaixo para exibir em destaque na seção “Restaurantes em Brasília”.</p>
+
+   <label className="master-search" style={{maxWidth:'480px',marginTop:'14px'}}>
+    <Search size={18}/>
+    <input
+     placeholder="Buscar restaurante por nome, cidade ou categoria…"
+     value={searchRest}
+     onChange={e=>setSearchRest(e.target.value)}
+    />
+    {searchRest&&(
+     <button type="button" onClick={()=>setSearchRest('')} aria-label="Limpar busca">
+      <X size={15}/>
+     </button>
+    )}
+   </label>
+
+   <div className="master-featured-slots">
+    {([0,1,2] as const).map(idx=>{
+     const currentId=slots[idx];
+     const selectedObj=availableRestaurants.find(r=>r.id===currentId);
+     const optionsForSlot=selectedObj&&!filteredOptions.some(r=>r.id===selectedObj.id)
+      ?[selectedObj,...filteredOptions]
+      :filteredOptions;
+
+     return (
+      <div key={idx} className="master-featured-slot-card">
+       <label className="master-label" style={{marginTop:0}}>
+        {idx+1}º Restaurante em destaque
+        <select
+         aria-label={`${idx+1}º Restaurante em destaque`}
+         value={currentId}
+         onChange={e=>{
+          const val=e.target.value;
+          setSlots(prev=>{
+           const next:[string,string,string]=[...prev] as [string,string,string];
+           next[idx]=val;
+           return next;
+          });
+         }}
+        >
+         <option value="">— Nenhum selecionado —</option>
+         {optionsForSlot.map(r=>(
+          <option
+           key={r.id}
+           value={r.id}
+           disabled={Boolean(r.id!==currentId&&slots.includes(r.id))}
+          >
+           {r.name} ({r.city}/{r.state} · {r.cuisine||'Restaurante'}{r.is_demo?' · Demo':''})
+          </option>
+         ))}
+        </select>
+       </label>
+
+       {selectedObj?(
+        <div className="master-slot-preview">
+         <span><Store size={17}/></span>
+         <div>
+          <strong>{selectedObj.name}</strong>
+          <small>{selectedObj.city}/{selectedObj.state} · {selectedObj.cuisine||'Cardápio digital'}</small>
+         </div>
+         <button
+          type="button"
+          className="master-outline"
+          onClick={()=>setSlots(prev=>{const next:[string,string,string]=[...prev] as [string,string,string];next[idx]='';return next;})}
+         >
+          Limpar
+         </button>
+        </div>
+       ):(
+        <p className="master-slot-empty">Posição livre (usa listagem automática se vazio).</p>
+       )}
+      </div>
+     );
+    })}
+   </div>
+
+   <div className="master-control-buttons" style={{marginTop:'18px'}}>
+    <button type="button" className="master-primary" style={{marginTop:0}} disabled={busyFeatured} onClick={()=>void saveFeaturedRestaurants()}>
+     {busyFeatured?'Salvando…':'Salvar destaques de “Restaurantes em Brasília”'}
+    </button>
+    <button type="button" className="master-outline" onClick={()=>setSlots(['','',''])}>
+     Limpar seleção (usar automático)
+    </button>
+   </div>
+  </section>
+ </div>;
+}
+
 export function Banners(){
- const [items,setItems]=useState<Banner[]>([]);const [title,setTitle]=useState('');const [link,setLink]=useState('');const [file,setFile]=useState<File|null>(null);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('');const [inputKey,setInputKey]=useState(0);const [editing,setEditing]=useState<Banner|null>(null);const [position,setPosition]=useState(0);
- async function load(){const {data,error}=await adminClient().from('platform_banners').select('*').order('sort_order').order('created_at');if(error)setError('Não foi possível carregar os banners.');else setItems(data||[])}
+ const [items,setItems]=useState<SiteBannerItem[]>([]);
+ const [placement,setPlacement]=useState<'home_hero'|'buscas_hero'|'home_extra'>('home_extra');
+ const [title,setTitle]=useState('');
+ const [description1,setDescription1]=useState('');
+ const [description2,setDescription2]=useState('');
+ const [link,setLink]=useState('');
+ const [file,setFile]=useState<File|null>(null);
+ const [previewUrl,setPreviewUrl]=useState('');
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ const [notice,setNotice]=useState('');
+ const [inputKey,setInputKey]=useState(0);
+ const [editing,setEditing]=useState<SiteBannerItem|null>(null);
+ const [position,setPosition]=useState(0);
+
+ async function load(){
+  const {data,error}=await adminClient().from('platform_banners').select('*').order('sort_order').order('created_at');
+  if(error)setError('Não foi possível carregar os banners.');
+  else setItems((data||[]) as SiteBannerItem[]);
+ }
+
  useEffect(()=>{void load()},[]);
- async function create(e:React.FormEvent){e.preventDefault();if(!file&&!editing)return;setError('');setNotice('');if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){setError('Use JPG, PNG ou WebP de até 5 MB.');return;}if(link&&!/^(https?:\/\/|\/(?!\/))/.test(link)){setError('O link deve começar com https://, http:// ou /');return;}setBusy(true);const db=adminClient();let path='';let imageUrl=editing?.image_url||'';if(file){path=`${crypto.randomUUID()}.${file.type.split('/')[1]}`;const upload=await db.storage.from('platform-banners').upload(path,file,{contentType:file.type});if(upload.error){setError('Não foi possível enviar a imagem.');setBusy(false);return;}imageUrl=db.storage.from('platform-banners').getPublicUrl(path).data.publicUrl;}const fields={title:title.trim(),link_url:link.trim(),image_url:imageUrl,sort_order:position};const result=editing?await db.from('platform_banners').update(fields).eq('id',editing.id):await db.from('platform_banners').insert(fields);if(result.error){if(path)await db.storage.from('platform-banners').remove([path]);setError('Não foi possível salvar o banner.');}else{if(editing&&path){const oldPath=new URL(editing.image_url).pathname.split('/platform-banners/')[1];if(oldPath)await db.storage.from('platform-banners').remove([decodeURIComponent(oldPath)]);}setTitle('');setLink('');setFile(null);setEditing(null);setPosition(0);setInputKey(x=>x+1);setNotice('Banner salvo.');await load()}setBusy(false)}
- async function toggle(b:Banner){setError('');const {error}=await adminClient().from('platform_banners').update({active:!b.active}).eq('id',b.id);if(error)setError('Não foi possível alterar o banner.');else await load()}
- async function remove(b:Banner){if(!window.confirm(`Excluir o banner “${b.title}”?`))return;setError('');const db=adminClient();const {error}=await db.from('platform_banners').delete().eq('id',b.id);if(error){setError('Não foi possível excluir o banner.');return;}const path=new URL(b.image_url).pathname.split('/platform-banners/')[1];if(path)await db.storage.from('platform-banners').remove([decodeURIComponent(path)]);await load();setNotice('Banner excluído.')}
- return <div className="master-fade"><section className="master-card"><span className="master-kicker">PÁGINA INICIAL</span><h2>Gestão de banners</h2><p>Os banners ativos aparecem na página inicial do FOODDF.</p><form onSubmit={create} className="master-banner-form"><h3>{editing?'Editar banner':'Novo banner'}</h3><label className="master-label">Título e descrição da imagem<input required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex.: Novidades da semana"/></label><label className="master-label">Link de destino (opcional)<input value={link} maxLength={500} onChange={e=>setLink(e.target.value)} placeholder="https://... ou /restaurantes/..."/></label><label className="master-label">Imagem do banner<input key={inputKey} required={!editing} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]||null)}/></label><label className="master-label">Ordem de exibição<input type="number" min="0" max="9999" value={position} onChange={e=>setPosition(Number(e.target.value))}/></label><p><strong>Recomendado: 1600 × 500 px · proporção 16:5.</strong> JPG, PNG ou WebP, até 5 MB. Centralize textos e elementos; as bordas podem ser cortadas no celular.</p><button className="master-primary" disabled={busy}>{busy?'Enviando…':editing?'Salvar banner':'Adicionar banner'}</button>{editing&&<button type="button" className="master-outline" onClick={()=>{setEditing(null);setTitle('');setLink('');setPosition(0);setFile(null);setInputKey(x=>x+1)}}>Cancelar edição</button>}</form>{error&&<p role="alert" className="master-error">{error}</p>}{notice&&<p role="status" className="master-notice">{notice}</p>}</section><section className="master-card"><h2>Banners cadastrados</h2>{items.length?<div className="master-banner-list">{items.map(b=><article key={b.id}><img src={b.image_url} alt=""/><div><strong>{b.title}</strong><p>{b.active?'Publicado':'Pausado'}</p><div className="master-control-buttons"><button className="master-outline" onClick={()=>{setEditing(b);setTitle(b.title);setLink(b.link_url);setPosition(b.sort_order);setFile(null);setInputKey(x=>x+1);window.scrollTo({top:0,behavior:'smooth'})}}>Editar</button><button className="master-outline" onClick={()=>void toggle(b)}>{b.active?'Pausar':'Publicar'}</button><button className="master-danger" onClick={()=>void remove(b)}>Excluir</button></div></div></article>)}</div>:<p className="master-empty">Nenhum banner cadastrado.</p>}</section></div>;
+
+ useEffect(()=>{
+  if(!file){setPreviewUrl('');return;}
+  const obj=URL.createObjectURL(file);
+  setPreviewUrl(obj);
+  return()=>URL.revokeObjectURL(obj);
+ },[file]);
+
+ function loadPreset(kind:'home_hero'|'buscas_hero'){
+  const existing=items.find(b=>b.placement===kind);
+  if(existing){
+   setEditing(existing);
+   setPlacement(existing.placement);
+   setTitle(existing.title);
+   setDescription1(existing.description_1||'');
+   setDescription2(existing.description_2||'');
+   setLink(existing.link_url||'');
+   setPosition(existing.sort_order||0);
+   setFile(null);
+   setInputKey(x=>x+1);
+   return;
+  }
+  const preset=kind==='home_hero'?DEFAULT_HOME_HERO_BANNER:DEFAULT_BUSCAS_HERO_BANNER;
+  setEditing(null);
+  setPlacement(kind);
+  setTitle(preset.title);
+  setDescription1(preset.description_1);
+  setDescription2(preset.description_2);
+  setLink(preset.link_url);
+  setPosition(0);
+  setFile(null);
+  setInputKey(x=>x+1);
+ }
+
+ function resetForm(){
+  setEditing(null);
+  setPlacement('home_extra');
+  setTitle('');
+  setDescription1('');
+  setDescription2('');
+  setLink('');
+  setPosition(0);
+  setFile(null);
+  setInputKey(x=>x+1);
+ }
+
+ async function create(e:React.FormEvent){
+  e.preventDefault();
+  const fallbackPresetImg=placement==='home_hero'?DEFAULT_HOME_HERO_BANNER.image_url:placement==='buscas_hero'?DEFAULT_BUSCAS_HERO_BANNER.image_url:'';
+  if(!file&&!editing&&!fallbackPresetImg){
+   setError('Selecione uma imagem para o banner.');
+   return;
+  }
+  setError('');setNotice('');
+  if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){
+   setError('Use WebP, PNG ou JPG de até 5 MB.');
+   return;
+  }
+  if(link&&!/^(https?:\/\/|\/(?!\/)|#)/.test(link)){
+   setError('O link deve começar com https://, http://, / ou #');
+   return;
+  }
+  setBusy(true);
+  const db=adminClient();
+  let path='';
+  let imageUrl=editing?.image_url||fallbackPresetImg;
+  if(file){
+   const webp=await convertFileToWebp(file,{maxWidth:1920,maxHeight:900,quality:0.9});
+   path=`banners/${crypto.randomUUID()}.webp`;
+   const upload=await db.storage.from('platform-banners').upload(path,webp,{contentType:'image/webp'});
+   if(upload.error){
+    setError('Não foi possível enviar a imagem.');
+    setBusy(false);
+    return;
+   }
+   imageUrl=db.storage.from('platform-banners').getPublicUrl(path).data.publicUrl;
+  }
+  const fields={
+   title:title.trim(),
+   description_1:description1.trim(),
+   description_2:description2.trim(),
+   link_url:link.trim(),
+   image_url:imageUrl,
+   placement,
+   sort_order:position,
+  };
+  const existingSameHero=!editing&&(placement==='home_hero'||placement==='buscas_hero')
+   ?items.find(b=>b.placement===placement)
+   :null;
+  const targetId=editing?.id||existingSameHero?.id;
+
+  const result=targetId
+   ?await db.from('platform_banners').update(fields).eq('id',targetId)
+   :await db.from('platform_banners').insert(fields);
+
+  if(result.error){
+   if(path)await db.storage.from('platform-banners').remove([path]);
+   setError('Não foi possível salvar o banner.');
+  }else{
+   resetForm();
+   setNotice('Banner salvo e publicado com sucesso!');
+   await load();
+  }
+  setBusy(false);
+ }
+
+ async function toggle(b:SiteBannerItem){
+  setError('');
+  const {error}=await db.from('platform_banners').update({active:!b.active}).eq('id',b.id);
+  if(error)setError('Não foi possível alterar o banner.');
+  else await load();
+ }
+ const db=adminClient();
+
+ async function remove(b:SiteBannerItem){
+  if(!window.confirm(`Excluir o banner “${b.title}”?`))return;
+  setError('');
+  const {error}=await db.from('platform_banners').delete().eq('id',b.id);
+  if(error){setError('Não foi possível excluir o banner.');return;}
+  try{
+   if(b.image_url.startsWith('http')){
+    const path=new URL(b.image_url).pathname.split('/platform-banners/')[1];
+    if(path)await db.storage.from('platform-banners').remove([decodeURIComponent(path)]);
+   }
+  }catch{}
+  await load();
+  setNotice('Banner excluído.');
+ }
+
+ const activePreviewImg=previewUrl||editing?.image_url||(placement==='buscas_hero'?DEFAULT_BUSCAS_HERO_BANNER.image_url:DEFAULT_HOME_HERO_BANNER.image_url);
+
+ return <div className="master-fade">
+  <section className="master-card">
+   <span className="master-kicker">BANNERS OFICIAIS DO SITE</span>
+   <h2>Gestão de banners do FOODDF</h2>
+   <p>Gerencie os banners principais do site e banners promocionais seguindo o padrão oficial (Título, Descrição 1, Descrição 2 e Link).</p>
+
+   <div className="master-specs-callout">
+    <Info size={18}/>
+    <div>
+     <strong>Especificações recomendadas para melhor visualização:</strong>
+     <ul className="master-specs-list">
+      <li><strong>Tamanho recomendado:</strong> <code>1920 × 640 px</code> em Full HD (ou <code>1600 × 540 px</code>)</li>
+      <li><strong>Escala / Proporção:</strong> <code>3:1</code> ou <code>16:5</code> panorâmica horizontal (posicione pessoas/pratos à direita da foto para harmonizar com a curva de texto à esquerda)</li>
+      <li><strong>Formato permitido e recomendado:</strong> <strong>WebP (<code>.webp</code>)</strong> em qualidade HD até 5 MB (arquivos PNG/JPG enviados aqui são convertidos automaticamente para WebP HD)</li>
+     </ul>
+    </div>
+   </div>
+
+   <div className="master-control-buttons" style={{marginBottom:'16px'}}>
+    <button type="button" className="master-outline" onClick={()=>loadPreset('home_hero')}>
+     Carregar/Editar Banner da Página Inicial
+    </button>
+    <button type="button" className="master-outline" onClick={()=>loadPreset('buscas_hero')}>
+     Carregar/Editar Banner de Explorar Cardápios
+    </button>
+    <button type="button" className="master-outline" onClick={resetForm}>
+     + Novo Banner Extra na Página Inicial
+    </button>
+   </div>
+
+   <form onSubmit={create} className="master-banner-form">
+    <h3>{editing?'Editar banner':'Configurar banner'}</h3>
+
+    <div className="master-two">
+     <label className="master-label">
+      Local do banner no site
+      <select aria-label="Local do banner no site" value={placement} onChange={e=>setPlacement(e.target.value as 'home_hero'|'buscas_hero'|'home_extra')}>
+       <option value="home_extra">Banner Extra — Página Inicial (Destaques)</option>
+       <option value="home_hero">Banner Principal (Hero) — Página Inicial</option>
+       <option value="buscas_hero">Banner Principal (Hero) — Explorar Cardápios (/buscas)</option>
+      </select>
+     </label>
+     <label className="master-label">
+      Ordem de exibição
+      <input type="number" min="0" max="9999" value={position} onChange={e=>setPosition(Number(e.target.value))}/>
+     </label>
+    </div>
+
+    <div className="master-two">
+     <label className="master-label">
+      Título
+      <input required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex.: Hoje a fome"/>
+     </label>
+     <label className="master-label">
+      Descrição 1 (destaque em laranja)
+      <input maxLength={120} value={description1} onChange={e=>setDescription1(e.target.value)} placeholder="Ex.: pede o quê?"/>
+     </label>
+    </div>
+
+    <label className="master-label">
+     Descrição 2 (texto complementar)
+     <input maxLength={220} value={description2} onChange={e=>setDescription2(e.target.value)} placeholder="Ex.: Explore os cardápios da sua região e peça direto pelo WhatsApp."/>
+    </label>
+
+    <label className="master-label">
+     Link
+     <input value={link} maxLength={500} onChange={e=>setLink(e.target.value)} placeholder="/buscas ou https://..."/>
+    </label>
+
+    <label className="master-label">
+     Imagem do banner (WebP recomendado)
+     <input
+      key={inputKey}
+      required={!editing&&placement==='home_extra'}
+      type="file"
+      accept="image/webp,image/png,image/jpeg"
+      onChange={e=>setFile(e.target.files?.[0]||null)}
+     />
+    </label>
+
+    {/* PRÉVIA VISUAL NO PADRÃO CURVO DO SITE */}
+    <div className="master-banner-live-preview">
+     <div className="master-banner-live-photo">
+      <img src={activePreviewImg} alt={title||'Prévia do banner'}/>
+     </div>
+     <svg className="master-banner-live-curve" viewBox="0 0 520 280" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0 L418 0 Q512 140 398 280 L0 280 Z" fill="#4f0b27"/>
+     </svg>
+     <div className="master-banner-live-copy">
+      <strong>
+       {title||'Hoje a fome'}
+       <span>{description1||'pede o quê?'}</span>
+      </strong>
+      <p>{description2||'Explore os cardápios da sua região e peça direto pelo WhatsApp.'}</p>
+      <i>Ver restaurantes <ArrowRight size={14}/></i>
+     </div>
+    </div>
+
+    <div className="master-control-buttons">
+     <button className="master-primary" style={{marginTop:0}} disabled={busy}>
+      {busy?'Salvando em WebP…':editing?'Salvar banner':'Adicionar banner'}
+     </button>
+     {editing&&(
+      <button type="button" className="master-outline" onClick={resetForm}>
+       Cancelar edição
+      </button>
+     )}
+    </div>
+   </form>
+
+   {error&&<p role="alert" className="master-error">{error}</p>}
+   {notice&&<p role="status" className="master-notice" style={{marginTop:'12px'}}>{notice}</p>}
+  </section>
+
+  <section className="master-card">
+   <h2>Banners cadastrados</h2>
+   {items.length?(
+    <div className="master-banner-list">
+     {items.map(b=>(
+      <article key={b.id}>
+       <img src={b.image_url} alt=""/>
+       <div>
+        <small className="master-kicker">
+         {b.placement==='home_hero'?'HERO PÁGINA INICIAL':b.placement==='buscas_hero'?'HERO EXPLORAR CARDÁPIOS':'BANNER EXTRA HOME'}
+        </small>
+        <strong style={{display:'block',fontSize:'15px'}}>{b.title} {b.description_1?`· ${b.description_1}`:''}</strong>
+        {b.description_2&&<p style={{margin:'4px 0'}}>{b.description_2}</p>}
+        <p>{b.active?'Publicado':'Pausado'}{b.link_url?` · Link: ${b.link_url}`:''}</p>
+        <div className="master-control-buttons">
+         <button
+          className="master-outline"
+          onClick={()=>{
+           setEditing(b);
+           setPlacement(b.placement||'home_extra');
+           setTitle(b.title);
+           setDescription1(b.description_1||'');
+           setDescription2(b.description_2||'');
+           setLink(b.link_url||'');
+           setPosition(b.sort_order||0);
+           setFile(null);
+           setInputKey(x=>x+1);
+           window.scrollTo({top:0,behavior:'smooth'});
+          }}
+         >
+          Editar
+         </button>
+         <button className="master-outline" onClick={()=>void toggle(b)}>{b.active?'Pausar':'Publicar'}</button>
+         <button className="master-danger" onClick={()=>void remove(b)}>Excluir</button>
+        </div>
+       </div>
+      </article>
+     ))}
+    </div>
+   ):(
+    <p className="master-empty">Nenhum banner personalizado salvo (o site usa os banners padrão até você personalizar ou adicionar).</p>
+   )}
+  </section>
+ </div>;
 }

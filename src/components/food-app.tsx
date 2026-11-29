@@ -13,14 +13,7 @@ import { PromoHeroBanner } from './promo-banner';
 import TrackOrder from './track-order';
 import { getCitiesForState } from '@/lib/locations';
 import { demoProducts, formatPhone, isOpenNowByHours, money, pixPayload, restaurantPath, states, type Customer, type Product, type PublicCatalog, type Restaurant } from '@/lib/domain';
-
-const HOME_CATEGORIES = [
-  { id: 'hamburgueres', label: 'Hambúrgueres', query: 'Hambúrguer', image: '/images/home/cat-hamburgueres.webp', alt: 'Hambúrguer artesanal com queijo cheddar derretido e bacon crocante' },
-  { id: 'pizzas', label: 'Pizzas', query: 'Pizza', image: '/images/home/cat-pizzas.webp', alt: 'Pizza artesanal assada no forno a lenha com queijo puxando' },
-  { id: 'comida-brasileira', label: 'Comida brasileira', query: 'Brasileira', image: '/images/home/cat-comida-brasileira.webp', alt: 'Prato típico de comida brasileira com arroz, feijão, couve, farofa e laranja' },
-  { id: 'acai', label: 'Açaí', query: 'Açaí', image: '/images/home/cat-acai.webp', alt: 'Tigela de açaí cremoso com banana, granola e morangos frescos' },
-  { id: 'doces', label: 'Doces', query: 'Doces', image: '/images/home/cat-doces.webp', alt: 'Fatia de bolo de chocolate com recheio cremoso e granulado de brigadeiro' },
-] as const;
+import { DEFAULT_CRAVINGS_CATEGORIES, DEFAULT_HOME_HERO_BANNER, FAVORITE_GOOGLE_URL, type CravingCategoryItem, type SiteBannerItem } from '@/lib/vitrine';
 
 function SparkBurst() {
   return (
@@ -103,10 +96,23 @@ type Cart = Record<string, number>;
 const emptyCustomer: Customer = { name: '', phone: '', cep: '', city: 'Brasília', address: '', neighborhood: '', complement: '', notes: '' };
 
 
-type PlatformBanner = { id: string; title: string; image_url: string; link_url: string };
+type PlatformBanner = Partial<SiteBannerItem> & { id: string; title: string; image_url: string; link_url: string };
 export default function FoodApp({ initialRestaurants = [], initialCatalog, initialCatalogError = false, promotionActive = false }: { initialRestaurants?: Restaurant[]; initialCatalog?: PublicCatalog; initialCatalogError?: boolean; promotionActive?: boolean }) {
   const [banners, setBanners] = useState<PlatformBanner[]>([]);
-  useEffect(() => { const controller = new AbortController(); fetch('/api/banners', { signal: controller.signal }).then(r => r.ok ? r.json() : { banners: [] }).then(data => setBanners(data.banners || [])).catch(() => { }); return () => controller.abort() }, []);
+  const [cravings, setCravings] = useState<CravingCategoryItem[]>(DEFAULT_CRAVINGS_CATEGORIES);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/banners', { signal: controller.signal })
+      .then(r => (r.ok ? r.json() : { banners: [], cravings: DEFAULT_CRAVINGS_CATEGORIES }))
+      .then(data => {
+        setBanners(Array.isArray(data.banners) ? data.banners : []);
+        if (Array.isArray(data.cravings) && data.cravings.length > 0) {
+          setCravings(data.cravings);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   useEffect(() => { const hash = window.location.hash; if (/(?:^#|&)type=(?:signup|recovery|invite|magiclink)(?:&|$)/.test(hash)) window.location.replace('/painel' + hash); }, []);
   const [restaurants, setRestaurants] = useState<Restaurant[]>(initialRestaurants);
   const [restaurant, setRestaurant] = useState<Restaurant | null>(initialCatalog?.restaurant || null);
@@ -262,7 +268,21 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
 
   const isDefaultRegion = state === 'DF' && (!city || city === 'Brasília');
   const exploreHref = isDefaultRegion ? '/buscas' : `/buscas?uf=${encodeURIComponent(state)}${city ? `&cidade=${encodeURIComponent(city)}` : ''}`;
-  const categoryHref = (q: string) => isDefaultRegion ? `/buscas?q=${encodeURIComponent(q)}` : `/buscas?uf=${encodeURIComponent(state)}${city ? `&cidade=${encodeURIComponent(city)}` : ''}&q=${encodeURIComponent(q)}`;
+  const resolveCravingHref = (item: CravingCategoryItem) => {
+    const raw = (item.link || '').trim() || `/buscas?categoria=${encodeURIComponent(item.category || item.label)}`;
+    if (!isDefaultRegion && raw.startsWith('/buscas')) {
+      const sep = raw.includes('?') ? '&' : '?';
+      return `${raw}${sep}uf=${encodeURIComponent(state)}${city ? `&cidade=${encodeURIComponent(city)}` : ''}`;
+    }
+    return raw;
+  };
+  const homeHeroBanner = banners.find(b => b.placement === 'home_hero');
+  const extraHomeBanners = banners.filter(b => b.placement !== 'home_hero' && b.placement !== 'buscas_hero');
+  const heroTitle = homeHeroBanner?.title || DEFAULT_HOME_HERO_BANNER.title;
+  const heroDesc1 = homeHeroBanner?.description_1 ?? DEFAULT_HOME_HERO_BANNER.description_1;
+  const heroDesc2 = homeHeroBanner?.description_2 || DEFAULT_HOME_HERO_BANNER.description_2;
+  const heroImage = homeHeroBanner?.image_url || DEFAULT_HOME_HERO_BANNER.image_url;
+  const heroLink = homeHeroBanner?.link_url || exploreHref;
 
   return <div className={!restaurant ? 'home-landing-shell' : undefined}>
     <a href="#main" className="skip-link">Pular para o conteúdo</a>
@@ -295,8 +315,8 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
         <section className="home-hero" aria-label="Destaque principal">
           <div className="home-hero-photo">
             <Image
-              src="/images/home/hero-couple-brasilia.webp"
-              alt="Casal saboreando hambúrguer artesanal e pizza ao ar livre em Brasília com a Catedral ao fundo"
+              src={heroImage}
+              alt={heroTitle}
               fill
               sizes="(max-width: 920px) 100vw, 65vw"
               quality={90}
@@ -310,20 +330,82 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
           <div className="home-hero-container">
             <div className="home-hero-copy">
               <h1 className="home-hero-title">
-                Hoje a fome
-                <span>pede o quê?</span>
+                {heroTitle}
+                {heroDesc1 ? <span>{heroDesc1}</span> : null}
               </h1>
-              <p className="home-hero-subtitle">
-                Explore os cardápios da sua região<br />
-                e peça direto pelo WhatsApp.
+              {heroDesc2 && (
+                <p className="home-hero-subtitle">
+                  {heroDesc2}
+                </p>
+              )}
+              <div className="home-hero-actions">
+                <a className="home-hero-cta" href={heroLink}>
+                  <span>Ver restaurantes disponíveis</span>
+                  <ArrowRight size={20} strokeWidth={2.4} />
+                </a>
+                <a
+                  className="home-favorite-btn"
+                  href={FAVORITE_GOOGLE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Definir o FOODDF como fonte favorita no Google"
+                >
+                  <Star size={18} fill="currentColor" strokeWidth={2.2} />
+                  <span>Favoritar</span>
+                </a>
+              </div>
+              <p className="home-favorite-persuasion">
+                <Sparkles size={15} />
+                <span>
+                  Dica rápida: clique em <strong>Favoritar</strong> para destacar o FOODDF no seu Google e pedir nos melhores restaurantes com 1 clique!
+                </span>
               </p>
-              <a className="home-hero-cta" href={exploreHref}>
-                <span>Ver restaurantes disponíveis</span>
-                <ArrowRight size={20} strokeWidth={2.4} />
-              </a>
             </div>
           </div>
         </section>
+
+        {extraHomeBanners.length > 0 && (
+          <section className="home-extra-banners-section" aria-label="Destaques FOODDF">
+            <div className="home-section-inner">
+              <div className="home-extra-banners-stack">
+                {extraHomeBanners.map(b => {
+                  const hasCopy = Boolean(b.description_1 || b.description_2);
+                  const content = (
+                    <div className="home-managed-banner">
+                      <div className="home-managed-banner-photo">
+                        <img src={b.image_url} alt={b.title} className="home-managed-banner-img" loading="lazy" />
+                      </div>
+                      <svg className="home-managed-banner-curve" viewBox="0 0 520 280" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0 0 L418 0 Q512 140 398 280 L0 280 Z" fill="#4f0b27" />
+                      </svg>
+                      <div className="home-managed-banner-copy">
+                        <h3>
+                          {b.title}
+                          {b.description_1 ? <span>{b.description_1}</span> : null}
+                        </h3>
+                        {b.description_2 ? <p>{b.description_2}</p> : null}
+                        {b.link_url ? (
+                          <span className="home-managed-banner-cta">
+                            Conferir agora <ArrowRight size={17} />
+                          </span>
+                        ) : !hasCopy ? null : null}
+                      </div>
+                    </div>
+                  );
+                  return b.link_url ? (
+                    <a key={b.id} href={b.link_url} className="home-managed-banner-link">
+                      {content}
+                    </a>
+                  ) : (
+                    <div key={b.id} className="home-managed-banner-link">
+                      {content}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className="home-cravings-section" aria-labelledby="cravings-heading">
           <div className="home-section-inner">
@@ -332,11 +414,11 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
               <SparkBurst />
             </h2>
             <div className="home-categories-grid">
-              {HOME_CATEGORIES.map(cat => (
-                <a key={cat.id} href={categoryHref(cat.query)} className="home-category-card">
+              {cravings.map(cat => (
+                <a key={cat.id} href={resolveCravingHref(cat)} className="home-category-card">
                   <Image
                     src={cat.image}
-                    alt={cat.alt}
+                    alt={cat.alt || cat.label}
                     width={540}
                     height={540}
                     sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 240px"

@@ -28,3 +28,51 @@
 .master-shell[data-theme=dark] .master-service-chip{background:rgba(255,105,20,0.18);border-color:rgba(255,138,61,0.45);color:#ffd2b0}
 .master-shell[data-theme=dark] .master-service-chip button{color:#ffd2b0}
 .master-shell[data-theme=dark] .master-service-chip button:hover{background:rgba(255,105,20,0.3)}
+
+
+/* Gerenciador de Vitrine 1:1, Destaques de Brasília e Prévia de Banners no Admin Master */
+.master-specs-callout{display:flex;align-items:flex-start;gap:10px;padding:13px 16px;margin:14px 0 18px;border-radius:12px;background:#fff6ed;border:1px solid #f7caa8;color:#5a2508;font-size:12.5px;line-height:1.5}
+.master-specs-callout svg{color:#ef5a0c;flex-shrink:0;margin-top:2px}
+.master-specs-callout code{padding:1px 6px;border-radius:5px;background:#fff;border:1px solid #ecd3c0;font-weight:800;color:#c2410c}
+.master-specs-list{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+
+.master-cravings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:16px;margin-top:14px}
+.master-craving-editor-card{padding:14px;border-radius:14px;border:1px solid #eadde9;background:#fcf9fd;display:flex;flex-direction:column;gap:8px}
+.master-craving-editor-card .master-label{margin:4px 0}
+.master-craving-preview{position:relative;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#2c0d1c}
+.master-craving-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.master-craving-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,0.72) 100%)}
+.master-craving-preview strong{position:absolute;left:10px;right:10px;bottom:12px;text-align:center;color:#fff;font-size:16px;font-weight:800;z-index:2;text-shadow:0 2px 8px rgba(0,0,0,0.6)}
+.master-craving-pos{position:absolute;top:8px;left:8px;z-index:2;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,0.62);color:#fff;font-size:10px;font-weight:800}
+
+.master-upload-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border-radius:9px;border:1.5px dashed #ef5a0c;background:#fff5ed;color:#c2410c;font-size:12px;font-weight:800;cursor:pointer;text-align:center}
+.master-upload-btn input{display:none}
+.master-upload-btn:hover{background:#ffead9}
+
+.master-featured-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:980px){.master-featured-slots{grid-template-columns:1fr}}
+.master-featured-slot-card{padding:16px;border-radius:14px;border:1px solid #eadde9;background:#fcf9fd;display:flex;flex-direction:column;gap:10px}
+.master-slot-preview{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e7d9ea}
+.master-slot-preview>span{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#fff0e6;color:#ef5a0c;flex-shrink:0}
+.master-slot-preview div{min-width:0;flex:1}
+.master-slot-preview strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.master-slot-preview small{display:block;font-size:11px;color:#8c718c}
+.master-slot-empty{font-size:11.5px;color:#9a819b;margin:0}
+
+.master-banner-form{max-width:860px}
+.master-banner-live-preview{position:relative;display:flex;align-items:center;min-height:215px;border-radius:18px;overflow:hidden;background:#4f0b27;margin:16px 0;color:#fff}
+.master-banner-live-photo{position:absolute;inset:0 0 0 34%;z-index:1}
+.master-banner-live-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.master-banner-live-curve{position:absolute;left:0;top:0;width:54%;height:100%;z-index:2;pointer-events:none}
+.master-banner-live-copy{position:relative;z-index:3;width:48%;padding:22px 26px}
+.master-banner-live-copy strong{display:block;font-size:24px;line-height:1.08;font-weight:900;color:#fff}
+.master-banner-live-copy strong span{display:block;color:#f59d52;margin-top:2px}
+.master-banner-live-copy p{font-size:12.5px;color:#fcebe1!important;margin:8px 0 12px}
+.master-banner-live-copy i{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:12px;font-weight:800;padding:7px 14px;border-radius:999px;background:#f25c05;color:#fff}
+
+.master-shell[data-theme=dark] .master-specs-callout{background:rgba(255,105,20,0.14);border-color:rgba(255,138,61,0.4);color:#ffe4d1}
+.master-shell[data-theme=dark] .master-specs-callout code{background:#16111a;border-color:#503c55;color:#ffb37d}
+.master-shell[data-theme=dark] .master-craving-editor-card,.master-shell[data-theme=dark] .master-featured-slot-card{background:#1d1621;border-color:#4c3950}
+.master-shell[data-theme=dark] .master-upload-btn{background:rgba(255,105,20,0.14);border-color:#ff7a33;color:#ffb37d}
+.master-shell[data-theme=dark] .master-slot-preview{background:#251b2a;border-color:#503c55}
+.master-shell[data-theme=dark] .master-slot-preview small{color:#c0aac2}

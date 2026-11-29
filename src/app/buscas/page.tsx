@@ -6,7 +6,7 @@ import { ogDefaults, twitterDefaults, indexableRobots, siteOrigin } from '@/lib/
 export const dynamic = 'force-dynamic';
 
 type Props = {
-  searchParams: Promise<{ uf?: string; cidade?: string; ordem?: string; q?: string }>;
+  searchParams: Promise<{ uf?: string; cidade?: string; ordem?: string; q?: string; categoria?: string }>;
 };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -72,6 +72,7 @@ export default async function BuscasPage({ searchParams }: Props) {
         initialUf={initialUf}
         initialCity={initialCity}
         initialQuery={query.q?.trim() || ''}
+        initialCategory={query.categoria?.trim() || ''}
       />
     </>
   );

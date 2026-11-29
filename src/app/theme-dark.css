@@ -845,3 +845,13 @@ html[data-theme='dark'] .pix-deadline-alert strong {
 html[data-theme='dark'] .pix-deadline-alert p {
   color: #fde68a !important;
 }
+
+
+html[data-theme='dark'] .home-extra-banners-section {
+  background: #130d12 !important;
+}
+html[data-theme='dark'] .buscas-active-cat-pill {
+  background: rgba(242, 92, 5, 0.16) !important;
+  border-color: rgba(245, 157, 98, 0.5) !important;
+  color: #ffe3d1 !important;
+}

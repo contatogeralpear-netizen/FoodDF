@@ -3195,3 +3195,235 @@
     gap: 4px;
   }
 }
+
+
+/* =========================================================
+   BOTÃO FAVORITAR COM EFEITO PULSAR + VITRINE DINÂMICA 1:1 E BANNERS
+   ========================================================= */
+.home-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.home-favorite-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffb800 0%, #ff7a00 100%);
+  color: #2b091c;
+  font-size: 16.5px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 22px rgba(255, 168, 0, 0.34);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-favorite-btn svg {
+  color: #3a0b24;
+}
+
+@keyframes favoritePulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 184, 0, 0.72), 0 8px 24px rgba(255, 150, 0, 0.45);
+  }
+  50% {
+    transform: scale(1.07);
+    box-shadow: 0 0 0 14px rgba(255, 184, 0, 0), 0 12px 30px rgba(255, 150, 0, 0.6);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 184, 0, 0), 0 8px 24px rgba(255, 150, 0, 0.45);
+  }
+}
+
+.home-favorite-btn:hover,
+.home-favorite-btn:focus-visible {
+  animation: favoritePulse 1.05s ease-in-out infinite;
+  color: #1f0514;
+}
+
+.home-favorite-persuasion {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fdece2;
+  font-size: 13px;
+  line-height: 1.42;
+  max-width: 470px;
+}
+
+.home-favorite-persuasion svg {
+  color: #ffb800;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.home-favorite-persuasion strong {
+  color: #ffd166;
+}
+
+/* Cards de "Escolha pelo que deu vontade" em formato 1:1 exato */
+.home-category-card {
+  aspect-ratio: 1 / 1 !important;
+}
+
+.buscas-category-btn.is-selected {
+  outline: 3px solid #f25c05;
+  outline-offset: 2px;
+}
+
+.buscas-active-cat-row {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 4px;
+}
+
+.buscas-active-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff1e6;
+  border: 1.5px solid #f59d62;
+  color: #5b1804;
+  font-size: 13.5px;
+}
+
+.buscas-active-cat-pill button {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f25c05;
+  color: #ffffff;
+}
+
+/* Banners Extras Gerenciados pelo Painel Master (mesmo padrão curvo) */
+.home-extra-banners-section {
+  padding: 32px 0 6px;
+  background: #fcf6f0;
+}
+
+.home-extra-banners-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.home-managed-banner-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.home-managed-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 270px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #4f0b27;
+  box-shadow: 0 12px 30px rgba(56, 16, 47, 0.14);
+}
+
+.home-managed-banner-photo {
+  position: absolute;
+  inset: 0 0 0 32%;
+  z-index: 1;
+}
+
+.home-managed-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.home-managed-banner-curve {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 52%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.home-managed-banner-copy {
+  position: relative;
+  z-index: 3;
+  width: 48%;
+  padding: 28px 36px;
+  color: #ffffff;
+}
+
+.home-managed-banner-copy h3 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 800;
+  line-height: 1.05;
+  color: #ffffff;
+  margin: 0 0 10px;
+}
+
+.home-managed-banner-copy h3 span {
+  display: block;
+  color: #f59d52;
+  margin-top: 3px;
+}
+
+.home-managed-banner-copy p {
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.45;
+  color: #fdf2ea;
+  margin: 0 0 16px;
+  max-width: 390px;
+}
+
+.home-managed-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #f25c05;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  .home-managed-banner {
+    flex-direction: column;
+    min-height: auto;
+  }
+  .home-managed-banner-curve {
+    display: none;
+  }
+  .home-managed-banner-copy {
+    width: 100%;
+    padding: 22px 20px;
+    background: #4f0b27;
+  }
+  .home-managed-banner-photo {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 195px;
+  }
+}
