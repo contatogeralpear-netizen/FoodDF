@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { useState } from 'react';
 import {
   AlertTriangle,
@@ -11,12 +12,17 @@ import {
   Link2,
   LoaderCircle,
   MapPin,
+  Menu,
   MessageCircle,
   Plus,
   QrCode,
+  Share2,
+  ShoppingBag,
   Smartphone,
   Sparkles,
+  Star,
   Store,
+  Sun,
   Trash2,
   Truck,
   X,
@@ -600,61 +606,126 @@ export function RestaurantEditor({
                 <span className="admin-preview-ratio-badge">9:16</span>
               </div>
               <div className="admin-phone">
-                <div className="admin-phone-statusbar" aria-hidden="true">
-                  <span>19:30</span>
+                <div className="admin-phone-bezel-top" aria-hidden="true">
+                  <span>20:45</span>
                   <i className="admin-phone-island" />
                   <b>5G</b>
                 </div>
-                <FoodImage kind={r.cover_url || 'hero'} label="Capa do restaurante" />
-                <div className="admin-phone-body">
-                  <FoodImage kind={r.logo_url || 'logo'} label="Logo do restaurante" />
-                  <h3>{r.name || 'Seu restaurante'}</h3>
-                  <span className="admin-phone-sub">
-                    {`${r.cuisine || 'Cardápio digital'} · ${r.city || 'Brasília'}/${r.state || 'DF'}`}
+                <header className="admin-phone-appbar" aria-hidden="true">
+                  <Image
+                    src="/images/home/fooddf-logo-hd.webp"
+                    alt="FOODDF"
+                    width={78}
+                    height={21}
+                    quality={90}
+                    className="admin-phone-brand-img"
+                  />
+                  <div className="admin-phone-appbar-actions">
+                    <span className="admin-phone-circle-btn">
+                      <Sun size={10} />
+                    </span>
+                    <span className="admin-phone-bag-icon">
+                      <ShoppingBag size={11} />
+                    </span>
+                    <span className="admin-phone-menu-pill">
+                      <Menu size={10} />
+                      Menu
+                    </span>
+                  </div>
+                </header>
+                <div className="admin-phone-regionbar" aria-hidden="true">
+                  <span>
+                    <MapPin size={9} />
+                    Região: <strong>{`${r.city || 'Brasília'} · ${r.state || 'DF'}`}</strong>
                   </span>
-                  <p>{r.description || 'Sua descrição aparecerá aqui.'}</p>
-                  <div className="admin-phone-pills">
-                    <span className={`admin-status ${previewIsOpen ? 'green' : ''}`}>
-                      <i />
-                      {previewIsOpen ? 'Aberto' : 'Fechado'}
-                    </span>
-                    <span className="admin-phone-pill">
-                      {r.delivery_enabled
-                        ? r.delivery_fee > 0
-                          ? `Entrega ${money(r.delivery_fee)}`
-                          : 'Frete Grátis'
-                        : 'Retirada no local'}
-                    </span>
+                  <em>Alterar ⌄</em>
+                </div>
+                <div className="admin-phone-screen-body">
+                  <div className="admin-phone-store-top">
+                    <div className="admin-phone-logo-box">
+                      <FoodImage kind={r.logo_url || 'logo'} label="Logo do restaurante" />
+                    </div>
+                    <div className="admin-phone-store-info">
+                      <h3>{r.name || 'Seu restaurante'}</h3>
+                      <div className="admin-phone-top-meta">
+                        <span className="admin-phone-kind-pill">
+                          {r.is_demo ? 'Cardápio demonstrativo' : r.cuisine || 'Cardápio digital'}
+                        </span>
+                        <span className={`admin-status ${previewIsOpen ? 'green' : 'is-closed'}`}>
+                          <i />
+                          {previewIsOpen ? 'Aberto' : 'Fechado'}
+                        </span>
+                      </div>
+                      <div className="admin-phone-city">
+                        <MapPin size={10} />
+                        <span>{`${r.city || 'Brasília'} · ${r.state || 'DF'}`}</span>
+                      </div>
+                      <div className="admin-phone-cta-stack">
+                        <span className="admin-phone-share-pill">
+                          <Share2 size={9} />
+                          Compartilhar
+                        </span>
+                        <span className="admin-phone-fav-pill">
+                          <Star size={9} fill="currentColor" />
+                          Favoritar {r.name || 'Restaurante'}
+                        </span>
+                      </div>
+                      <p className="admin-phone-fav-hint">
+                        <Sparkles size={9} />
+                        <span>
+                          Gostou do cardápio? Clique em <strong>Favoritar</strong> para encontrar{' '}
+                          <strong>{r.name || 'seu restaurante'}</strong> primeiro no Google!
+                        </span>
+                      </p>
+                    </div>
                   </div>
-                  <div className="admin-phone-menu-strip" aria-hidden="true">
-                    {products.filter(p => p.active).slice(0, 2).length > 0
-                      ? products
-                          .filter(p => p.active)
-                          .slice(0, 2)
-                          .map(item => (
-                            <div key={item.id} className="admin-phone-menu-item">
-                              <FoodImage kind={item.image_url || item.image} label={item.name} />
-                              <div>
-                                <strong>{item.name}</strong>
-                                <small>{money(item.promo_price ?? item.price)}</small>
-                              </div>
-                            </div>
-                          ))
-                      : [
-                          { name: 'Prato em destaque', price: 'R$ 34,90' },
-                          { name: 'Combo especial', price: 'R$ 49,90' },
-                        ].map(placeholder => (
-                          <div key={placeholder.name} className="admin-phone-menu-item is-placeholder">
-                            <span className="admin-phone-menu-thumb" />
-                            <div>
-                              <strong>{placeholder.name}</strong>
-                              <small>{placeholder.price}</small>
-                            </div>
+
+                  {r.banner_enabled && r.banner_title ? (
+                    <div className="admin-phone-promo">
+                      <div className="admin-phone-promo-photo">
+                        <FoodImage
+                          kind={r.banner_image_url || r.cover_url || '/images/store/banner-prato-da-casa.webp'}
+                          label={r.banner_title}
+                        />
+                      </div>
+                      <div className="admin-phone-promo-copy">
+                        <div className="admin-phone-promo-kicker">
+                          <em>Promoção</em>
+                          <svg width="13" height="12" viewBox="0 0 28 26" fill="none" aria-hidden="true">
+                            <line x1="5" y1="14" x2="9" y2="3" stroke="#ff6b1a" strokeWidth="3.2" strokeLinecap="round" />
+                            <line x1="12" y1="18" x2="21" y2="9" stroke="#ff6b1a" strokeWidth="3.2" strokeLinecap="round" />
+                            <line x1="15" y1="23" x2="25" y2="20" stroke="#ff6b1a" strokeWidth="3.2" strokeLinecap="round" />
+                          </svg>
+                        </div>
+                        <h4>{r.banner_title}</h4>
+                        {r.banner_info && <p>{r.banner_info.slice(0, 45)}</p>}
+                        {(typeof r.banner_price_from === 'number' || typeof r.banner_price_to === 'number') && (
+                          <div className="admin-phone-promo-prices">
+                            {typeof r.banner_price_from === 'number' && r.banner_price_from > 0 && (
+                              <del>De {money(r.banner_price_from)}</del>
+                            )}
+                            {typeof r.banner_price_to === 'number' && r.banner_price_to > 0 && (
+                              <strong>Por {money(r.banner_price_to)}</strong>
+                            )}
                           </div>
-                        ))}
-                  </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="admin-phone-hero">
+                      <div className="admin-phone-hero-photo">
+                        <FoodImage kind={r.cover_url || 'hero'} label="Capa do restaurante" />
+                      </div>
+                      <div className="admin-phone-hero-copy">
+                        <span>FOME DE COISA BOA?</span>
+                        <h4>{r.is_demo ? 'Feito na brasa. Do seu jeito.' : 'Seu próximo favorito.'}</h4>
+                        <p>{r.description || 'Sua descrição aparecerá aqui.'}</p>
+                      </div>
+                    </div>
+                  )}
+
                   <a
-                    className="button primary wide"
+                    className="admin-phone-bottom-bar"
                     href={isNew ? '#' : `/restaurantes/${encodeURIComponent(r.slug)}`}
                     target={isNew ? undefined : '_blank'}
                     onClick={e => {
@@ -662,8 +733,14 @@ export function RestaurantEditor({
                     }}
                     rel="noreferrer"
                   >
-                    <Store size={18} />
-                    Ver cardápio
+                    <span className="admin-phone-bottom-left">
+                      <ShoppingBag size={13} />
+                      <span>Ver cardápio</span>
+                    </span>
+                    <strong>
+                      <Store size={12} />
+                      Abrir
+                    </strong>
                   </a>
                 </div>
               </div>

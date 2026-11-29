@@ -86,6 +86,8 @@ test('painel: prévia 9:16 e exclusão permanente com confirmação',async({page
  await expect(page.getByRole('heading',{name:'Olá, Brasa Burger!'})).toBeVisible();
  await nav(page,'Restaurante');
  await expect(page.getByText('9:16',{exact:true})).toBeVisible();
+ await expect(page.locator('.admin-phone-store-top')).toContainText('Brasa Burger');
+ await expect(page.locator('.admin-phone')).toContainText('Favoritar Brasa Burger');
  const phoneBox=await page.locator('.admin-phone').boundingBox();
  expect(phoneBox).toBeTruthy();
  expect(Math.abs((phoneBox!.width/phoneBox!.height)-(9/16))).toBeLessThan(0.03);
