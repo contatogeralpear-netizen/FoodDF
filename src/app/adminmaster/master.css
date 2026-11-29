@@ -76,3 +76,41 @@
 .master-shell[data-theme=dark] .master-upload-btn{background:rgba(255,105,20,0.14);border-color:#ff7a33;color:#ffb37d}
 .master-shell[data-theme=dark] .master-slot-preview{background:#251b2a;border-color:#503c55}
 .master-shell[data-theme=dark] .master-slot-preview small{color:#c0aac2}
+
+
+/* Filtros avançados, ordenação e paginação numérica (até 50 por página) na aba Restaurantes */
+.master-quick-sorts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.master-quick-sorts button{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:800;background:#f5eef7;color:#5a3d5f;border:1px solid #e6d7ea;transition:all .15s ease}
+.master-quick-sorts button:hover{border-color:#ff8b36;color:#ee5d0b}
+.master-quick-sorts button.active{background:#ff5b08;border-color:#ff5b08;color:#fff;box-shadow:0 3px 10px rgba(255,91,8,.25)}
+
+.master-restaurants-toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:16px}
+.master-inline-select{display:grid;gap:4px;font-size:10.5px;font-weight:800;color:#634668;min-width:155px}
+.master-inline-select select{border:1px solid #e1d4e3;background:#fff;color:#351b39;border-radius:9px;padding:10px 11px;font-size:12.5px;font-weight:700;outline:none}
+.master-inline-select select:focus{border-color:#a877b5}
+
+.master-metric-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:#f4edf7;color:#5c3d63;font-size:11.5px;font-weight:800}
+.master-rating-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:#fff8e6;border:1px solid #f7dc97;color:#854d0e;font-size:11.5px;font-weight:800}
+.master-rating-badge small{font-weight:600;opacity:.8}
+.master-muted-dash{color:#aa94a8}
+
+.master-pagination{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #eee7ed}
+.master-pagination-info{font-size:12px;color:#8e7590;font-weight:700}
+.master-pagination-pages{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.master-page-btn,.master-page-num{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:34px;height:34px;padding:0 10px;border-radius:8px;border:1px solid #e3d6e6;background:#fff;color:#4a2b4f;font-size:12.5px;font-weight:800;transition:all .15s ease}
+.master-page-num{padding:0 8px}
+.master-page-btn:hover:not(:disabled),.master-page-num:hover:not(.active){border-color:#ff7a33;color:#ee5d0b}
+.master-page-num.active{background:#ff5b08;border-color:#ff5b08;color:#fff;box-shadow:0 3px 9px rgba(255,91,8,.28)}
+.master-page-ellipsis{padding:0 4px;color:#9d859f;font-weight:800}
+
+.master-shell[data-theme=dark] .master-quick-sorts button{background:#1d1621;border-color:#533e57;color:#decbe0}
+.master-shell[data-theme=dark] .master-quick-sorts button:hover{border-color:#ff8b36;color:#ffb37d}
+.master-shell[data-theme=dark] .master-quick-sorts button.active{background:#ff5b08;border-color:#ff5b08;color:#fff}
+.master-shell[data-theme=dark] .master-inline-select{color:#decbe0}
+.master-shell[data-theme=dark] .master-inline-select select{background:#1d1621;border-color:#59455d;color:#f5eaf5}
+.master-shell[data-theme=dark] .master-metric-badge{background:#34263a;color:#ebd9ee}
+.master-shell[data-theme=dark] .master-rating-badge{background:rgba(245,158,11,.16);border-color:rgba(251,191,36,.38);color:#fde68a}
+.master-shell[data-theme=dark] .master-pagination{border-top-color:#49384d}
+.master-shell[data-theme=dark] .master-pagination-info{color:#c0aac2}
+.master-shell[data-theme=dark] .master-page-btn,.master-shell[data-theme=dark] .master-page-num{background:#1d1621;border-color:#533e57;color:#ebd9ee}
+.master-shell[data-theme=dark] .master-page-num.active{background:#ff5b08;border-color:#ff5b08;color:#fff}
