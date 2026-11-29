@@ -5246,3 +5246,29 @@ html[data-theme='dark'] .sp-active-badge-btn {
   border-color: #4ade80;
   color: #86efac;
 }
+
+
+.sp-deadline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 11.5px;
+}
+.sp-acquire-btn.is-requested {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f59e0b;
+  color: #ffffff;
+}
+html[data-theme='dark'] .sp-deadline-pill {
+  background: rgba(22, 163, 74, 0.16);
+  border-color: rgba(74, 222, 128, 0.4);
+  color: #bbf7d0;
+}

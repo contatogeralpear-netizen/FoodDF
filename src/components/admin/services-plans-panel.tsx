@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import {
+  CalendarClock,
   CheckCircle2,
+  Clock3,
   Flame,
   Image as ImageIcon,
   Infinity as InfinityIcon,
@@ -16,9 +18,23 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
+import { adminClient } from '@/lib/admin';
+
+export interface RestaurantServicePlanOrder {
+  id: string;
+  offer_id: string;
+  offer_kind: 'plan' | 'service';
+  offer_title: string;
+  price_label: string;
+  status: 'requested' | 'active' | 'expired' | 'removed';
+  starts_on: string | null;
+  expires_on: string | null;
+  requested_at: string;
+}
 
 interface OfferItem {
   id: string;
+  kind: 'plan' | 'service';
   title: string;
   badge?: string;
   description: string;
@@ -32,6 +48,7 @@ interface OfferItem {
 const RESTAURANT_SERVICES: OfferItem[] = [
   {
     id: 'criacao-imagens',
+    kind: 'service',
     title: 'Criação de imagens para restaurante',
     badge: 'Visual que vende',
     description:
@@ -47,6 +64,7 @@ const RESTAURANT_SERVICES: OfferItem[] = [
   },
   {
     id: 'configuracao-restaurante',
+    kind: 'service',
     title: 'Configuração do restaurante',
     badge: 'Pronto para vender',
     description:
@@ -63,6 +81,7 @@ const RESTAURANT_SERVICES: OfferItem[] = [
   },
   {
     id: 'destaque-restaurante',
+    kind: 'service',
     title: 'Destaque do restaurante',
     badge: 'Mais clientes na região',
     description:
@@ -81,6 +100,7 @@ const RESTAURANT_SERVICES: OfferItem[] = [
 const MONTHLY_PLANS: OfferItem[] = [
   {
     id: 'plano-20-itens',
+    kind: 'plan',
     title: 'Até 20 itens',
     badge: 'Dobre seu cardápio',
     description:
@@ -95,6 +115,7 @@ const MONTHLY_PLANS: OfferItem[] = [
   },
   {
     id: 'plano-50-itens',
+    kind: 'plan',
     title: 'Até 50 itens',
     badge: 'Melhor vantagem',
     description:
@@ -110,6 +131,7 @@ const MONTHLY_PLANS: OfferItem[] = [
   },
   {
     id: 'plano-ilimitado',
+    kind: 'plan',
     title: 'Cadastro ilimitado',
     badge: 'Liberdade total',
     description:
@@ -123,6 +145,13 @@ const MONTHLY_PLANS: OfferItem[] = [
     Icon: InfinityIcon,
   },
 ];
+
+function formatDateBr(isoDate?: string | null): string {
+  if (!isoDate) return '';
+  const d = new Date(isoDate.slice(0, 10) + 'T12:00:00');
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('pt-BR');
+}
 
 function SectionSparks() {
   return (
@@ -142,21 +171,56 @@ function SectionSparks() {
 }
 
 export default function ServicesPlansPanel({
+  restaurantId,
   productsCount,
   itemLimit,
   activePlan = 'none',
   activeServices = [],
+  orders = [],
+  onRequested,
 }: {
+  restaurantId?: string;
   productsCount: number;
   itemLimit: number | null;
   activePlan?: string;
   activeServices?: string[];
+  orders?: RestaurantServicePlanOrder[];
+  onRequested?: () => void;
 }) {
   const [selectedOffer, setSelectedOffer] = useState<OfferItem | null>(null);
+  const [requestSaved, setRequestSaved] = useState(false);
 
   const normalizedPlan = activePlan === 'pro' ? 'plano-ilimitado' : activePlan;
   const activePlanObj = MONTHLY_PLANS.find(p => p.id === normalizedPlan);
   const activeServiceObjs = RESTAURANT_SERVICES.filter(s => activeServices.includes(s.id));
+
+  async function handleAcquireClick(item: OfferItem) {
+    setSelectedOffer(item);
+    setRequestSaved(false);
+    if (!restaurantId) return;
+    try {
+      const { error } = await adminClient().rpc('fooddf_request_service_plan', {
+        p_restaurant_id: restaurantId,
+        p_offer_id: item.id,
+        p_offer_kind: item.kind,
+        p_offer_title: item.title,
+        p_price_label: item.priceLabel,
+      });
+      if (!error) {
+        setRequestSaved(true);
+        onRequested?.();
+      }
+    } catch {
+      // silencioso em ambientes de teste isolados
+    }
+  }
+
+  function findOrderFor(offerId: string): RestaurantServicePlanOrder | undefined {
+    return (
+      orders.find(o => o.offer_id === offerId && o.status === 'active') ||
+      orders.find(o => o.offer_id === offerId && o.status === 'requested')
+    );
+  }
 
   return (
     <div className="sp-page">
@@ -205,16 +269,26 @@ export default function ServicesPlansPanel({
             <strong>Ativos no seu restaurante:</strong>
           </div>
           <div className="sp-active-pills">
-            {activePlanObj && (
-              <span className="sp-active-pill is-plan">
-                <CheckCircle2 size={14} /> Plano {activePlanObj.title} ({itemLimit === null ? 'Ilimitado' : `até ${itemLimit} itens`})
-              </span>
-            )}
-            {activeServiceObjs.map(svc => (
-              <span key={svc.id} className="sp-active-pill is-service">
-                <CheckCircle2 size={14} /> {svc.title}
-              </span>
-            ))}
+            {activePlanObj && (() => {
+              const ord = findOrderFor(activePlanObj.id);
+              const exp = formatDateBr(ord?.expires_on);
+              return (
+                <span className="sp-active-pill is-plan">
+                  <CheckCircle2 size={14} /> Plano {activePlanObj.title} ({itemLimit === null ? 'Ilimitado' : `até ${itemLimit} itens`})
+                  {exp ? ` · Vence em ${exp}` : ''}
+                </span>
+              );
+            })()}
+            {activeServiceObjs.map(svc => {
+              const ord = findOrderFor(svc.id);
+              const exp = formatDateBr(ord?.expires_on);
+              return (
+                <span key={svc.id} className="sp-active-pill is-service">
+                  <CheckCircle2 size={14} /> {svc.title}
+                  {exp ? ` · Até ${exp}` : ''}
+                </span>
+              );
+            })}
           </div>
         </div>
       )}
@@ -246,13 +320,16 @@ export default function ServicesPlansPanel({
           {RESTAURANT_SERVICES.map(item => {
             const Icon = item.Icon;
             const isServiceActive = activeServices.includes(item.id);
+            const orderInfo = findOrderFor(item.id);
+            const isRequested = !isServiceActive && orderInfo?.status === 'requested';
+            const expLabel = formatDateBr(orderInfo?.expires_on);
             return (
               <article
                 key={item.id}
                 className={`sp-offer-card ${item.featured ? 'is-featured' : ''} ${isServiceActive ? 'is-active-offer' : ''}`}
               >
                 <span className={`sp-card-ribbon ${isServiceActive ? 'is-active-ribbon' : ''}`}>
-                  {isServiceActive ? 'Serviço ativo' : item.badge}
+                  {isServiceActive ? 'Serviço ativo' : isRequested ? 'Solicitado' : item.badge}
                 </span>
 
                 <div className="sp-card-head">
@@ -273,6 +350,12 @@ export default function ServicesPlansPanel({
                   ))}
                 </ul>
 
+                {isServiceActive && expLabel && (
+                  <div className="sp-deadline-pill">
+                    <CalendarClock size={14} /> Vigente até <strong>{expLabel}</strong>
+                  </div>
+                )}
+
                 <div className="sp-card-footer">
                   <div className="sp-price-wrap">
                     <strong>{item.priceLabel}</strong>
@@ -282,11 +365,19 @@ export default function ServicesPlansPanel({
                     <span className="sp-active-badge-btn">
                       <CheckCircle2 size={15} /> ATIVO
                     </span>
+                  ) : isRequested ? (
+                    <button
+                      type="button"
+                      className="sp-acquire-btn is-requested"
+                      onClick={() => void handleAcquireClick(item)}
+                    >
+                      <Clock3 size={14} /> SOLICITADO
+                    </button>
                   ) : (
                     <button
                       type="button"
                       className="sp-acquire-btn"
-                      onClick={() => setSelectedOffer(item)}
+                      onClick={() => void handleAcquireClick(item)}
                     >
                       ADQUIRIR
                     </button>
@@ -309,13 +400,16 @@ export default function ServicesPlansPanel({
           {MONTHLY_PLANS.map(plan => {
             const Icon = plan.Icon;
             const isPlanActive = normalizedPlan === plan.id;
+            const orderInfo = findOrderFor(plan.id);
+            const isRequested = !isPlanActive && orderInfo?.status === 'requested';
+            const expLabel = formatDateBr(orderInfo?.expires_on);
             return (
               <article
                 key={plan.id}
                 className={`sp-offer-card ${plan.featured ? 'is-featured' : ''} ${isPlanActive ? 'is-active-offer' : ''}`}
               >
                 <span className={`sp-card-ribbon ${isPlanActive ? 'is-active-ribbon' : ''}`}>
-                  {isPlanActive ? 'Seu plano atual' : plan.badge}
+                  {isPlanActive ? 'Seu plano atual' : isRequested ? 'Solicitado' : plan.badge}
                 </span>
 
                 <div className="sp-card-head">
@@ -336,6 +430,12 @@ export default function ServicesPlansPanel({
                   ))}
                 </ul>
 
+                {isPlanActive && expLabel && (
+                  <div className="sp-deadline-pill">
+                    <CalendarClock size={14} /> Vigente até <strong>{expLabel}</strong>
+                  </div>
+                )}
+
                 <div className="sp-card-footer">
                   <div className="sp-price-wrap">
                     <strong>{plan.priceLabel}</strong>
@@ -345,11 +445,19 @@ export default function ServicesPlansPanel({
                     <span className="sp-active-badge-btn">
                       <CheckCircle2 size={15} /> PLANO ATIVO
                     </span>
+                  ) : isRequested ? (
+                    <button
+                      type="button"
+                      className="sp-acquire-btn is-requested"
+                      onClick={() => void handleAcquireClick(plan)}
+                    >
+                      <Clock3 size={14} /> SOLICITADO
+                    </button>
                   ) : (
                     <button
                       type="button"
                       className="sp-acquire-btn"
-                      onClick={() => setSelectedOffer(plan)}
+                      onClick={() => void handleAcquireClick(plan)}
                     >
                       ADQUIRIR
                     </button>
@@ -394,8 +502,9 @@ export default function ServicesPlansPanel({
             </h2>
 
             <p className="sp-modal-subtext">
-              Estamos finalizando a ativação automática em 1 clique para você contratar{' '}
-              <strong>{selectedOffer.title}</strong> com liberação imediata, impulsionando ainda mais a vitrine e as vendas do seu restaurante no FOODDF!
+              {requestSaved
+                ? `Registramos seu interesse em "${selectedOffer.title}" para nossa equipe! Assim que ativado, seu painel será liberado automaticamente.`
+                : `Estamos finalizando a ativação automática em 1 clique para você contratar ${selectedOffer.title} com liberação imediata no FOODDF!`}
             </p>
 
             <button
@@ -403,7 +512,7 @@ export default function ServicesPlansPanel({
               className="button primary wide"
               onClick={() => setSelectedOffer(null)}
             >
-              Entendi, quero aproveitar em breve!
+              Entendi, quero ser avisado
             </button>
           </section>
         </div>

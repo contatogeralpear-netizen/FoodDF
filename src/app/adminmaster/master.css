@@ -145,3 +145,66 @@
 .master-saved-banner-card{display:flex !important;flex-direction:column;align-items:stretch !important;gap:12px !important;padding:14px !important;border-radius:16px !important}
 .master-saved-banner-card img{width:100% !important;max-width:none !important;aspect-ratio:auto !important}
 .master-saved-banner-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+
+/* Prévia visual dos cards em "Restaurantes em Brasília" e Gestão de Solicitações/Prazos */
+.master-store-visual-preview{border-radius:14px;overflow:hidden;border:1px solid #e6d6e8;background:#fff;box-shadow:0 6px 18px rgba(44,18,35,.06);display:flex;flex-direction:column}
+.master-store-visual-photo{position:relative;aspect-ratio:16/9.4;background:#2c0d1c;overflow:hidden}
+.master-store-visual-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.master-store-visual-pos{position:absolute;top:8px;left:8px;padding:3px 9px;border-radius:999px;background:rgba(19,8,16,.8);color:#fff;font-size:10px;font-weight:800}
+.master-store-visual-demo{position:absolute;top:8px;right:8px;padding:3px 8px;border-radius:999px;background:#f25c05;color:#fff;font-size:10px;font-weight:800}
+.master-store-visual-body{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.master-store-visual-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.master-store-visual-head strong{font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.master-store-visual-rating{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:#fff8eb;border:1px solid #f5dca6;color:#78350f;font-size:11.5px;font-weight:800;flex-shrink:0}
+.master-store-visual-body small{font-size:12px;color:#7a607c}
+.master-store-visual-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.master-store-visual-cta{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;background:#f25c05;color:#fff !important;font-size:12px;font-weight:800;text-decoration:none}
+
+.master-slot-empty-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;min-height:175px;padding:18px;border-radius:12px;border:1.5 dashed #dccce0;color:#987f9a}
+.master-slot-empty-card span{font-weight:800;font-size:13px}
+.master-slot-empty-card small{font-size:11px;max-width:210px}
+
+.master-brasilia-live-band{margin-top:20px;padding:20px;border-radius:16px;background:#fde7d4;border:1px solid #f5caa6}
+.master-brasilia-live-head{text-align:center;margin-bottom:14px}
+.master-brasilia-live-head h3{font-size:22px;margin:4px 0;color:#3f0b27}
+.master-brasilia-live-head p{font-size:12px;color:#6c485b;margin:0}
+.master-brasilia-live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:980px){.master-brasilia-live-grid{grid-template-columns:1fr}}
+.master-brasilia-live-card{border-radius:15px;overflow:hidden;background:#fbf3eb;border:1px solid #ead4c2;box-shadow:0 6px 18px rgba(74,14,39,.07)}
+.master-brasilia-live-img{aspect-ratio:16/9.4;background:#2c0d1c;overflow:hidden}
+.master-brasilia-live-img img{width:100%;height:100%;object-fit:cover;display:block}
+.master-brasilia-live-info{padding:13px 15px;display:flex;flex-direction:column;gap:6px}
+.master-brasilia-live-info>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.master-brasilia-live-info strong{font-size:16px;color:#3f0b27}
+.master-brasilia-live-info span{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:#78350f;background:#fff8eb;padding:2px 7px;border-radius:999px;border:1px solid #f5dca6}
+.master-brasilia-live-info small{font-size:12px;color:#6b495a}
+.master-brasilia-live-info i{align-self:flex-start;margin-top:4px;display:inline-flex;align-items:center;gap:5px;font-style:normal;padding:7px 14px;border-radius:999px;background:#f25c05;color:#fff;font-size:12px;font-weight:800}
+
+.master-status.pending{background:#fff4db;color:#9a5b05}
+.master-status.expired{background:#ffe4e6;color:#be123c}
+.master-deadline-cell{display:flex;flex-direction:column;gap:2px}
+.master-deadline-cell small{font-size:10.5px;font-weight:800}
+.master-deadline-cell small.tone-ok{color:#16a34a}
+.master-deadline-cell small.tone-warn{color:#d97706}
+.master-deadline-cell small.tone-expired{color:#dc2626}
+.master-deadline-presets{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.master-deadline-presets small{font-size:11px;font-weight:800;color:#8c718c;margin-right:4px}
+
+.master-shell[data-theme=dark] .master-store-visual-preview{background:#251b2a;border-color:#503c55}
+.master-shell[data-theme=dark] .master-store-visual-body small{color:#c0aac2}
+.master-shell[data-theme=dark] .master-store-visual-rating{background:rgba(245,158,11,.16);border-color:rgba(251,191,36,.38);color:#fde68a}
+.master-shell[data-theme=dark] .master-slot-empty-card{border-color:#503c55;color:#b29cb5}
+.master-shell[data-theme=dark] .master-brasilia-live-band{background:#1d131c;border-color:#49384d}
+.master-shell[data-theme=dark] .master-brasilia-live-head h3{color:#fff}
+.master-shell[data-theme=dark] .master-brasilia-live-head p{color:#cbb7c9}
+.master-shell[data-theme=dark] .master-brasilia-live-card{background:#251b2a;border-color:#4e3a52}
+.master-shell[data-theme=dark] .master-brasilia-live-info strong{color:#fff}
+.master-shell[data-theme=dark] .master-brasilia-live-info small{color:#c2aec0}
+.master-shell[data-theme=dark] .master-brasilia-live-info span{background:rgba(245,158,11,.16);border-color:rgba(251,191,36,.38);color:#fde68a}
+.master-shell[data-theme=dark] .master-status.pending{background:rgba(245,158,11,.2);color:#fde68a}
+.master-shell[data-theme=dark] .master-status.expired{background:rgba(225,29,72,.22);color:#fda4af}
+.master-shell[data-theme=dark] .master-deadline-cell small.tone-ok{color:#4ade80}
+.master-shell[data-theme=dark] .master-deadline-cell small.tone-warn{color:#fbbf24}
+.master-shell[data-theme=dark] .master-deadline-cell small.tone-expired{color:#fb7185}
+.master-shell[data-theme=dark] .master-deadline-presets small{color:#c0aac2}

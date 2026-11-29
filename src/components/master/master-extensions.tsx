@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Info, Plus, RotateCcw, Search, Sparkles, Store, Trash2, Upload, X } from 'lucide-react';
+import { ArrowRight, CalendarClock, CheckCircle2, Clock3, Info, Pencil, Plus, RotateCcw, Search, Sparkles, Star, Store, Trash2, Upload, X } from 'lucide-react';
 import { adminClient } from '@/lib/admin';
 import { demoRestaurant, MASTER_PLAN_OPTIONS, MASTER_SERVICE_OPTIONS, RESTAURANT_CATEGORIES } from '@/lib/domain';
 import {
@@ -17,7 +17,51 @@ type Assignment={restaurant_id:string;plan:string;plan_tier?:string;item_limit?:
 type Extras={restrictions:Restriction[];plans:Assignment[]};
 type SubscriptionState={plan_tier:string;item_limit:number|null;active_services:string[]};
 type Ranked={id:string;name:string;city:string;state:string;cuisine:string;sales:number;total:number};
-type MasterRestaurantItem={id:string;name:string;slug:string;city:string;state:string;cuisine:string;status:string;active:boolean;is_demo:boolean};
+export type MasterRestaurantItem={
+ id:string;
+ name:string;
+ slug:string;
+ city:string;
+ state:string;
+ cuisine:string;
+ status:string;
+ active:boolean;
+ is_demo:boolean;
+ cover_url?:string|null;
+ delivery_fee?:number;
+ avg_rating?:number;
+ reviews_count?:number;
+};
+
+export interface ServicePlanOrderRow {
+ id:string;
+ restaurant_id:string;
+ restaurant_name:string;
+ restaurant_city:string;
+ restaurant_state:string;
+ restaurant_cuisine:string;
+ restaurant_whatsapp:string|null;
+ offer_id:string;
+ offer_kind:'plan'|'service';
+ offer_title:string;
+ price_label:string;
+ status:'requested'|'active'|'expired';
+ starts_on:string|null;
+ expires_on:string|null;
+ notes:string;
+ requested_at:string;
+ updated_at:string;
+}
+
+function resolvePreviewCover(r:MasterRestaurantItem):string{
+ if(r.cover_url&&r.cover_url.startsWith('https://'))return r.cover_url;
+ const c=(r.cuisine||'').toLocaleLowerCase('pt-BR');
+ if(c.includes('pizza'))return '/images/buscas/card-pizzaria-praca.webp';
+ if(c.includes('hamb')||c.includes('burger')||c.includes('lanche'))return '/images/buscas/card-lanches-vila.webp';
+ if(c.includes('açaí')||c.includes('acai'))return '/images/home/cat-acai.webp';
+ if(c.includes('doce')||c.includes('confeitaria')||c.includes('bolo'))return '/images/home/cat-doces.webp';
+ return '/images/buscas/card-restaurante-ipe.webp';
+}
 const money=(n:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100);
 
 export function RestaurantControls({id,name,onChange}:{id:string;name:string;onChange:()=>void}){
@@ -465,26 +509,87 @@ export function SiteVitrineManager({restaurants}:{restaurants:MasterRestaurantIt
        </label>
 
        {selectedObj?(
-        <div className="master-slot-preview">
-         <span><Store size={17}/></span>
-         <div>
-          <strong>{selectedObj.name}</strong>
-          <small>{selectedObj.city}/{selectedObj.state} · {selectedObj.cuisine||'Cardápio digital'}</small>
+        <div className="master-store-visual-preview">
+         <div className="master-store-visual-photo">
+          <img src={resolvePreviewCover(selectedObj)} alt={selectedObj.name}/>
+          <span className="master-store-visual-pos">#{idx+1} no site</span>
+          {selectedObj.is_demo&&<span className="master-store-visual-demo">Demo</span>}
          </div>
-         <button
-          type="button"
-          className="master-outline"
-          onClick={()=>setSlots(prev=>{const next:[string,string,string]=[...prev] as [string,string,string];next[idx]='';return next;})}
-         >
-          Limpar
-         </button>
+         <div className="master-store-visual-body">
+          <div className="master-store-visual-head">
+           <strong>{selectedObj.name}</strong>
+           {(selectedObj.avg_rating&&selectedObj.avg_rating>0)||(selectedObj.is_demo)?(
+            <span className="master-store-visual-rating">
+             <Star size={12} fill="#ffb800" color="#ffb800"/>
+             {Number(selectedObj.avg_rating||4.9).toFixed(1).replace('.',',')}
+            </span>
+           ):null}
+          </div>
+          <small>
+           {selectedObj.cuisine||'Cardápio digital'} · {selectedObj.city}/{selectedObj.state} · {(selectedObj.delivery_fee??500)>0?`Entrega ${money(selectedObj.delivery_fee??500)}`:'Frete Grátis'}
+          </small>
+          <div className="master-store-visual-actions">
+           <a
+            href={`/restaurantes/${encodeURIComponent(selectedObj.slug)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="master-store-visual-cta"
+           >
+            Ver cardápio <ArrowRight size={13}/>
+           </a>
+           <button
+            type="button"
+            className="master-outline"
+            onClick={()=>setSlots(prev=>{const next:[string,string,string]=[...prev] as [string,string,string];next[idx]='';return next;})}
+           >
+            Limpar
+           </button>
+          </div>
+         </div>
         </div>
        ):(
-        <p className="master-slot-empty">Posição livre (usa listagem automática se vazio).</p>
+        <div className="master-slot-empty-card">
+         <Store size={22}/>
+         <span>Posição {idx+1} livre</span>
+         <small>Selecione um restaurante acima para visualizar a prévia do card.</small>
+        </div>
        )}
       </div>
      );
     })}
+   </div>
+
+   {/* PRÉVIA COMPLETA DA FAIXA "RESTAURANTES EM BRASÍLIA" COMO APARECE NO SITE */}
+   <div className="master-brasilia-live-band">
+    <div className="master-brasilia-live-head">
+     <span className="master-kicker">PRÉVIA EM TEMPO REAL NO SITE (/buscas)</span>
+     <h3>Restaurantes em Brasília</h3>
+     <p>{slots.some(Boolean)?'Exibindo os restaurantes selecionados por você:':'Nenhum destaque fixado (exibindo vitrine ilustrativa padrão):'}</p>
+    </div>
+    <div className="master-brasilia-live-grid">
+     {(slots.some(Boolean)
+      ?slots.map(id=>availableRestaurants.find(r=>r.id===id)).filter((r):r is MasterRestaurantItem=>Boolean(r))
+      :[
+        {id:'ex-1',name:'Restaurante Ipê',slug:'brasa-burger',city:'Brasília',state:'DF',cuisine:'Comida brasileira',status:'published',active:true,is_demo:true,cover_url:'',delivery_fee:500,avg_rating:4.9},
+        {id:'ex-2',name:'Pizzaria da Praça',slug:'brasa-burger',city:'Brasília',state:'DF',cuisine:'Pizzaria',status:'published',active:true,is_demo:true,cover_url:'',delivery_fee:600,avg_rating:4.8},
+        {id:'ex-3',name:'Lanches da Vila',slug:'brasa-burger',city:'Brasília',state:'DF',cuisine:'Hamburgueria',status:'published',active:true,is_demo:true,cover_url:'',delivery_fee:500,avg_rating:4.9},
+       ]
+     ).map(item=>(
+      <div key={item.id} className="master-brasilia-live-card">
+       <div className="master-brasilia-live-img">
+        <img src={resolvePreviewCover(item)} alt={item.name}/>
+       </div>
+       <div className="master-brasilia-live-info">
+        <div>
+         <strong>{item.name}</strong>
+         <span><Star size={12} fill="#ffb800" color="#ffb800"/> {Number(item.avg_rating||4.9).toFixed(1).replace('.',',')}</span>
+        </div>
+        <small>{item.cuisine||'Cardápio digital'} · {(item.delivery_fee??500)>0?`Entrega ${money(item.delivery_fee??500)}`:'Frete Grátis'}</small>
+        <i>Ver cardápio <ArrowRight size={13}/></i>
+       </div>
+      </div>
+     ))}
+    </div>
    </div>
 
    <div className="master-control-buttons" style={{marginTop:'18px'}}>
@@ -497,6 +602,396 @@ export function SiteVitrineManager({restaurants}:{restaurants:MasterRestaurantIt
    </div>
   </section>
  </div>;
+}
+
+const ALL_CATALOG_OFFERS=[
+ {id:'plano-20-itens',kind:'plan' as const,title:'Até 20 itens',price:'R$ 19,90/mês'},
+ {id:'plano-50-itens',kind:'plan' as const,title:'Até 50 itens',price:'R$ 49,90/mês'},
+ {id:'plano-ilimitado',kind:'plan' as const,title:'Cadastro ilimitado',price:'R$ 119,90/mês'},
+ {id:'criacao-imagens',kind:'service' as const,title:'Criação de imagens para restaurante',price:'R$ 74,90'},
+ {id:'configuracao-restaurante',kind:'service' as const,title:'Configuração do restaurante',price:'R$ 149,90'},
+ {id:'destaque-restaurante',kind:'service' as const,title:'Destaque do restaurante',price:'R$ 49,90'},
+] as const;
+
+function addDaysIso(baseIso:string,days:number):string{
+ const base=baseIso?new Date(baseIso+'T12:00:00'):new Date();
+ base.setDate(base.getDate()+days);
+ return base.toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+}
+
+function formatBrDate(iso?:string|null):string{
+ if(!iso)return '—';
+ const d=new Date(iso.slice(0,10)+'T12:00:00');
+ return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('pt-BR');
+}
+
+function daysRemainingLabel(expiresOn?:string|null):{text:string;tone:'ok'|'warn'|'expired'}|null{
+ if(!expiresOn)return null;
+ const todayIso=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+ const t0=new Date(todayIso+'T00:00:00').getTime();
+ const t1=new Date(expiresOn.slice(0,10)+'T00:00:00').getTime();
+ const diff=Math.round((t1-t0)/86400000);
+ if(diff<0)return {text:`Vencido há ${Math.abs(diff)} dia(s)`,tone:'expired'};
+ if(diff===0)return {text:'Vence hoje',tone:'warn'};
+ if(diff<=7)return {text:`Vence em ${diff} dia(s)`,tone:'warn'};
+ return {text:`Restam ${diff} dias`,tone:'ok'};
+}
+
+/**
+ * Listagem e gestão dos restaurantes que solicitaram ou possuem Serviços e Planos,
+ * com edição de prazos/validade e exclusão do Serviço/Plano escolhido.
+ */
+export function ServicePlanOrdersManager({
+ restaurants,
+ onChanged,
+}:{
+ restaurants:MasterRestaurantItem[];
+ onChanged:()=>void;
+}){
+ const [rows,setRows]=useState<ServicePlanOrderRow[]>([]);
+ const [loading,setLoading]=useState(true);
+ const [statusFilter,setStatusFilter]=useState<'all'|'requested'|'active'|'expired'>('all');
+ const [search,setSearch]=useState('');
+ const [error,setError]=useState('');
+ const [notice,setNotice]=useState('');
+ const [busy,setBusy]=useState(false);
+
+ const [modalOpen,setModalOpen]=useState(false);
+ const [editingId,setEditingId]=useState<string|null>(null);
+ const [formRestaurantId,setFormRestaurantId]=useState('');
+ const [formOfferId,setFormOfferId]=useState<string>('plano-50-itens');
+ const [formStatus,setFormStatus]=useState<'requested'|'active'|'expired'>('active');
+ const [formStartsOn,setFormStartsOn]=useState(()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}));
+ const [formExpiresOn,setFormExpiresOn]=useState(()=>addDaysIso('',30));
+ const [formNotes,setFormNotes]=useState('');
+
+ async function loadOrders(){
+  setLoading(true);
+  const {data,error:err}=await adminClient().rpc('fooddf_master_list_service_plan_orders');
+  setLoading(false);
+  if(err){
+   setError('Não foi possível carregar as solicitações de Serviços e Planos.');
+   return;
+  }
+  setError('');
+  setRows(Array.isArray(data)?(data as ServicePlanOrderRow[]):[]);
+ }
+
+ useEffect(()=>{void loadOrders()},[]);
+
+ const filteredRows=useMemo(()=>{
+  const q=search.trim().toLocaleLowerCase('pt-BR');
+  return rows.filter(r=>{
+   if(statusFilter!=='all'&&r.status!==statusFilter)return false;
+   if(!q)return true;
+   return `${r.restaurant_name} ${r.restaurant_city} ${r.restaurant_state} ${r.offer_title}`.toLocaleLowerCase('pt-BR').includes(q);
+  });
+ },[rows,statusFilter,search]);
+
+ function openNewModal(){
+  const todayIso=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+  setEditingId(null);
+  setFormRestaurantId(restaurants[0]?.id||'');
+  setFormOfferId('plano-50-itens');
+  setFormStatus('active');
+  setFormStartsOn(todayIso);
+  setFormExpiresOn(addDaysIso(todayIso,30));
+  setFormNotes('');
+  setModalOpen(true);
+ }
+
+ function openEditModal(row:ServicePlanOrderRow){
+  const todayIso=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+  setEditingId(row.id);
+  setFormRestaurantId(row.restaurant_id);
+  setFormOfferId(row.offer_id);
+  setFormStatus(row.status==='requested'?'active':row.status);
+  setFormStartsOn(row.starts_on||todayIso);
+  setFormExpiresOn(row.expires_on||(row.offer_kind==='plan'?addDaysIso(row.starts_on||todayIso,30):''));
+  setFormNotes(row.notes||'');
+  setModalOpen(true);
+ }
+
+ async function handleSaveOrder(e:React.FormEvent){
+  e.preventDefault();
+  const offerMeta=ALL_CATALOG_OFFERS.find(o=>o.id===formOfferId)||ALL_CATALOG_OFFERS[0];
+  setBusy(true);setError('');setNotice('');
+  const {error:rpcErr}=await adminClient().rpc('fooddf_master_save_service_plan_order',{
+   p_id:editingId,
+   p_restaurant_id:formRestaurantId,
+   p_offer_id:offerMeta.id,
+   p_offer_kind:offerMeta.kind,
+   p_offer_title:offerMeta.title,
+   p_price_label:offerMeta.price,
+   p_status:formStatus,
+   p_starts_on:formStartsOn||null,
+   p_expires_on:formExpiresOn||null,
+   p_notes:formNotes.trim(),
+  });
+  setBusy(false);
+  if(rpcErr){
+   setError(rpcErr.message);
+   return;
+  }
+  setModalOpen(false);
+  setNotice(editingId?'Prazo e situação do Serviço/Plano atualizados e sincronizados no painel do restaurante!':'Serviço/Plano vinculado com sucesso!');
+  await loadOrders();
+  onChanged();
+ }
+
+ async function handleDeleteOrder(row:ServicePlanOrderRow){
+  if(!window.confirm(`Excluir “${row.offer_title}” do restaurante ${row.restaurant_name}? Ele será desativado imediatamente no painel do restaurante.`))return;
+  setBusy(true);setError('');setNotice('');
+  const {error:rpcErr}=await adminClient().rpc('fooddf_master_remove_service_plan_order',{p_id:row.id});
+  setBusy(false);
+  if(rpcErr){
+   setError(rpcErr.message);
+   return;
+  }
+  setNotice(`“${row.offer_title}” removido de ${row.restaurant_name}.`);
+  await loadOrders();
+  onChanged();
+ }
+
+ const countRequested=rows.filter(r=>r.status==='requested').length;
+ const countActive=rows.filter(r=>r.status==='active').length;
+ const countExpired=rows.filter(r=>r.status==='expired').length;
+
+ return (
+  <section className="master-card" style={{marginBottom:'18px'}}>
+   <div className="master-card-title" style={{flexWrap:'wrap',gap:'12px'}}>
+    <div>
+     <span className="master-kicker">SOLICITAÇÕES E VIGÊNCIAS</span>
+     <h2>Restaurantes que solicitaram Serviços e Planos</h2>
+     <p>Acompanhe pedidos vindos do botão “ADQUIRIR”, ative, edite os prazos de validade ou exclua o serviço/plano escolhido.</p>
+    </div>
+    <button type="button" className="master-primary" style={{marginTop:0}} onClick={openNewModal}>
+     <Plus size={16}/> Vincular Serviço ou Plano
+    </button>
+   </div>
+
+   {error&&<p role="alert" className="master-error" style={{marginBottom:'12px'}}>{error}</p>}
+   {notice&&<p role="status" className="master-notice">{notice}</p>}
+
+   <div className="master-quick-sorts" role="group" aria-label="Filtrar solicitações de Serviços e Planos">
+    <button type="button" className={statusFilter==='all'?'active':''} onClick={()=>setStatusFilter('all')}>
+     Todos ({rows.length})
+    </button>
+    <button type="button" className={statusFilter==='requested'?'active':''} onClick={()=>setStatusFilter('requested')}>
+     <Clock3 size={14}/> Solicitados ({countRequested})
+    </button>
+    <button type="button" className={statusFilter==='active'?'active':''} onClick={()=>setStatusFilter('active')}>
+     <CheckCircle2 size={14}/> Ativos ({countActive})
+    </button>
+    <button type="button" className={statusFilter==='expired'?'active':''} onClick={()=>setStatusFilter('expired')}>
+     <CalendarClock size={14}/> Vencidos ({countExpired})
+    </button>
+   </div>
+
+   <label className="master-search" style={{maxWidth:'440px'}}>
+    <Search size={18}/>
+    <input
+     placeholder="Buscar restaurante ou serviço/plano…"
+     value={search}
+     onChange={e=>setSearch(e.target.value)}
+    />
+    {search&&(
+     <button type="button" onClick={()=>setSearch('')} aria-label="Limpar busca">
+      <X size={15}/>
+     </button>
+    )}
+   </label>
+
+   {loading?(
+    <p className="master-empty">Carregando solicitações e prazos…</p>
+   ):filteredRows.length?(
+    <div className="master-table-wrap">
+     <table>
+      <thead>
+       <tr>
+        <th>Restaurante</th>
+        <th>Serviço / Plano escolhido</th>
+        <th>Situação</th>
+        <th>Início</th>
+        <th>Prazo / Vencimento</th>
+        <th>Ações</th>
+       </tr>
+      </thead>
+      <tbody>
+       {filteredRows.map(r=>{
+        const rem=daysRemainingLabel(r.expires_on);
+        return (
+         <tr key={r.id}>
+          <td>
+           <div className="master-store">
+            <span><Store size={17}/></span>
+            <div>
+             <strong>{r.restaurant_name}</strong>
+             <small>{r.restaurant_city}/{r.restaurant_state} · {r.restaurant_cuisine||'Restaurante'}</small>
+            </div>
+           </div>
+          </td>
+          <td>
+           <div>
+            <strong style={{display:'block'}}>{r.offer_title}</strong>
+            <small style={{color:'#9d859f'}}>
+             {r.offer_kind==='plan'?'Plano mensal':'Serviço'} {r.price_label?`· ${r.price_label}`:''}
+            </small>
+           </div>
+          </td>
+          <td>
+           <span className={`master-status ${r.status==='active'?'good':r.status==='requested'?'pending':'expired'}`}>
+            {r.status==='active'?'Ativo':r.status==='requested'?'Solicitado':'Vencido'}
+           </span>
+          </td>
+          <td>{formatBrDate(r.starts_on||r.requested_at)}</td>
+          <td>
+           {r.expires_on?(
+            <div className="master-deadline-cell">
+             <strong>{formatBrDate(r.expires_on)}</strong>
+             {rem&&<small className={`tone-${rem.tone}`}>{rem.text}</small>}
+            </div>
+           ):(
+            <span className="master-muted-dash">{r.status==='requested'?'Aguardando ativação':'Sem vencimento'}</span>
+           )}
+          </td>
+          <td>
+           <div className="master-control-buttons" style={{marginTop:0}}>
+            <button type="button" className="master-outline" disabled={busy} onClick={()=>openEditModal(r)}>
+             <Pencil size={13}/> {r.status==='requested'?'Ativar / Prazo':'Editar prazo'}
+            </button>
+            <button type="button" className="master-danger" disabled={busy} onClick={()=>void handleDeleteOrder(r)}>
+             <Trash2 size={13}/> Excluir
+            </button>
+           </div>
+          </td>
+         </tr>
+        );
+       })}
+      </tbody>
+     </table>
+    </div>
+   ):(
+    <p className="master-empty">
+     Nenhum restaurante com Serviço ou Plano solicitado/ativo neste filtro. Quando um restaurante clicar em “ADQUIRIR” no painel dele (ou você vincular acima), ele aparecerá aqui automaticamente.
+    </p>
+   )}
+
+   {modalOpen&&(
+    <div className="master-modal-shade" onClick={()=>setModalOpen(false)}>
+     <section
+      className="master-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={editingId?'Editar prazo de Serviço ou Plano':'Vincular Serviço ou Plano'}
+      onClick={e=>e.stopPropagation()}
+     >
+      <button type="button" className="master-close" onClick={()=>setModalOpen(false)} aria-label="Fechar">
+       <X/>
+      </button>
+      <h2>{editingId?'Editar Serviço/Plano e Prazo':'Vincular Serviço ou Plano'}</h2>
+      <p>Defina o serviço ou plano escolhido, a situação e o prazo de validade. O painel do restaurante é atualizado automaticamente.</p>
+
+      <form onSubmit={handleSaveOrder}>
+       <label className="master-label">
+        Restaurante
+        <select
+         aria-label="Restaurante do Serviço ou Plano"
+         required
+         disabled={Boolean(editingId)}
+         value={formRestaurantId}
+         onChange={e=>setFormRestaurantId(e.target.value)}
+        >
+         <option value="">Selecione o restaurante</option>
+         {restaurants.map(rest=>(
+          <option key={rest.id} value={rest.id}>
+           {rest.name} ({rest.city}/{rest.state})
+          </option>
+         ))}
+        </select>
+       </label>
+
+       <label className="master-label">
+        Serviço ou Plano escolhido
+        <select
+         aria-label="Serviço ou Plano escolhido"
+         value={formOfferId}
+         onChange={e=>setFormOfferId(e.target.value)}
+        >
+         <optgroup label="Planos mensais de cadastro de itens">
+          {ALL_CATALOG_OFFERS.filter(o=>o.kind==='plan').map(o=>(
+           <option key={o.id} value={o.id}>{o.title} — {o.price}</option>
+          ))}
+         </optgroup>
+         <optgroup label="Serviços para o restaurante">
+          {ALL_CATALOG_OFFERS.filter(o=>o.kind==='service').map(o=>(
+           <option key={o.id} value={o.id}>{o.title} — {o.price}</option>
+          ))}
+         </optgroup>
+        </select>
+       </label>
+
+       <label className="master-label">
+        Situação
+        <select
+         aria-label="Situação do Serviço ou Plano"
+         value={formStatus}
+         onChange={e=>setFormStatus(e.target.value as 'requested'|'active'|'expired')}
+        >
+         <option value="active">Ativo (liberado no painel do restaurante)</option>
+         <option value="requested">Solicitado (aguardando confirmação)</option>
+         <option value="expired">Vencido / Expirado</option>
+        </select>
+       </label>
+
+       <div className="master-two">
+        <label className="master-label">
+         Data de início
+         <input
+          type="date"
+          value={formStartsOn}
+          onChange={e=>setFormStartsOn(e.target.value)}
+         />
+        </label>
+        <label className="master-label">
+         Prazo / Data de vencimento
+         <input
+          type="date"
+          min={formStartsOn||undefined}
+          value={formExpiresOn}
+          onChange={e=>setFormExpiresOn(e.target.value)}
+         />
+        </label>
+       </div>
+
+       <div className="master-deadline-presets">
+        <small>Atalhos de prazo:</small>
+        <button type="button" className="master-outline" onClick={()=>setFormExpiresOn(addDaysIso(formStartsOn,15))}>+15 dias</button>
+        <button type="button" className="master-outline" onClick={()=>setFormExpiresOn(addDaysIso(formStartsOn,30))}>+30 dias</button>
+        <button type="button" className="master-outline" onClick={()=>setFormExpiresOn(addDaysIso(formStartsOn,90))}>+90 dias</button>
+        <button type="button" className="master-outline" onClick={()=>setFormExpiresOn(addDaysIso(formStartsOn,365))}>+1 ano</button>
+        <button type="button" className="master-outline" onClick={()=>setFormExpiresOn('')}>Sem vencimento</button>
+       </div>
+
+       <label className="master-label">
+        Observações internas (opcional)
+        <input
+         maxLength={250}
+         placeholder="Ex.: Renovação mensal confirmada via Pix"
+         value={formNotes}
+         onChange={e=>setFormNotes(e.target.value)}
+        />
+       </label>
+
+       <button type="submit" className="master-primary wide" disabled={busy}>
+        {busy?'Salvando…':'Salvar prazo e atualizar restaurante'}
+       </button>
+      </form>
+     </section>
+    </div>
+   )}
+  </section>
+ );
 }
 
 function BannerCurvedPreview({

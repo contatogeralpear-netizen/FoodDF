@@ -5,10 +5,10 @@ import { ArrowDownAZ, BarChart3, Building2, ChevronLeft, ChevronRight, CreditCar
 import { adminClient, formatContactPhone, normalizeWhatsApp } from '@/lib/admin';
 import { RESTAURANT_CATEGORIES, states } from '@/lib/domain';
 import { DF_CITIES, getCitiesForState } from '@/lib/locations';
-import { RestaurantControls, Ranking, Banners, SiteVitrineManager } from './master-extensions';
+import { RestaurantControls, Ranking, Banners, SiteVitrineManager, ServicePlanOrdersManager } from './master-extensions';
 import SupportPanel from '../support/support-panel';
 
-type Restaurant={
+ type Restaurant={
  id:string;
  name:string;
  slug:string;
@@ -20,6 +20,8 @@ type Restaurant={
  status:string;
  active:boolean;
  is_demo:boolean;
+ cover_url?:string|null;
+ delivery_fee?:number;
  created_at:string;
  trial_started_at:string|null;
  requested_plan:string|null;
@@ -374,7 +376,7 @@ export default function MasterPanel(){
   </section>
  )}
 
- {section==='payments'&&<div className="master-fade"><div className="master-pay-top"><section className="master-card"><span className="master-kicker">VALOR RECEBIDO NO PERÍODO</span><h2 className="master-amount">{brl(revenue)}</h2><p>Pagamentos registrados manualmente após confirmação.</p></section><section className="master-card"><span className="master-kicker">PLANOS E SERVIÇOS ATIVOS</span><h2 className="master-amount">{extras.plans.filter(p=>(p.plan_tier&&p.plan_tier!=='none')||(p.active_services&&p.active_services.length>0)).length}</h2><p>Restaurantes com plano mensal ou serviço ativo liberado pelo painel Master.</p><button className="master-primary" onClick={()=>setPay(true)}><Plus size={17}/> Registrar pagamento</button></section></div><section className="master-card"><div className="master-card-title"><div><span className="master-kicker">FINANCEIRO</span><h2>Pagamentos confirmados</h2></div></div>{payments.length?<div className="master-table-wrap"><table><thead><tr><th>Data</th><th>Restaurante</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>{payments.map(p=><tr key={p.id}><td>{date(p.paid_on)}</td><td>{data.restaurants.find(r=>r.id===p.restaurant_id)?.name||'Restaurante'}</td><td>{p.note||'—'}</td><td><strong>{brl(p.amount)}</strong></td></tr>)}</tbody></table></div>:<p className="master-empty">Nenhum pagamento confirmado registrado neste período.</p>}</section></div>}
+ {section==='payments'&&<div className="master-fade"><ServicePlanOrdersManager restaurants={data.restaurants.filter(r=>!extras.restrictions.some(x=>x.restaurant_id===r.id&&x.deleted_at))} onChanged={()=>{void load()}}/><div className="master-pay-top"><section className="master-card"><span className="master-kicker">VALOR RECEBIDO NO PERÍODO</span><h2 className="master-amount">{brl(revenue)}</h2><p>Pagamentos registrados manualmente após confirmação.</p></section><section className="master-card"><span className="master-kicker">PLANOS E SERVIÇOS ATIVOS</span><h2 className="master-amount">{extras.plans.filter(p=>(p.plan_tier&&p.plan_tier!=='none')||(p.active_services&&p.active_services.length>0)).length}</h2><p>Restaurantes com plano mensal ou serviço ativo liberado pelo painel Master.</p><button className="master-primary" onClick={()=>setPay(true)}><Plus size={17}/> Registrar pagamento</button></section></div><section className="master-card"><div className="master-card-title"><div><span className="master-kicker">FINANCEIRO</span><h2>Pagamentos confirmados</h2></div></div>{payments.length?<div className="master-table-wrap"><table><thead><tr><th>Data</th><th>Restaurante</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>{payments.map(p=><tr key={p.id}><td>{date(p.paid_on)}</td><td>{data.restaurants.find(r=>r.id===p.restaurant_id)?.name||'Restaurante'}</td><td>{p.note||'—'}</td><td><strong>{brl(p.amount)}</strong></td></tr>)}</tbody></table></div>:<p className="master-empty">Nenhum pagamento confirmado registrado neste período.</p>}</section></div>}
  {section==='vitrine'&&<SiteVitrineManager restaurants={data.restaurants.filter(r=>!extras.restrictions.some(x=>x.restaurant_id===r.id&&x.deleted_at))}/>}
  {section==='ranking'&&<Ranking from={from} to={to} state={state} city={city} category={category}/>}
  {section==='banners'&&<Banners/>}
