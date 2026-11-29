@@ -289,9 +289,23 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
     <a href="#main" className="skip-link">Pular para o conteúdo</a>
     <header className="header home-topbar">
       <div className="header-inner home-topbar-inner">
-        <button className="brand home-brand-btn" aria-label="FOODDF, início" onClick={goHome}>
-          <Image src="/images/home/fooddf-logo-hd.webp" alt="FOODDF" width={176} height={47} quality={95} preload className="brand-logo-img" />
-        </button>
+        <div className="home-brand-group">
+          <button className="brand home-brand-btn" aria-label="FOODDF, início" onClick={goHome}>
+            <Image src="/images/home/fooddf-logo-hd.webp" alt="FOODDF" width={176} height={47} quality={95} preload className="brand-logo-img" />
+          </button>
+          {!restaurant && (
+            <a
+              className="topbar-favorite-btn"
+              href={FAVORITE_GOOGLE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Definir o FOODDF como fonte favorita no Google"
+            >
+              <Star size={15} fill="currentColor" strokeWidth={2.2} />
+              <span>Favoritar</span>
+            </a>
+          )}
+        </div>
         <span className="home-topbar-divider" aria-hidden="true" />
         <nav className="header-nav home-topbar-nav" aria-label="Navegação principal">
           <a className="home-nav-link" href={exploreHref}>Explorar cardápios</a>
@@ -344,23 +358,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                   <span>{heroBtnText}</span>
                   <ArrowRight size={20} strokeWidth={2.4} />
                 </a>
-                <a
-                  className="home-favorite-btn"
-                  href={FAVORITE_GOOGLE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Definir o FOODDF como fonte favorita no Google"
-                >
-                  <Star size={18} fill="currentColor" strokeWidth={2.2} />
-                  <span>Favoritar</span>
-                </a>
               </div>
-              <p className="home-favorite-persuasion">
-                <Sparkles size={15} />
-                <span>
-                  Dica rápida: clique em <strong>Favoritar</strong> para destacar o FOODDF no seu Google e pedir nos melhores restaurantes com 1 clique!
-                </span>
-              </p>
             </div>
           </div>
         </section>

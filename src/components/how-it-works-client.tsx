@@ -2,11 +2,12 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, ChevronUp, MapPin, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, ChevronUp, MapPin, Star, X } from 'lucide-react';
 import SiteFooter from '@/components/footer';
 import ThemeToggle from '@/components/theme-toggle';
 import { states } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
+import { FAVORITE_GOOGLE_URL } from '@/lib/vitrine';
 
 export type FaqItem = {
   question: string;
@@ -117,17 +118,29 @@ export default function HowItWorksClient({ faqs }: { faqs: readonly FaqItem[] })
       {/* Cabeçalho Padrão Idêntico à Página Inicial */}
       <header className="header home-topbar">
         <div className="header-inner home-topbar-inner">
-          <a className="brand home-brand-btn" href="/" aria-label="FOODDF, início">
-            <Image
-              src="/images/home/fooddf-logo-hd.webp"
-              alt="FOODDF"
-              width={176}
-              height={47}
-              quality={95}
-              preload
-              className="brand-logo-img"
-            />
-          </a>
+          <div className="home-brand-group">
+            <a className="brand home-brand-btn" href="/" aria-label="FOODDF, início">
+              <Image
+                src="/images/home/fooddf-logo-hd.webp"
+                alt="FOODDF"
+                width={176}
+                height={47}
+                quality={95}
+                preload
+                className="brand-logo-img"
+              />
+            </a>
+            <a
+              className="topbar-favorite-btn"
+              href={FAVORITE_GOOGLE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Definir o FOODDF como fonte favorita no Google"
+            >
+              <Star size={15} fill="currentColor" strokeWidth={2.2} />
+              <span>Favoritar</span>
+            </a>
+          </div>
           <span className="home-topbar-divider" aria-hidden="true" />
           <nav className="header-nav home-topbar-nav" aria-label="Navegação principal">
             <a className="home-nav-link" href={exploreHref}>

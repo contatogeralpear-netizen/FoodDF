@@ -11,6 +11,7 @@ import { getCitiesForState } from '@/lib/locations';
 import {
   DEFAULT_BUSCAS_HERO_BANNER,
   DEFAULT_CRAVINGS_CATEGORIES,
+  FAVORITE_GOOGLE_URL,
   matchesCategoryFilter,
   type CravingCategoryItem,
   type SiteBannerItem,
@@ -269,17 +270,29 @@ export default function RestaurantCatalog({
       {/* Cabeçalho Padrão Idêntico à Página Inicial */}
       <header className="header home-topbar">
         <div className="header-inner home-topbar-inner">
-          <a className="brand home-brand-btn" href="/" aria-label="FOODDF, início">
-            <Image
-              src="/images/home/fooddf-logo-hd.webp"
-              alt="FOODDF"
-              width={176}
-              height={47}
-              quality={95}
-              preload
-              className="brand-logo-img"
-            />
-          </a>
+          <div className="home-brand-group">
+            <a className="brand home-brand-btn" href="/" aria-label="FOODDF, início">
+              <Image
+                src="/images/home/fooddf-logo-hd.webp"
+                alt="FOODDF"
+                width={176}
+                height={47}
+                quality={95}
+                preload
+                className="brand-logo-img"
+              />
+            </a>
+            <a
+              className="topbar-favorite-btn"
+              href={FAVORITE_GOOGLE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Definir o FOODDF como fonte favorita no Google"
+            >
+              <Star size={15} fill="currentColor" strokeWidth={2.2} />
+              <span>Favoritar</span>
+            </a>
+          </div>
           <span className="home-topbar-divider" aria-hidden="true" />
           <nav className="header-nav home-topbar-nav" aria-label="Navegação principal">
             <a className="home-nav-link is-active" href="/buscas" aria-current="page">
