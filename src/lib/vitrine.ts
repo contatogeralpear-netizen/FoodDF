@@ -12,6 +12,7 @@ export interface SiteBannerItem {
   title: string;
   description_1: string;
   description_2: string;
+  button_text: string;
   image_url: string;
   link_url: string;
   placement: 'home_hero' | 'buscas_hero' | 'home_extra';
@@ -74,6 +75,7 @@ export const DEFAULT_HOME_HERO_BANNER: Omit<SiteBannerItem, 'id'> = {
   title: 'Hoje a fome',
   description_1: 'pede o quê?',
   description_2: 'Explore os cardápios da sua região e peça direto pelo WhatsApp.',
+  button_text: 'Ver restaurantes disponíveis',
   image_url: '/images/home/hero-couple-brasilia.webp',
   link_url: '/buscas',
   placement: 'home_hero',
@@ -85,6 +87,7 @@ export const DEFAULT_BUSCAS_HERO_BANNER: Omit<SiteBannerItem, 'id'> = {
   title: 'Explore os cardápios',
   description_1: 'da sua região',
   description_2: 'Encontre restaurantes perto de você, veja os cardápios completos e faça seu pedido pelo WhatsApp.',
+  button_text: 'Explorar restaurantes agora',
   image_url: '/images/home/hero-couple-brasilia.webp',
   link_url: '#resultados-restaurantes',
   placement: 'buscas_hero',

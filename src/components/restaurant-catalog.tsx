@@ -256,6 +256,7 @@ export default function RestaurantCatalog({
   const heroTitle = heroBanner?.title || DEFAULT_BUSCAS_HERO_BANNER.title;
   const heroDesc1 = heroBanner?.description_1 ?? DEFAULT_BUSCAS_HERO_BANNER.description_1;
   const heroDesc2 = heroBanner?.description_2 || DEFAULT_BUSCAS_HERO_BANNER.description_2;
+  const heroBtnText = heroBanner?.button_text || DEFAULT_BUSCAS_HERO_BANNER.button_text;
   const heroImage = heroBanner?.image_url || DEFAULT_BUSCAS_HERO_BANNER.image_url;
   const heroLink = heroBanner?.link_url || DEFAULT_BUSCAS_HERO_BANNER.link_url;
 
@@ -348,7 +349,7 @@ export default function RestaurantCatalog({
                   }
                 }}
               >
-                <span>Explorar restaurantes agora</span>
+                <span>{heroBtnText}</span>
                 <ArrowRight size={20} strokeWidth={2.4} />
               </a>
             </div>

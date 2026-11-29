@@ -19,7 +19,7 @@ export async function GET() {
   const [bannersRes, vitrineRes] = await Promise.all([
     db
       .from('platform_banners')
-      .select('id,title,description_1,description_2,image_url,link_url,placement,sort_order')
+      .select('id,title,description_1,description_2,button_text,image_url,link_url,placement,sort_order')
       .eq('active', true)
       .order('sort_order')
       .order('created_at')

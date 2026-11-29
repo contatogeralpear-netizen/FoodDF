@@ -1054,6 +1054,7 @@ export function Banners(){
  const [title,setTitle]=useState('');
  const [description1,setDescription1]=useState('');
  const [description2,setDescription2]=useState('');
+ const [buttonText,setButtonText]=useState('');
  const [link,setLink]=useState('');
  const [file,setFile]=useState<File|null>(null);
  const [previewUrl,setPreviewUrl]=useState('');
@@ -1095,24 +1096,26 @@ export function Banners(){
   setNotice('');
   if(nextPlacement==='home_hero'||nextPlacement==='buscas_hero'){
    const existing=sourceItems.find(b=>b.placement===nextPlacement);
+   const preset=nextPlacement==='home_hero'?DEFAULT_HOME_HERO_BANNER:DEFAULT_BUSCAS_HERO_BANNER;
    if(existing){
     setEditing(existing);
     setPlacement(nextPlacement);
     setTitle(existing.title);
     setDescription1(existing.description_1||'');
     setDescription2(existing.description_2||'');
+    setButtonText(existing.button_text||preset.button_text);
     setLink(existing.link_url||'');
     setPosition(existing.sort_order||0);
     setFile(null);
     setInputKey(x=>x+1);
     return;
    }
-   const preset=nextPlacement==='home_hero'?DEFAULT_HOME_HERO_BANNER:DEFAULT_BUSCAS_HERO_BANNER;
    setEditing(null);
    setPlacement(nextPlacement);
    setTitle(preset.title);
    setDescription1(preset.description_1);
    setDescription2(preset.description_2);
+   setButtonText(preset.button_text);
    setLink(preset.link_url);
    setPosition(0);
    setFile(null);
@@ -1124,6 +1127,7 @@ export function Banners(){
   setTitle('');
   setDescription1('');
   setDescription2('');
+  setButtonText('');
   setLink('');
   setPosition(0);
   setFile(null);
@@ -1169,6 +1173,7 @@ export function Banners(){
    title:title.trim(),
    description_1:description1.trim(),
    description_2:description2.trim(),
+   button_text:buttonText.trim(),
    link_url:link.trim(),
    image_url:imageUrl,
    placement,
@@ -1284,7 +1289,7 @@ export function Banners(){
      title={savedHomeHero?.title||DEFAULT_HOME_HERO_BANNER.title}
      description1={savedHomeHero?.description_1??DEFAULT_HOME_HERO_BANNER.description_1}
      description2={savedHomeHero?.description_2||DEFAULT_HOME_HERO_BANNER.description_2}
-     ctaLabel="Ver restaurantes disponíveis"
+     ctaLabel={savedHomeHero?.button_text||DEFAULT_HOME_HERO_BANNER.button_text}
      imageUrl={savedHomeHero?.image_url||DEFAULT_HOME_HERO_BANNER.image_url}
     />
     <BannerCurvedPreview
@@ -1295,7 +1300,7 @@ export function Banners(){
      title={savedBuscasHero?.title||DEFAULT_BUSCAS_HERO_BANNER.title}
      description1={savedBuscasHero?.description_1??DEFAULT_BUSCAS_HERO_BANNER.description_1}
      description2={savedBuscasHero?.description_2||DEFAULT_BUSCAS_HERO_BANNER.description_2}
-     ctaLabel="Explorar restaurantes agora"
+     ctaLabel={savedBuscasHero?.button_text||DEFAULT_BUSCAS_HERO_BANNER.button_text}
      imageUrl={savedBuscasHero?.image_url||DEFAULT_BUSCAS_HERO_BANNER.image_url}
     />
     <BannerCurvedPreview
@@ -1306,7 +1311,7 @@ export function Banners(){
      title={savedFirstExtra?.title||'Novidades da semana'}
      description1={savedFirstExtra?.description_1||'no FOODDF'}
      description2={savedFirstExtra?.description_2||'Adicione banners extras promocionais na Página Inicial.'}
-     ctaLabel="Conferir agora"
+     ctaLabel={savedFirstExtra?.button_text||'Conferir agora'}
      imageUrl={savedFirstExtra?.image_url||'/images/admin/servicos-planos-hero.webp'}
     />
    </div>
@@ -1349,10 +1354,16 @@ export function Banners(){
      <input maxLength={220} value={description2} onChange={e=>setDescription2(e.target.value)} placeholder={`Ex.: ${defaultForSelected.desc2}`}/>
     </label>
 
-    <label className="master-label">
-     Link
-     <input value={link} maxLength={500} onChange={e=>setLink(e.target.value)} placeholder="/buscas ou https://..."/>
-    </label>
+    <div className="master-two">
+     <label className="master-label">
+      Texto do botão
+      <input maxLength={60} value={buttonText} onChange={e=>setButtonText(e.target.value)} placeholder={`Ex.: ${defaultForSelected.cta}`}/>
+     </label>
+     <label className="master-label">
+      Link
+      <input value={link} maxLength={500} onChange={e=>setLink(e.target.value)} placeholder="/buscas ou https://..."/>
+     </label>
+    </div>
 
     <label className="master-label">
      Imagem do banner (WebP recomendado)
@@ -1376,7 +1387,7 @@ export function Banners(){
       title={title||defaultForSelected.title}
       description1={title?description1:(description1||defaultForSelected.desc1)}
       description2={title?description2:(description2||defaultForSelected.desc2)}
-      ctaLabel={defaultForSelected.cta}
+      ctaLabel={buttonText.trim()||defaultForSelected.cta}
       imageUrl={activePreviewImg}
      />
     </div>
@@ -1403,7 +1414,8 @@ export function Banners(){
     <div className="master-banner-list is-preview-cards">
      {items.map(b=>{
       const bBadge=b.placement==='home_hero'?'HERO PÁGINA INICIAL':b.placement==='buscas_hero'?'HERO EXPLORAR CARDÁPIOS':'BANNER EXTRA HOME';
-      const bCta=b.placement==='home_hero'?'Ver restaurantes disponíveis':b.placement==='buscas_hero'?'Explorar restaurantes agora':'Conferir agora';
+      const defaultCta=b.placement==='home_hero'?'Ver restaurantes disponíveis':b.placement==='buscas_hero'?'Explorar restaurantes agora':'Conferir agora';
+      const bCta=b.button_text||defaultCta;
       return (
        <article key={b.id} className="master-saved-banner-card">
         <BannerCurvedPreview
@@ -1419,7 +1431,7 @@ export function Banners(){
         <div className="master-saved-banner-meta">
          <div>
           <strong style={{display:'block',fontSize:'15px'}}>{b.title}</strong>
-          <p style={{margin:'2px 0'}}>{b.active?'Publicado':'Pausado'}{b.link_url?` · Link: ${b.link_url}`:''} · Ordem: {b.sort_order||0}</p>
+          <p style={{margin:'2px 0'}}>{b.active?'Publicado':'Pausado'} · Botão: “{bCta}”{b.link_url?` · Link: ${b.link_url}`:''}</p>
          </div>
          <div className="master-control-buttons" style={{marginTop:0}}>
           <button
@@ -1430,6 +1442,7 @@ export function Banners(){
             setTitle(b.title);
             setDescription1(b.description_1||'');
             setDescription2(b.description_2||'');
+            setButtonText(b.button_text||defaultCta);
             setLink(b.link_url||'');
             setPosition(b.sort_order||0);
             setFile(null);

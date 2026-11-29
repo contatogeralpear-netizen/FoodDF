@@ -281,6 +281,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
   const heroTitle = homeHeroBanner?.title || DEFAULT_HOME_HERO_BANNER.title;
   const heroDesc1 = homeHeroBanner?.description_1 ?? DEFAULT_HOME_HERO_BANNER.description_1;
   const heroDesc2 = homeHeroBanner?.description_2 || DEFAULT_HOME_HERO_BANNER.description_2;
+  const heroBtnText = homeHeroBanner?.button_text || DEFAULT_HOME_HERO_BANNER.button_text;
   const heroImage = homeHeroBanner?.image_url || DEFAULT_HOME_HERO_BANNER.image_url;
   const heroLink = homeHeroBanner?.link_url || exploreHref;
 
@@ -340,7 +341,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
               )}
               <div className="home-hero-actions">
                 <a className="home-hero-cta" href={heroLink}>
-                  <span>Ver restaurantes disponíveis</span>
+                  <span>{heroBtnText}</span>
                   <ArrowRight size={20} strokeWidth={2.4} />
                 </a>
                 <a
@@ -384,9 +385,9 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                           {b.description_1 ? <span>{b.description_1}</span> : null}
                         </h3>
                         {b.description_2 ? <p>{b.description_2}</p> : null}
-                        {b.link_url ? (
+                        {(b.link_url || b.button_text) ? (
                           <span className="home-managed-banner-cta">
-                            Conferir agora <ArrowRight size={17} />
+                            {b.button_text || 'Conferir agora'} <ArrowRight size={17} />
                           </span>
                         ) : !hasCopy ? null : null}
                       </div>
