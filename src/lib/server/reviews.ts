@@ -1,5 +1,5 @@
 import 'server-only';
-import { createHmac } from 'node:crypto';
+import { requestBucket } from './http';
 import { database, hasDatabase } from './supabase';
 
 export interface MealRatingInput {
@@ -39,7 +39,8 @@ export async function getOrderReview(orderReference: string): Promise<{ hasRevie
       const db = database();
       const { data, error } = await db
         .from('order_reviews')
-        .select('id,order_reference,restaurant_id,rating,comment,customer_name,meal_ratings,created_at')
+        // Nome e telefone do cliente não são legíveis publicamente (só pelas funções do servidor).
+        .select('id,order_reference,restaurant_id,rating,comment,meal_ratings,created_at')
         .eq('order_reference', cleanRef)
         .maybeSingle();
 
@@ -52,7 +53,6 @@ export async function getOrderReview(orderReference: string): Promise<{ hasRevie
             restaurantId: data.restaurant_id,
             rating: data.rating,
             comment: data.comment || undefined,
-            customerName: data.customer_name,
             mealRatings: Array.isArray(data.meal_ratings) ? (data.meal_ratings as MealRatingInput[]) : [],
             createdAt: data.created_at,
           },
@@ -88,6 +88,11 @@ export async function submitOrderReview(params: {
     throw new Error('A avaliação do atendimento deve ser de 1 a 5 estrelas.');
   }
 
+  const phone = (params.phone || '').replace(/\D/g, '');
+  if (phone.length < 10 || phone.length > 13) {
+    throw new Error('Informe o WhatsApp usado no pedido para avaliar.');
+  }
+
   const comment = (params.comment || '').trim().slice(0, 500);
   const mealRatings = (params.mealRatings || [])
     .filter(m => m && typeof m.productId === 'string' && m.productId.trim() && Number(m.rating) >= 1 && Number(m.rating) <= 5)
@@ -104,14 +109,18 @@ export async function submitOrderReview(params: {
   }
 
   if (hasDatabase()) {
-    const bucketKey = createHmac('sha256', process.env.SUPABASE_SECRET_KEY || 'fooddf-reviews-rate')
-      .update(`reviews:${params.ip || 'local'}`)
-      .digest('hex');
+    let bucketKey: string;
+    try {
+      bucketKey = requestBucket('reviews', params.ip || 'local');
+    } catch {
+      throw new Error('Avaliações indisponíveis no momento. Tente novamente mais tarde.');
+    }
 
-    const { data, error } = await database().rpc('fooddf_submit_review', {
+    // Só o servidor (service role) chama este RPC, com o limite calculado a partir do IP real.
+    const { data, error } = await database(true).rpc('fooddf_submit_review', {
       p_bucket_key: bucketKey,
       p_order_reference: cleanRef,
-      p_phone: (params.phone || '').replace(/\D/g, ''),
+      p_phone: phone,
       p_service_rating: rating,
       p_comment: comment,
       p_meal_ratings: mealRatings,

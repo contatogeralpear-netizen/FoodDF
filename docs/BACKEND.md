@@ -90,6 +90,10 @@ Validações remotas conferem catálogo público, RLS ativo, ausência de acesso
 
 `tests/admin-security.sql` cria duas contas e lojas em transação revertida, testa isolamento de leitura/escrita, uploads, planos, métricas, duplicidade de cadastro e contas não confirmadas. Fixtures não persistem.
 
+`tests/order-review-security.sql` (transação revertida) confere que `fooddf_place_order` recalcula itens e totais no banco, que `fooddf_submit_review` exige o WhatsApp do pedido e que nome/telefone do cliente em `order_reviews` não são legíveis com a chave pública.
+
+Pedidos, avaliações e comprovantes exigem `SUPABASE_SECRET_KEY` no servidor (Vercel, variável Sensitive, nunca `NEXT_PUBLIC_`): sem ela a loja fica em modo demonstração. Depois que a chave e o código estiverem publicados, aplique `supabase/pending/restrict_order_review_rpcs_to_server.sql`, que tira o acesso direto da chave pública a esses RPCs.
+
 `tests/admin-flow.spec.ts` usa APIs simuladas e isoladas para validar a interface em desktop/celular, inclusive fotos, adicionais, salvamento, troca de restaurante e planos. Esses testes não comprovam entrega de e-mail nem uma sessão autenticada real de ponta a ponta.
 
 Referências: [RLS no Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security), [chaves de API](https://supabase.com/docs/guides/getting-started/api-keys), [arquivos privados e URLs assinadas](https://supabase.com/docs/guides/storage/serving/downloads).

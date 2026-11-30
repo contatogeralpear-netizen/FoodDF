@@ -5,8 +5,9 @@ export function hasDatabase() {
   return Boolean((process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL) && (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_SECRET_KEY));
 }
 
+// Pedidos e comprovantes só funcionam com a chave secreta: o RPC de pedidos é chamado pelo servidor.
 export function canCreateOrders() {
-  return Boolean(hasDatabase() && process.env.FOODDF_ACCEPT_ORDERS !== 'false');
+  return Boolean(hasDatabase() && process.env.SUPABASE_SECRET_KEY && process.env.FOODDF_ACCEPT_ORDERS !== 'false');
 }
 
 export function database(privileged = false) {

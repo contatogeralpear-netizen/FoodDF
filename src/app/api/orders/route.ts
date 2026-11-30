@@ -1,7 +1,6 @@
-import { createHmac } from 'node:crypto';
 import { database, canCreateOrders } from '@/lib/server/supabase';
 import { orderInputSchema, priceOrder } from '@/lib/server/order-validation';
-import { checkOrigin, jsonError, tokenHash } from '@/lib/server/http';
+import { checkOrigin, clientIp, jsonError, requestBucket, tokenHash } from '@/lib/server/http';
 
 export const runtime = 'nodejs';
 export async function POST(request: Request) {
@@ -21,10 +20,9 @@ export async function POST(request: Request) {
   const db = database();
   const accessHash = tokenHash(input.accessToken);
   const fingerprint = tokenHash(JSON.stringify({ ...input, accessToken: undefined }));
-  const ip = request.headers.get('x-vercel-forwarded-for') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-  const bucketKey = createHmac('sha256', process.env.SUPABASE_SECRET_KEY || 'fooddf-orders-rate').update(`orders:${ip}`).digest('hex');
 
   try {
+    const bucketKey = requestBucket('orders', clientIp(request));
     const restaurantResult = await db.from('restaurants').select('id,delivery_fee,whatsapp,pix_key,pix_name,pix_city,accepting_orders,is_demo,is_open,opening_hours,delivery_enabled,pickup_enabled,payment_methods,min_order').eq('id', input.restaurantId).eq('active', true).eq('status', 'published').single();
     const restaurant = restaurantResult.data;
     if (restaurantResult.error || !restaurant?.whatsapp) {
@@ -43,7 +41,8 @@ export async function POST(request: Request) {
     catch (error) { return jsonError(error instanceof Error ? error.message : 'Não foi possível calcular o pedido.', 409); }
     if (priced.subtotal < restaurant.min_order) return jsonError('O pedido não atingiu o valor mínimo do restaurante.', 409);
 
-    const { data: rpcData, error: rpcError } = await db.rpc('fooddf_place_order', {
+    // O banco recalcula itens e valores; só o servidor (service role) chama este RPC.
+    const { data: rpcData, error: rpcError } = await database(true).rpc('fooddf_place_order', {
       p_bucket_key: bucketKey,
       p_request_id: input.requestId,
       p_access_token_hash: accessHash,

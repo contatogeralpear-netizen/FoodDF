@@ -1,4 +1,5 @@
 import { getOrderReview, submitOrderReview, type MealRatingInput } from '@/lib/server/reviews';
+import { checkOrigin, clientIp } from '@/lib/server/http';
 
 export const runtime = 'nodejs';
 
@@ -19,6 +20,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!checkOrigin(request)) {
+    return Response.json({ error: 'Origem não permitida.' }, { status: 403 });
+  }
   try {
     const body = await request.json();
     const { orderReference, rating, comment, customerName, phone, restaurantId, mealRatings } = body;
@@ -30,10 +34,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const ip =
-      request.headers.get('x-vercel-forwarded-for') ||
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      'local';
+    const ip = clientIp(request);
 
     const result = await submitOrderReview({
       orderReference: String(orderReference),
