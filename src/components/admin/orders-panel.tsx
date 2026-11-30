@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Award,
   Ban,
@@ -14,6 +15,7 @@ import {
   MessageCircle,
   PackageCheck,
   Plus,
+  Printer,
   QrCode,
   RefreshCw,
   Search,
@@ -67,11 +69,14 @@ export type Order = {
   history: StatusEvent[];
 };
 
+export type MealRating = { productId: string; productName?: string; rating: number };
+
 export type OrderReviewSummary = {
   id: string;
   order_reference: string;
   rating: number;
   comment?: string | null;
+  meal_ratings?: MealRating[] | null;
   created_at: string;
 };
 
@@ -277,12 +282,141 @@ function defaultShareOptionForOrder(order: Order): ShareStatusOption {
   return SHARE_STATUS_OPTIONS[1];
 }
 
+const PAYMENT_LABEL: Record<string, string> = { pix: 'Pix', cash: 'Dinheiro', card: 'Cartão' };
+const PAYMENT_STATUS_LABEL: Record<string, string> = { confirmed: 'confirmado', rejected: 'recusado', pending: 'a conferir' };
+const ratingText = (n: number) => n.toFixed(1).replace('.', ',');
+
+function RatingStars({ value, size = 13 }: { value: number; size?: number }) {
+  const full = Math.round(value);
+  return (
+    <span className="order-rating-stars" role="img" aria-label={`${ratingText(value)} de 5 estrelas`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} size={size} fill={i < full ? '#ffb800' : 'none'} color={i < full ? '#ffb800' : '#d8c6c0'} />
+      ))}
+    </span>
+  );
+}
+
+/** Notas que o cliente deu: atendimento, cada refeição avaliada e o comentário. */
+function OrderReviewBox({ review }: { review: OrderReviewSummary }) {
+  const meals = (review.meal_ratings || []).filter(m => m && m.rating >= 1 && m.rating <= 5);
+  return (
+    <section className="order-review-box" aria-label="Avaliação do cliente">
+      <header>
+        <span><Award size={15} /> Avaliação do cliente</span>
+        <small>{new Date(review.created_at).toLocaleDateString('pt-BR')}</small>
+      </header>
+      <ul>
+        <li>
+          <span>Atendimento</span>
+          <RatingStars value={review.rating} />
+          <b>{ratingText(review.rating)}</b>
+        </li>
+        {meals.map(m => (
+          <li key={m.productId}>
+            <span>{m.productName || 'Item do pedido'}</span>
+            <RatingStars value={m.rating} />
+            <b>{ratingText(m.rating)}</b>
+          </li>
+        ))}
+      </ul>
+      {meals.length === 0 && <p className="order-review-empty">O cliente avaliou só o atendimento.</p>}
+      {review.comment && <p className="order-review-quote">&ldquo;{review.comment}&rdquo;</p>}
+    </section>
+  );
+}
+
+/** Cupom para impressora térmica (80 mm) com todos os dados do pedido. Só aparece na impressão. */
+function OrderReceipt({
+  order,
+  review,
+  restaurantName,
+  restaurantAddress,
+  restaurantPhone,
+}: {
+  order: Order;
+  review?: OrderReviewSummary;
+  restaurantName: string;
+  restaurantAddress: string;
+  restaurantPhone?: string | null;
+}) {
+  const subtotal = order.subtotal ?? order.items.reduce((sum, item) => sum + (item.total ?? 0), 0);
+  const deliveryFee = order.delivery_fee ?? Math.max(0, order.total - subtotal);
+  const change = order.payment_method === 'cash' && order.change_for ? order.change_for - order.total : null;
+  const row = (label: string, value: string, strong = false) => (
+    <div className={`receipt-row${strong ? ' is-strong' : ''}`}><span>{label}</span><span>{value}</span></div>
+  );
+  return (
+    <div className="order-print-receipt" aria-hidden="true">
+      <style>{'@page { size: 80mm auto; margin: 3mm; }'}</style>
+      <div className="receipt">
+        <div className="receipt-center">
+          <strong className="receipt-title">{restaurantName}</strong>
+          {restaurantAddress && <div>{restaurantAddress}</div>}
+          {restaurantPhone && <div>WhatsApp: {formatContactPhone(restaurantPhone)}</div>}
+        </div>
+        <hr />
+        <div className="receipt-center">
+          <strong className="receipt-ref">PEDIDO FD{order.reference}</strong>
+          <div>{new Date(order.created_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</div>
+          <div className="receipt-badge">{order.fulfillment === 'delivery' ? 'ENTREGA' : 'RETIRADA NO LOCAL'}</div>
+          <div>Status: {statusLabel(order.status, order.fulfillment)}</div>
+        </div>
+        <hr />
+        <strong>CLIENTE</strong>
+        <div>Nome: {order.customer_name}</div>
+        <div>Contato: {formatContactPhone(order.customer_phone)}</div>
+        {order.fulfillment === 'delivery' && <div>Endereço: {order.address || 'não informado'}</div>}
+        <hr />
+        <strong>ITENS</strong>
+        {order.items.map((item, i) => (
+          <div key={i} className="receipt-item">
+            {row(`${item.quantity}x ${item.name}`, typeof item.total === 'number' ? money(item.total) : '')}
+            {typeof item.unitPrice === 'number' && item.quantity > 1 && <div className="receipt-sub">un. {money(item.unitPrice)}</div>}
+            {(item.extras || []).map(extra => (
+              <div key={extra.id} className="receipt-sub">+ {extra.name}{extra.price ? ` (${money(extra.price)})` : ''}</div>
+            ))}
+          </div>
+        ))}
+        <hr />
+        {row('Subtotal', money(subtotal))}
+        {order.fulfillment === 'delivery' && row('Taxa de entrega', money(deliveryFee))}
+        {row('TOTAL', money(order.total), true)}
+        <div>Pagamento: {PAYMENT_LABEL[order.payment_method] || order.payment_method} ({PAYMENT_STATUS_LABEL[order.payment_status] || order.payment_status})</div>
+        {change !== null && change >= 0 && <div>Troco para {money(order.change_for || 0)} · levar {money(change)}</div>}
+        {order.notes && (
+          <>
+            <hr />
+            <strong>OBSERVAÇÕES</strong>
+            <div className="receipt-notes">{order.notes}</div>
+          </>
+        )}
+        {review && (
+          <>
+            <hr />
+            <strong>AVALIAÇÃO DO CLIENTE</strong>
+            {row('Atendimento', `${review.rating}/5`)}
+            {(review.meal_ratings || []).map(m => <div key={m.productId}>{row(m.productName || 'Item', `${m.rating}/5`)}</div>)}
+            {review.comment && <div className="receipt-notes">&ldquo;{review.comment}&rdquo;</div>}
+          </>
+        )}
+        <hr />
+        <div className="receipt-center receipt-footer">
+          <div>Impresso em {new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}</div>
+          <div>Pedido feito pelo FOODDF · fooddf.com.br</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function OrdersPanel({
   restaurantId,
   restaurantName = 'Restaurante',
   restaurantSlug = 'brasa-burger',
   restaurantLogo = null,
   restaurantAddress = '',
+  restaurantPhone = '',
   onOrdersChange,
   onReviewsChange,
 }: {
@@ -291,12 +425,31 @@ export default function OrdersPanel({
   restaurantSlug?: string;
   restaurantLogo?: string | null;
   restaurantAddress?: string;
+  restaurantPhone?: string | null;
   onOrdersChange?: (orders: Order[]) => void;
   onReviewsChange?: (reviews: OrderReviewSummary[]) => void;
 }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [reviews, setReviews] = useState<OrderReviewSummary[]>([]);
+  const [printOrder, setPrintOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Impressão do cupom: mostra só o cupom (classe no body + CSS de impressão) e limpa ao terminar.
+  useEffect(() => {
+    if (!printOrder) return;
+    const done = () => {
+      document.body.classList.remove('is-printing-receipt');
+      setPrintOrder(null);
+    };
+    document.body.classList.add('is-printing-receipt');
+    window.addEventListener('afterprint', done, { once: true });
+    const timer = window.setTimeout(() => window.print(), 60);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('afterprint', done);
+      document.body.classList.remove('is-printing-receipt');
+    };
+  }, [printOrder]);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
   const [working, setWorking] = useState('');
@@ -323,7 +476,7 @@ export default function OrdersPanel({
       db.rpc('fooddf_restaurant_orders', { rid: restaurantId }),
       db
         .from('order_reviews')
-        .select('id,order_reference,rating,comment,created_at')
+        .select('id,order_reference,rating,comment,meal_ratings,created_at')
         .eq('restaurant_id', restaurantId)
         .order('created_at', { ascending: false }),
     ]);
@@ -938,14 +1091,22 @@ export default function OrdersPanel({
                 </div>
 
                 <ul>
-                  {o.items.map((item, i) => (
-                    <li key={i}>
-                      <span>
-                        {item.quantity}× {item.name}
-                      </span>
-                      {typeof item.total === 'number' && <b>{money(item.total)}</b>}
-                    </li>
-                  ))}
+                  {o.items.map((item, i) => {
+                    const itemRating = orderRev?.meal_ratings?.find(m => (item.productId && m.productId === item.productId) || (!item.productId && m.productName === item.name));
+                    return (
+                      <li key={i}>
+                        <span>
+                          {item.quantity}× {item.name}
+                          {itemRating && (
+                            <span className="order-item-rating" title={`Nota do cliente: ${itemRating.rating} de 5`}>
+                              <Star size={11} fill="#ffb800" color="#ffb800" /> {ratingText(itemRating.rating)}
+                            </span>
+                          )}
+                        </span>
+                        {typeof item.total === 'number' && <b>{money(item.total)}</b>}
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 {o.notes && (
@@ -954,11 +1115,7 @@ export default function OrdersPanel({
                   </p>
                 )}
 
-                {orderRev?.comment && (
-                  <p className="order-review-quote">
-                    <Star size={13} fill="#ffb800" color="#ffb800" /> &ldquo;{orderRev.comment}&rdquo;
-                  </p>
-                )}
+                {orderRev && <OrderReviewBox review={orderRev} />}
 
                 <div className="order-card-footer">
                   <strong>{money(o.total)}</strong>
@@ -1010,6 +1167,16 @@ export default function OrdersPanel({
                   </button>
 
                   <div className="order-secondary-actions">
+                    <button
+                      type="button"
+                      className="button outline small order-print-btn"
+                      onClick={() => setPrintOrder(o)}
+                      aria-label={`Imprimir cupom do pedido FD${o.reference}`}
+                    >
+                      <Printer size={15} />
+                      Imprimir
+                    </button>
+
                     <button
                       type="button"
                       className="button outline small"
@@ -1433,6 +1600,17 @@ export default function OrdersPanel({
           <CheckCircle2 size={19} />
           {toast}
         </div>
+      )}
+
+      {printOrder && typeof document !== 'undefined' && createPortal(
+        <OrderReceipt
+          order={printOrder}
+          review={reviewsByRef.get(`FD${printOrder.reference}`)}
+          restaurantName={restaurantName}
+          restaurantAddress={restaurantAddress}
+          restaurantPhone={restaurantPhone}
+        />,
+        document.body
       )}
     </div>
   );
