@@ -34,7 +34,12 @@ test('chave Pix configurada aparece no checkout mesmo em modo demonstração',as
  await page.getByLabel('WhatsApp',{exact:true}).fill('61999990000');
  await page.getByRole('button',{name:'Continuar para pagamento'}).click();
  await page.getByRole('button',{name:'Continuar com Pix'}).click();
+ await expect(page.locator('.pix-key')).not.toHaveText('pix@fooddf.test');
+ await expect(page.locator('.pix-key')).toContainText('•');
+ await page.getByRole('button',{name:'Exibir chave Pix'}).click();
  await expect(page.locator('.pix-key')).toHaveText('pix@fooddf.test');
+ await page.getByRole('button',{name:'Ocultar chave Pix'}).click();
+ await expect(page.locator('.pix-key')).toContainText('•');
  await expect(page.getByRole('button',{name:'Copiar código Pix'})).toBeEnabled();
  await expect(page.locator('.qr-area img')).toBeVisible();
 });

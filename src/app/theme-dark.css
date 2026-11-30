@@ -357,6 +357,13 @@ html[data-theme='dark'] .steps {
   color: var(--plum) !important;
   border-color: var(--line) !important;
 }
+html[data-theme='dark'] .pix-eye-btn {
+  color: var(--muted);
+}
+html[data-theme='dark'] .pix-eye-btn:hover {
+  color: var(--orange);
+  background: #ff590018;
+}
 
 html[data-theme='dark'] .delivery-tabs > button.selected,
 html[data-theme='dark'] .step.active > span {
