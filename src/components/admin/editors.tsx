@@ -1,12 +1,14 @@
 'use client';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
   Clock3,
   Copy,
   CreditCard,
+  Eye,
+  EyeOff,
   Flame,
   Info,
   Link2,
@@ -1116,6 +1118,9 @@ export function PaymentsEditor({
   busy: boolean;
 }) {
   const [area, setArea] = useState('');
+  const [customArea, setCustomArea] = useState('');
+  const [showPixKey, setShowPixKey] = useState(false);
+  const citiesList = useMemo(() => getCitiesForState(r.state || 'DF'), [r.state]);
   const update = (key: keyof AdminRestaurant, value: unknown) => onChange({ ...r, [key]: value });
   const payment = (id: string, on: boolean) =>
     update('payment_methods', on ? [...new Set([...r.payment_methods, id])] : r.payment_methods.filter(p => p !== id));
@@ -1156,12 +1161,27 @@ export function PaymentsEditor({
                     </select>
                   </Field>
                   <Field label="Chave Pix">
-                    <input
-                      maxLength={77}
-                      value={r.pix_key || ''}
-                      onChange={e => update('pix_key', e.target.value)}
-                      placeholder="Informe a chave do restaurante"
-                    />
+                    <div className="auth-password-box admin-pix-key-box">
+                      <input
+                        aria-label="Chave Pix"
+                        type={showPixKey ? 'text' : 'password'}
+                        autoComplete="off"
+                        maxLength={77}
+                        value={r.pix_key || ''}
+                        onChange={e => update('pix_key', e.target.value)}
+                        placeholder="Informe a chave do restaurante"
+                      />
+                      <button
+                        type="button"
+                        className="auth-eye-btn admin-eye-btn"
+                        onClick={() => setShowPixKey(v => !v)}
+                        aria-label={showPixKey ? 'Ocultar chave Pix' : 'Exibir chave Pix'}
+                        aria-pressed={showPixKey}
+                        title={showPixKey ? 'Ocultar chave Pix' : 'Exibir chave Pix'}
+                      >
+                        {showPixKey ? <EyeOff size={17} /> : <Eye size={17} />}
+                      </button>
+                    </div>
                   </Field>
                 </div>
                 <Field label="Nome do recebedor">
@@ -1270,14 +1290,14 @@ export function PaymentsEditor({
             </Field>
           </div>
           <div className="admin-divider" />
-          <h3>Bairros atendidos</h3>
+          <h3>Cidades atendidas</h3>
           <div className="admin-area-tags">
             {r.neighborhoods.map(n => (
               <span key={n}>
                 {n}
                 <button
                   type="button"
-                  aria-label={`Remover bairro ${n}`}
+                  aria-label={`Remover cidade ${n}`}
                   onClick={() => update('neighborhoods', r.neighborhoods.filter(v => v !== n))}
                 >
                   <X size={13} />
@@ -1286,27 +1306,63 @@ export function PaymentsEditor({
             ))}
           </div>
           <div className="admin-inline-add">
-            <input
-              aria-label="Novo bairro"
-              placeholder="Nome do bairro"
-              maxLength={80}
+            <select
+              aria-label="Selecionar cidade atendida"
               value={area}
-              onChange={e => setArea(e.target.value)}
-            />
+              onChange={e => {
+                setArea(e.target.value);
+                if (e.target.value !== '__custom__') setCustomArea('');
+              }}
+            >
+              <option value="">Selecione uma cidade ({r.state || 'DF'})</option>
+              {citiesList.map(cityName => (
+                <option key={cityName} value={cityName} disabled={r.neighborhoods.includes(cityName)}>
+                  {cityName}
+                </option>
+              ))}
+              <option value="__custom__">Outra cidade / região (digitar)…</option>
+            </select>
             <button
               type="button"
               className="button outline small"
+              disabled={!area || (area === '__custom__' && !customArea.trim())}
               onClick={() => {
-                if (area.trim()) update('neighborhoods', [...new Set([...r.neighborhoods, area.trim()])]);
+                const nextCity = (area === '__custom__' ? customArea : area).trim();
+                if (nextCity) {
+                  update('neighborhoods', [...new Set([...r.neighborhoods, nextCity])]);
+                }
                 setArea('');
+                setCustomArea('');
               }}
             >
               <Plus size={16} />
               Adicionar
             </button>
           </div>
+          {area === '__custom__' && (
+            <div className="admin-inline-add admin-inline-custom-city">
+              <input
+                aria-label="Nova cidade"
+                placeholder="Digite o nome da cidade ou região"
+                maxLength={80}
+                value={customArea}
+                onChange={e => setCustomArea(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const nextCity = customArea.trim();
+                    if (nextCity) {
+                      update('neighborhoods', [...new Set([...r.neighborhoods, nextCity])]);
+                      setArea('');
+                      setCustomArea('');
+                    }
+                  }
+                }}
+              />
+            </div>
+          )}
           <small className="admin-muted">
-            Sem bairros cadastrados, a disponibilidade é confirmada pelo restaurante.
+            Sem cidades cadastradas, a disponibilidade é confirmada pelo restaurante.
           </small>
         </section>
       </div>

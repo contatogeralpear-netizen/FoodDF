@@ -617,6 +617,7 @@
 .admin-field select,
 .admin-field textarea,
 .admin-inline-add>input,
+.admin-inline-add>select,
 .admin-extras input {
   width: 100%;
   min-width: 0;
@@ -3773,6 +3774,20 @@
   padding-right: 42px;
 }
 
+.admin-pix-key-box {
+  width: 100%;
+}
+
+.admin-eye-btn {
+  right: 5px;
+  width: 30px;
+  height: 30px;
+}
+
+.admin-inline-custom-city {
+  margin-top: 8px;
+}
+
 .auth-password-lg input {
   padding-right: 48px;
 }
@@ -5313,6 +5328,7 @@ html[data-theme='dark'] .admin-field input,
 html[data-theme='dark'] .admin-field select,
 html[data-theme='dark'] .admin-field textarea,
 html[data-theme='dark'] .admin-inline-add > input,
+html[data-theme='dark'] .admin-inline-add > select,
 html[data-theme='dark'] .admin-extras input,
 html[data-theme='dark'] .admin-hours input,
 html[data-theme='dark'] .admin-meal-link-box input {
@@ -5320,7 +5336,8 @@ html[data-theme='dark'] .admin-meal-link-box input {
   border-color: #463244;
   color: #ffffff;
 }
-html[data-theme='dark'] .admin-field select option {
+html[data-theme='dark'] .admin-field select option,
+html[data-theme='dark'] .admin-inline-add > select option {
   background: #1b131a;
   color: #ffffff;
 }

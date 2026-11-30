@@ -52,7 +52,7 @@ export function CookieConsent() {
         borderRadius: '16px',
         padding: '20px',
         boxShadow: '0 12px 36px rgba(44, 18, 35, 0.16)',
-        zIndex: 9999,
+        zIndex: 40,
         fontFamily: 'inherit',
         color: '#2c1223',
       }}

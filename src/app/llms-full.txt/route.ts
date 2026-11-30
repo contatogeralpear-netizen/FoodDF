@@ -14,7 +14,7 @@ export function GET() {
 - Um catálogo de restaurantes locais organizados por estado e cidade.
 - Um cardápio digital interativo onde clientes montam seus pedidos, selecionam adicionais e calculam frete/totais.
 - Um gerador de mensagem estruturada enviada para a conversa oficial de WhatsApp de cada restaurante.
-- Um painel administrativo onde comerciantes gerenciam seus produtos, fotos, horários de atendimento, bairros atendidos e formas de pagamento.
+- Um painel administrativo onde comerciantes gerenciam seus produtos, fotos, horários de atendimento, cidades atendidas e formas de pagamento.
 
 ## O que o FOODDF NÃO é
 - O FOODDF NÃO é um gateway financeiro. Ele não processa transações de cartão de crédito no servidor nem retém valores de Pix em contas intermediárias.
