@@ -1,11 +1,7 @@
 -- Endurecimento de segurança (auditoria de 30/11/2026), fase 2.
---
--- NÃO APLICAR antes de:
---   1. SUPABASE_SECRET_KEY estar configurada na Vercel (Production), como variável Sensitive;
---   2. o código que chama estas funções com o cliente privilegiado (database(true)) estar publicado.
--- Aplicar antes disso derruba o registro de pedidos e de avaliações em produção.
---
--- Depois de aplicar, mova este arquivo para supabase/migrations/ com a versão registrada.
+-- Aplicada depois de SUPABASE_SECRET_KEY estar na Vercel e do código que chama estas
+-- funções com o cliente privilegiado (database(true)) estar publicado (commit 9fbd2b9).
+-- Sem essa chave no servidor, o registro de pedidos e de avaliações para de funcionar.
 --
 -- Efeito: fooddf_place_order e fooddf_submit_review deixam de poder ser chamadas direto
 -- pela API REST com a chave pública. Só o servidor (service_role) chama, com o limite de
