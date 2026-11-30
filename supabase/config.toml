@@ -1,0 +1,21 @@
+project_id = "qegwmsvwmanppoksqsgp"
+
+[auth.email.template.recovery]
+subject = "Redefinir sua senha — FOODDF"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.confirmation]
+subject = "Confirme seu cadastro — FOODDF"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = "Seu link de acesso — FOODDF"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.email_change]
+subject = "Confirme seu novo e-mail — FOODDF"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.invite]
+subject = "Convite para gerenciar seu cardápio — FOODDF"
+content_path = "./supabase/templates/invite.html"
