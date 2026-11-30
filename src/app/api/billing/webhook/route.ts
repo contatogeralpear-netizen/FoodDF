@@ -1,5 +1,5 @@
 import { isUuid, toCents } from '@/lib/server/billing';
-import { canUseMercadoPago, cancelPreapproval, getAuthorizedPayment, getPayment, getPreapproval, verifyWebhookSignature } from '@/lib/server/mercadopago';
+import { MercadoPagoError, canUseMercadoPago, cancelPreapproval, getAuthorizedPayment, getPayment, getPreapproval, verifyWebhookSignature } from '@/lib/server/mercadopago';
 import { database } from '@/lib/server/supabase';
 
 export const runtime = 'nodejs';
@@ -55,7 +55,9 @@ export async function POST(request: Request) {
       });
     }
     return ok();
-  } catch {
+  } catch (error) {
+    // Recurso inexistente (ex.: "Simular notificação" do painel): nada a fazer, não pede reenvio.
+    if (error instanceof MercadoPagoError && error.status === 404) return ok();
     // 500 faz o Mercado Pago reenviar a notificação mais tarde.
     return Response.json({ error: 'falha temporária' }, { status: 500 });
   }

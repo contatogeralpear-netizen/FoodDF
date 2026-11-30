@@ -10,6 +10,10 @@ export function canUseMercadoPago() {
   return Boolean(process.env.MP_ACCESS_TOKEN);
 }
 
+export class MercadoPagoError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
 async function mp<T>(path: string, init: { method?: string; body?: unknown; idempotencyKey?: string } = {}): Promise<T> {
   const token = process.env.MP_ACCESS_TOKEN;
   if (!token) throw new Error('MP_ACCESS_TOKEN not configured');
@@ -23,7 +27,7 @@ async function mp<T>(path: string, init: { method?: string; body?: unknown; idem
     body: init.body ? JSON.stringify(init.body) : undefined,
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new Error(`Mercado Pago ${init.method || 'GET'} ${path.split('?')[0]} -> ${response.status}`);
+  if (!response.ok) throw new MercadoPagoError(`Mercado Pago ${init.method || 'GET'} ${path.split('?')[0]} -> ${response.status}`, response.status);
   return (await response.json()) as T;
 }
 
