@@ -16,7 +16,11 @@ export async function POST(request: Request) {
   const id = String(url.searchParams.get('data.id') || body.data?.id || url.searchParams.get('id') || '');
 
   const signature = verifyWebhookSignature(request, url.searchParams.get('data.id') || id || null);
-  if (signature === false) return Response.json({ error: 'assinatura inválida' }, { status: 401 });
+  if (signature === false) {
+    console.warn('[mp-webhook] assinatura inválida', { type });
+    return Response.json({ error: 'assinatura inválida' }, { status: 401 });
+  }
+  console.info('[mp-webhook] recebido', { type, signed: signature === true });
   if (!id || !/^[A-Za-z0-9-]{1,64}$/.test(id) || !canUseMercadoPago() || !process.env.SUPABASE_SECRET_KEY) return ok();
 
   try {
@@ -57,7 +61,11 @@ export async function POST(request: Request) {
     return ok();
   } catch (error) {
     // Recurso inexistente (ex.: "Simular notificação" do painel): nada a fazer, não pede reenvio.
-    if (error instanceof MercadoPagoError && error.status === 404) return ok();
+    if (error instanceof MercadoPagoError && error.status === 404) {
+      console.info('[mp-webhook] recurso inexistente no Mercado Pago, ignorado', { type });
+      return ok();
+    }
+    console.error('[mp-webhook] falha ao processar', { type, error: error instanceof Error ? error.message : 'erro' });
     // 500 faz o Mercado Pago reenviar a notificação mais tarde.
     return Response.json({ error: 'falha temporária' }, { status: 500 });
   }
