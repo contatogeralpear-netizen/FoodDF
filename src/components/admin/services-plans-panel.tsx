@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
   CalendarClock,
@@ -11,14 +11,43 @@ import {
   Infinity as InfinityIcon,
   List,
   Megaphone,
+  Receipt,
   Settings,
   ShieldCheck,
-  Sparkles,
+  Snowflake,
   Tag,
+  TicketPercent,
   TrendingUp,
   X,
 } from 'lucide-react';
 import { adminClient } from '@/lib/admin';
+import { money } from '@/lib/domain';
+
+type Quote = { offer_id: string; offer_kind: 'service' | 'plan'; title: string; list_price: number; discount: number; amount: number; coupon_code: string | null; coupon_label: string | null };
+type StatementPurchase = {
+  id: string; offer_id: string; offer_kind: 'service' | 'plan'; title: string; list_price: number; discount: number; amount: number;
+  coupon_code: string | null; status: string; created_at: string; paid_at: string | null; cancelled_at: string | null; next_payment_at: string | null;
+  payments: { amount: number; status: string; paid_at: string | null }[];
+};
+type Statement = { purchases: StatementPurchase[]; frozen_items: number };
+type Notice = { kind: 'ok' | 'warn' | 'error'; text: string };
+
+const PURCHASE_STATUS: Record<string, string> = {
+  pending: 'Aguardando pagamento', approved: 'Pago', authorized: 'Assinatura ativa', rejected: 'Recusado',
+  cancelled: 'Cancelado', paused: 'Pausada', refunded: 'Estornado',
+};
+const shortDate = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—');
+
+async function billingApi(path: string, payload: Record<string, unknown>) {
+  const { data: { session } } = await adminClient().auth.getSession();
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, data };
+}
 
 export interface RestaurantServicePlanOrder {
   id: string;
@@ -189,30 +218,119 @@ export default function ServicesPlansPanel({
 }) {
   const [selectedOffer, setSelectedOffer] = useState<OfferItem | null>(null);
   const [requestSaved, setRequestSaved] = useState(false);
+  const [coupon, setCoupon] = useState('');
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [payerEmail, setPayerEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [modalError, setModalError] = useState('');
+  const [statement, setStatement] = useState<Statement | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
 
   const normalizedPlan = activePlan === 'pro' ? 'plano-ilimitado' : activePlan;
   const activePlanObj = MONTHLY_PLANS.find(p => p.id === normalizedPlan);
   const activeServiceObjs = RESTAURANT_SERVICES.filter(s => activeServices.includes(s.id));
 
+  const loadStatement = useCallback(async () => {
+    if (!restaurantId) return;
+    const { data, error } = await adminClient().rpc('fooddf_billing_statement', { rid: restaurantId });
+    if (!error && data) setStatement(data as Statement);
+  }, [restaurantId]);
+  useEffect(() => { void loadStatement(); }, [loadStatement]);
+
+  // Volta do Mercado Pago: mostra o resultado e atualiza o painel quando o webhook confirmar.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get('pagamento');
+    const subscription = params.get('assinatura');
+    if (!payment && !subscription) return;
+    setNotice(
+      payment === 'aprovado' ? { kind: 'ok', text: 'Pagamento aprovado! A liberação é automática assim que o Mercado Pago confirmar (normalmente em segundos).' }
+      : payment === 'pendente' ? { kind: 'warn', text: 'Pagamento pendente. Assim que o Mercado Pago confirmar (Pix ou boleto), liberamos automaticamente.' }
+      : payment === 'falhou' ? { kind: 'error', text: 'O pagamento não foi concluído. Você pode tentar novamente.' }
+      : { kind: 'ok', text: 'Assinatura enviada ao Mercado Pago. Assim que for autorizada, seu plano é liberado automaticamente.' }
+    );
+    params.delete('pagamento');
+    params.delete('assinatura');
+    const qs = params.toString();
+    window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : ''));
+    const timer = window.setTimeout(() => { onRequested?.(); void loadStatement(); }, 5000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function handleAcquireClick(item: OfferItem) {
     setSelectedOffer(item);
     setRequestSaved(false);
+    setCoupon('');
+    setQuote(null);
+    setModalError('');
     if (!restaurantId) return;
-    try {
-      const { error } = await adminClient().rpc('fooddf_request_service_plan', {
-        p_restaurant_id: restaurantId,
-        p_offer_id: item.id,
-        p_offer_kind: item.kind,
-        p_offer_title: item.title,
-        p_price_label: item.priceLabel,
-      });
-      if (!error) {
-        setRequestSaved(true);
-        onRequested?.();
-      }
-    } catch {
-      // silencioso em ambientes de teste isolados
+    const { data: { user } } = await adminClient().auth.getUser();
+    setPayerEmail(user?.email || '');
+    const result = await billingApi('/api/billing/quote', { restaurantId, offerId: item.id });
+    if (result.ok) setQuote(result.data as Quote);
+  }
+
+  async function applyCoupon() {
+    if (!selectedOffer || !restaurantId || !coupon.trim()) return;
+    setBusy(true);
+    const result = await billingApi('/api/billing/quote', { restaurantId, offerId: selectedOffer.id, couponCode: coupon.trim() });
+    setBusy(false);
+    if (!result.ok) { setModalError(result.data.error || 'Cupom inválido.'); return; }
+    setModalError('');
+    setQuote(result.data as Quote);
+  }
+
+  // Sem pagamento online configurado: registra o interesse para a equipe liberar (fluxo anterior).
+  async function registerInterest(item: OfferItem) {
+    if (!restaurantId) return;
+    const { error } = await adminClient().rpc('fooddf_request_service_plan', {
+      p_restaurant_id: restaurantId,
+      p_offer_id: item.id,
+      p_offer_kind: item.kind,
+      p_offer_title: item.title,
+      p_price_label: item.priceLabel,
+    });
+    if (!error) {
+      setRequestSaved(true);
+      onRequested?.();
     }
+  }
+
+  async function pay() {
+    if (!selectedOffer || !restaurantId) return;
+    setBusy(true);
+    setModalError('');
+    try {
+      const result = await billingApi('/api/billing/checkout', {
+        restaurantId, offerId: selectedOffer.id, couponCode: quote?.coupon_code ? coupon.trim() : '', payerEmail,
+      });
+      if (result.ok && result.data.url) { window.location.href = result.data.url; return; }
+      if (result.ok && result.data.free) {
+        setNotice({ kind: 'ok', text: `${selectedOffer.title} liberado com o cupom!` });
+        setSelectedOffer(null);
+        onRequested?.();
+        void loadStatement();
+        return;
+      }
+      if (result.status === 503 && result.data.code === 'not_configured') { await registerInterest(selectedOffer); return; }
+      setModalError(result.data.error || 'Não foi possível abrir o pagamento.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancelPlan() {
+    if (!restaurantId) return;
+    setBusy(true);
+    const result = await billingApi('/api/billing/cancel', { restaurantId });
+    setBusy(false);
+    setConfirmCancel(false);
+    if (!result.ok) { setNotice({ kind: 'error', text: result.data.error || 'Não foi possível cancelar agora.' }); return; }
+    setNotice({ kind: 'ok', text: 'Assinatura cancelada. Seu cardápio voltou ao plano padrão (10 itens): os itens excedentes foram congelados, não excluídos.' });
+    onRequested?.();
+    void loadStatement();
   }
 
   function findOrderFor(offerId: string): RestaurantServicePlanOrder | undefined {
@@ -260,6 +378,13 @@ export default function ServicesPlansPanel({
           <p>Valorize seus pratos e facilite a escolha de quem vai pedir.</p>
         </div>
       </section>
+
+      {notice && (
+        <div className={`sp-pay-notice is-${notice.kind}`} role="status">
+          <span>{notice.text}</span>
+          <button type="button" aria-label="Fechar aviso" onClick={() => setNotice(null)}><X size={16} /></button>
+        </div>
+      )}
 
       {/* RESUMO DOS SERVIÇOS E PLANOS ATIVOS LIBERADOS PELO PAINEL MASTER */}
       {(activePlanObj || activeServiceObjs.length > 0) && (
@@ -463,57 +588,138 @@ export default function ServicesPlansPanel({
                     </button>
                   )}
                 </div>
+                {isPlanActive && (
+                  confirmCancel ? (
+                    <div className="sp-cancel-row" role="alert">
+                      <span>Cancelar a assinatura? A cobrança para e o cardápio volta para 10 itens; os excedentes ficam congelados (não são excluídos).</span>
+                      <div>
+                        <button type="button" className="button outline small" onClick={() => setConfirmCancel(false)}>Manter plano</button>
+                        <button type="button" className="button small sp-cancel-confirm" disabled={busy} onClick={() => void cancelPlan()}>
+                          {busy ? 'Cancelando…' : 'Confirmar cancelamento'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button type="button" className="sp-cancel-link" onClick={() => setConfirmCancel(true)}>Cancelar assinatura</button>
+                  )
+                )}
               </article>
             );
           })}
         </div>
       </section>
 
-      {/* MODAL PERSUASIVO AO CLICAR EM "ADQUIRIR" */}
+      {/* EXTRATO DE SERVIÇOS E PLANOS ADQUIRIDOS */}
+      <section className="sp-section sp-statement" aria-labelledby="sp-statement-heading">
+        <div className="sp-section-heading">
+          <h2 id="sp-statement-heading">Extrato de serviços e planos</h2>
+          <SectionSparks />
+        </div>
+        {statement && statement.frozen_items > 0 && (
+          <div className="sp-frozen-alert" role="status">
+            <Snowflake size={18} />
+            <span>
+              <strong>{statement.frozen_items} {statement.frozen_items === 1 ? 'item congelado' : 'itens congelados'}</strong> no seu cardápio:
+              continuam salvos, mas ficam fora do ar até você contratar um plano com mais itens.
+            </span>
+          </div>
+        )}
+        {statement?.purchases.length ? (
+          <div className="sp-statement-wrap">
+            <table className="sp-statement-table">
+              <thead>
+                <tr><th>Data</th><th>Item</th><th>Tipo</th><th>Valor</th><th>Situação</th><th>Detalhes</th></tr>
+              </thead>
+              <tbody>
+                {statement.purchases.map(p => {
+                  const charges = p.payments.filter(x => x.status === 'approved' || x.status === 'processed').length;
+                  return (
+                    <tr key={p.id}>
+                      <td>{shortDate(p.paid_at || p.created_at)}</td>
+                      <td className="sp-statement-title">{p.title}</td>
+                      <td>{p.offer_kind === 'plan' ? 'Assinatura mensal' : 'Avulso'}</td>
+                      <td>
+                        <strong>{money(p.amount)}{p.offer_kind === 'plan' ? '/mês' : ''}</strong>
+                        {p.discount > 0 && <small>Cupom {p.coupon_code} (−{money(p.discount)})</small>}
+                      </td>
+                      <td><span className={`sp-status sp-status-${p.status}`}>{PURCHASE_STATUS[p.status] || p.status}</span></td>
+                      <td className="sp-statement-details">
+                        {p.offer_kind === 'plan' && p.status === 'authorized' && p.next_payment_at ? `Próxima cobrança em ${shortDate(p.next_payment_at)}` : ''}
+                        {p.cancelled_at ? `Encerrado em ${shortDate(p.cancelled_at)}` : ''}
+                        {charges > 0 ? `${p.cancelled_at || p.next_payment_at ? ' · ' : ''}${charges} ${charges === 1 ? 'cobrança paga' : 'cobranças pagas'}` : ''}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="sp-statement-empty"><Receipt size={18} /> Nenhuma compra registrada ainda. Os serviços e planos contratados aparecem aqui.</p>
+        )}
+      </section>
+
+      {/* MODAL DE PAGAMENTO (MERCADO PAGO) */}
       {selectedOffer && (
-        <div className="admin-modal-backdrop" onClick={() => setSelectedOffer(null)}>
+        <div className="admin-modal-backdrop" onClick={() => !busy && setSelectedOffer(null)}>
           <section
-            className="admin-modal sp-coming-soon-modal"
+            className="admin-modal sp-checkout-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="sp-modal-title"
             onClick={e => e.stopPropagation()}
           >
-            <button
-              type="button"
-              autoFocus
-              className="admin-modal-close"
-              aria-label="Fechar aviso"
-              onClick={() => setSelectedOffer(null)}
-            >
+            <button type="button" autoFocus className="admin-modal-close" aria-label="Fechar" onClick={() => setSelectedOffer(null)}>
               <X size={21} />
             </button>
+            <span className="sp-modal-tag">{selectedOffer.kind === 'plan' ? 'Assinatura mensal · sem fidelidade' : 'Pagamento único'}</span>
+            <h2 id="sp-modal-title">{selectedOffer.title}</h2>
 
-            <span className="sp-modal-icon">
-              <Sparkles size={30} />
-            </span>
+            {requestSaved ? (
+              <>
+                <p className="sp-modal-subtext">
+                  O pagamento online está sendo ativado. Registramos seu interesse em &ldquo;{selectedOffer.title}&rdquo; e nossa equipe vai liberar para você.
+                </p>
+                <button type="button" className="button primary wide" onClick={() => setSelectedOffer(null)}>Entendi</button>
+              </>
+            ) : (
+              <>
+                <div className="sp-checkout-summary">
+                  <div><span>Valor</span><strong>{quote ? money(quote.list_price) : selectedOffer.priceLabel}{selectedOffer.kind === 'plan' && quote ? '/mês' : ''}</strong></div>
+                  {quote && quote.discount > 0 && (
+                    <div className="is-discount"><span>Cupom {quote.coupon_code}</span><strong>− {money(quote.discount)}</strong></div>
+                  )}
+                  {quote && (
+                    <div className="is-total"><span>Total{selectedOffer.kind === 'plan' ? ' por mês' : ''}</span><strong>{money(quote.amount)}</strong></div>
+                  )}
+                </div>
 
-            <span className="sp-modal-tag">
-              {selectedOffer.title} · {selectedOffer.priceLabel}
-            </span>
+                <label className="sp-checkout-field">
+                  <span><TicketPercent size={15} /> Cupom de desconto</span>
+                  <div className="sp-coupon-row">
+                    <input value={coupon} maxLength={30} placeholder="Digite o código" onChange={e => setCoupon(e.target.value.toUpperCase())} />
+                    <button type="button" className="button outline" disabled={busy || !coupon.trim()} onClick={() => void applyCoupon()}>Aplicar</button>
+                  </div>
+                </label>
 
-            <h2 id="sp-modal-title">
-              Calma que em breve esta função irá funcionar, trazendo uma nova experiência para você.
-            </h2>
+                {selectedOffer.kind === 'plan' && (
+                  <label className="sp-checkout-field">
+                    <span>E-mail da sua conta Mercado Pago</span>
+                    <input type="email" value={payerEmail} maxLength={200} onChange={e => setPayerEmail(e.target.value)} />
+                    <small>A cobrança é mensal no cartão e pode ser cancelada aqui no painel a qualquer momento.</small>
+                  </label>
+                )}
 
-            <p className="sp-modal-subtext">
-              {requestSaved
-                ? `Registramos seu interesse em "${selectedOffer.title}" para nossa equipe! Assim que ativado, seu painel será liberado automaticamente.`
-                : `Estamos finalizando a ativação automática em 1 clique para você contratar ${selectedOffer.title} com liberação imediata no FOODDF!`}
-            </p>
+                {modalError && <p className="sp-checkout-error" role="alert">{modalError}</p>}
 
-            <button
-              type="button"
-              className="button primary wide"
-              onClick={() => setSelectedOffer(null)}
-            >
-              Entendi, quero ser avisado
-            </button>
+                <button type="button" className="button primary wide" disabled={busy} onClick={() => void pay()}>
+                  {busy ? 'Abrindo…' : quote && quote.amount === 0 ? 'Ativar grátis com o cupom' : 'Pagar com Mercado Pago'}
+                </button>
+                <p className="sp-checkout-secure">
+                  <ShieldCheck size={14} /> Pagamento processado pelo Mercado Pago{selectedOffer.kind === 'plan' ? ' (cartão de crédito)' : ' (Pix, cartão ou boleto)'}. Liberação automática após a confirmação.
+                </p>
+              </>
+            )}
           </section>
         </div>
       )}
