@@ -15,6 +15,10 @@ export function checkOrigin(request: Request) {
   return !origin || origin === new URL(request.url).origin || origin === process.env.FOODDF_SITE_URL;
 }
 
+export function bearerToken(request: Request) {
+  return request.headers.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1] || null;
+}
+
 export function clientIp(request: Request) {
   return request.headers.get('x-vercel-forwarded-for') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
 }

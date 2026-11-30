@@ -18,8 +18,15 @@ export async function GET(request: Request) {
     restaurantName = catalog.restaurant.name;
     location = `${catalog.restaurant.city} / ${catalog.restaurant.state}`;
     cuisine = catalog.restaurant.cuisine || 'Cardápio Digital';
-    if (catalog.restaurant.logo && (catalog.restaurant.logo.startsWith('http://') || catalog.restaurant.logo.startsWith('https://'))) {
-      logoUrl = catalog.restaurant.logo;
+    // Só busca logos hospedados no Storage do próprio projeto (evita o servidor baixar URLs arbitrárias).
+    const storageHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : '';
+    if (catalog.restaurant.logo && storageHost) {
+      try {
+        const parsed = new URL(catalog.restaurant.logo);
+        if (parsed.protocol === 'https:' && parsed.hostname === storageHost) logoUrl = parsed.toString();
+      } catch {
+        // logo sem URL absoluta (ex.: imagem padrão): segue sem logo
+      }
     }
   } catch (err) {
     if (!(err instanceof RestaurantNotFoundError)) {

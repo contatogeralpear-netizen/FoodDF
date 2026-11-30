@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '**.supabase.co',
+        // Só o Storage deste projeto (evita usar o otimizador de imagens com qualquer projeto Supabase).
+        hostname: 'qegwmsvwmanppoksqsgp.supabase.co',
+        pathname: '/storage/v1/object/public/**',
       },
     ],
   },

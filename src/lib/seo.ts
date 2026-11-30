@@ -1,9 +1,8 @@
 /**
  * Configuração canônica de origem e SEO para o FOODDF.
- * Enquanto o domínio definitivo (fooddf.com.br) não tiver DNS configurado e respondendo,
- * utilizamos o host em produção funcional (fooddf.vercel.app) para evitar canonicals quebrados.
+ * Domínio definitivo: fooddf.com.br (fooddf.vercel.app redireciona com 308 para ele).
  */
-const defaultFunctionalOrigin = 'https://fooddf.vercel.app';
+const defaultFunctionalOrigin = 'https://fooddf.com.br';
 
 export const siteOrigin = (() => {
   try {

@@ -26,6 +26,12 @@ export function proxy(request: NextRequest) {
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  // CSP mínima que não depende de nonce: bloqueia <base> injetado, plugins, embutir o site em
+  // iframes de terceiros e envio de formulários para outros domínios.
+  response.headers.set(
+    'Content-Security-Policy',
+    "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+  );
 
   // 3. Controle rigoroso de indexação em rotas privadas e de demonstração
   const isPrivateRoute =
