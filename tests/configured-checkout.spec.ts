@@ -19,6 +19,13 @@ test('configurações administrativas chegam ao pedido com promoções e adicion
  await page.getByLabel('Nome',{exact:true}).fill('Cliente teste');await page.getByLabel('WhatsApp',{exact:true}).fill('61999990000');await page.getByLabel('Rua, quadra e número').fill('Endereço fictício, 12');await page.getByLabel('Cidade',{exact:true}).selectOption('Taguatinga');await page.getByRole('button',{name:'Continuar para pagamento'}).click();await expect(page.getByRole('alert').filter({hasText:'Entregamos nas cidades'})).toContainText('Asa Sul');
  await page.getByLabel('Cidade',{exact:true}).selectOption('Asa Sul');await page.getByRole('button',{name:'Continuar para pagamento'}).click();await expect(page.getByRole('radio')).toHaveCount(1);await expect(page.getByRole('radio',{name:/Dinheiro/})).toBeVisible();await expect(page.locator('.checkout-summary .total')).toContainText('72,30');
  await page.getByRole('button',{name:'Revisar pedido',exact:true}).click();await page.evaluate(()=>{window.open=url=>{(window as unknown as {testUrl:string}).testUrl=String(url);return null;}});await page.getByRole('button',{name:'Enviar pedido pelo WhatsApp'}).click();await expect.poll(async()=>page.evaluate(()=>(window as unknown as {testUrl?:string}).testUrl)).toBeTruthy();const url=await page.evaluate(()=>(window as unknown as {testUrl:string}).testUrl);const message=new URL(url).searchParams.get('text');expect(message).toContain('Bacon extra');expect(message).toContain('72,30');expect(message).toContain('29,90');
+ await expect(page.getByRole('heading',{name:'Pedido concluído!'})).toBeVisible();
+ await expect(page.getByText('Número do pedido: FD9001')).toBeVisible();
+ await expect(page.getByRole('link',{name:'Abrir conversa no WhatsApp'})).toHaveAttribute('href',url);
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('fooddf-cart-v1'))).toBeNull();
+ await page.getByRole('button',{name:'Voltar ao cardápio'}).click();
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Abrir sacola com 0 itens'})).toBeVisible();
 });
 
 test('chave Pix configurada aparece no checkout mesmo em modo demonstração',async({page})=>{
