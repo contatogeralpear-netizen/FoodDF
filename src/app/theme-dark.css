@@ -349,6 +349,7 @@ html[data-theme='dark'] .search-field input::placeholder {
 
 html[data-theme='dark'] .delivery-tabs > button,
 html[data-theme='dark'] .payment-option,
+html[data-theme='dark'] .pix-recipient,
 html[data-theme='dark'] .pix-key,
 html[data-theme='dark'] .pix-steps li > span,
 html[data-theme='dark'] .step > span,

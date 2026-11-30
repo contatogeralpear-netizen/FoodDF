@@ -22,7 +22,7 @@ test('configurações administrativas chegam ao pedido com promoções e adicion
 });
 
 test('chave Pix configurada aparece no checkout mesmo em modo demonstração',async({page})=>{
- await page.route('**/api/catalog?*',route=>route.fulfill({json:{restaurant:{id:'demo-pix',slug:'demo-pix',name:'Loja Pix Demo',state:'DF',city:'Brasília',address:'Rua modelo, 10',isDemo:true,isOpen:true,deliveryFee:0,deliveryEnabled:true,pickupEnabled:true,minOrder:0,paymentMethods:['pix'],pixKey:'pix@fooddf.test',pixName:'Loja Pix Demo',pixCity:'Brasilia',whatsapp:'5561982429847'},products:[{id:'p1',name:'Combo Pix',description:'Teste',price:2500,category:'Combos',image:'combo'}]}}));
+ await page.route('**/api/catalog?*',route=>route.fulfill({json:{restaurant:{id:'demo-pix',slug:'demo-pix',name:'Loja Pix Demo',state:'DF',city:'Brasília',address:'Rua modelo, 10',isDemo:true,isOpen:true,deliveryFee:0,deliveryEnabled:true,pickupEnabled:true,minOrder:0,paymentMethods:['pix'],pixKey:'pix@fooddf.test',pixName:'Recebedor Pix Demo',pixCity:'Brasilia',whatsapp:'5561982429847'},products:[{id:'p1',name:'Combo Pix',description:'Teste',price:2500,category:'Combos',image:'combo'}]}}));
  await page.route('**/api/events',route=>route.fulfill({status:204}));
  await page.goto('/?restaurante=demo-pix');
  await page.getByRole('button',{name:'Aceitar e Continuar'}).click();
@@ -34,6 +34,7 @@ test('chave Pix configurada aparece no checkout mesmo em modo demonstração',as
  await page.getByLabel('WhatsApp',{exact:true}).fill('61999990000');
  await page.getByRole('button',{name:'Continuar para pagamento'}).click();
  await page.getByRole('button',{name:'Continuar com Pix'}).click();
+ await expect(page.locator('.pix-recipient')).toContainText('Recebedor Pix Demo');
  await expect(page.locator('.pix-key')).not.toHaveText('pix@fooddf.test');
  await expect(page.locator('.pix-key')).toContainText('•');
  await page.getByRole('button',{name:'Exibir chave Pix'}).click();
