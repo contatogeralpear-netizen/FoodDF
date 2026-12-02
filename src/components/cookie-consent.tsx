@@ -93,11 +93,11 @@ export function CookieConsent() {
           <p style={{ fontSize: '12px', lineHeight: 1.5, color: '#553549', margin: '0 0 14px' }}>
             Usamos cookies necessários para a sacola de pedidos e o login. Se você aceitar, também poderemos usar cookies de
             publicidade do Google quando houver anúncios no site. Você pode mudar a escolha quando quiser. Veja a{' '}
-            <a href="/privacidade" style={{ color: '#ff5900', fontWeight: 700, textDecoration: 'underline' }}>
+            <a href="/privacidade" style={{ color: '#c2410c', fontWeight: 700, textDecoration: 'underline' }}>
               Política de Privacidade (LGPD)
             </a>{' '}
             e as{' '}
-            <a href="/cookies" style={{ color: '#ff5900', fontWeight: 700, textDecoration: 'underline' }}>
+            <a href="/cookies" style={{ color: '#c2410c', fontWeight: 700, textDecoration: 'underline' }}>
               Preferências de Cookies
             </a>.
           </p>
@@ -106,7 +106,7 @@ export function CookieConsent() {
               type="button"
               onClick={() => choose(true)}
               style={{
-                background: '#ff5900',
+                background: '#cc4400',
                 color: '#ffffff',
                 border: 'none',
                 padding: '8px 16px',

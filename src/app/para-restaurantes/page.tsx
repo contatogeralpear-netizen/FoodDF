@@ -9,13 +9,13 @@ import './restaurant-landing.css';
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata(): Metadata {
-  const title = 'Cardápio digital grátis para restaurantes';
+  const title = 'Cardápio digital grátis para restaurantes, sem comissão';
   const description =
     'Cardápio digital grátis com até 10 itens, sem comissão por pedido. Receba os pedidos direto no WhatsApp do seu restaurante com o FOODDF.';
   return {
     title,
     description,
-    keywords: ['cardápio digital grátis', 'cadastrar restaurante', 'pedidos pelo WhatsApp', 'FOODDF para restaurantes'],
+    keywords: ['cardápio digital grátis', 'cardápio online grátis', 'cardápio digital Brasília', 'delivery sem comissão', 'vender sem iFood', 'pedidos pelo WhatsApp'],
     alternates: { canonical: '/para-restaurantes' },
     robots: indexableRobots,
     openGraph: ogDefaults('/para-restaurantes', title, description),
@@ -51,6 +51,18 @@ const FAQ_LIST = [
   {
     question: 'O FOODDF é gratuito para restaurantes?',
     answer: 'Sim. O cadastro e o cardápio com até 10 itens são grátis, sem comissão por pedido. Para cadastrar mais itens existem planos mensais opcionais, que podem ser cancelados a qualquer momento.',
+  },
+  {
+    question: 'Quanto custa criar um cardápio digital?',
+    answer: 'No FOODDF, nada para até 10 itens. Se precisar de mais, há planos mensais opcionais: R$ 19,90 (até 20 itens), R$ 49,90 (até 50) e R$ 119,90 (ilimitado), sempre sem comissão por pedido.',
+  },
+  {
+    question: 'Onde posso criar um cardápio online grátis?',
+    answer: 'Aqui mesmo: crie sua conta, cadastre até 10 itens com fotos e preços e compartilhe o link do cardápio no WhatsApp, no Instagram ou em um QR Code no balcão.',
+  },
+  {
+    question: 'Como vender delivery sem depender do iFood?',
+    answer: 'Com um canal próprio: cardápio digital com link, pedidos chegando no seu WhatsApp e pagamento por Pix direto na sua conta. Assim você não paga comissão por pedido e fica com o contato do cliente.',
   },
   {
     question: 'Quem pode se cadastrar?',

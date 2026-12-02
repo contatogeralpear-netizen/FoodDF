@@ -133,7 +133,8 @@ export default function HowItWorksClient({ faqs }: { faqs: readonly FaqItem[] })
               fill
               sizes="(max-width: 920px) 100vw, 64vw"
               quality={75}
-              preload
+              loading="eager"
+              fetchPriority="high"
               className="home-hero-img how-hero-img"
             />
             <svg className="home-hero-curve" viewBox="0 0 180 540" preserveAspectRatio="none" aria-hidden="true">

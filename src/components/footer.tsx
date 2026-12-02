@@ -103,6 +103,8 @@ export function SiteFooter() {
               <li><a href="/guias/como-pedir-pelo-whatsapp-com-seguranca">Como Pedir pelo WhatsApp com Segurança</a></li>
               <li><a href="/guias/pagamento-por-pix-direto-ao-restaurante">Como Funciona o Pagamento por Pix</a></li>
               <li><a href="/guias/como-montar-cardapio-digital-gratis">Como Montar um Cardápio Digital</a></li>
+              <li><a href="/guias/como-vender-delivery-sem-ifood">Como Vender Delivery sem iFood</a></li>
+              <li><a href="/guias">Todos os Guias</a></li>
               <li><a href="/llms.txt">Documentação para IAs (llms.txt)</a></li>
             </ul>
           </div>

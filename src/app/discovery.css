@@ -1525,7 +1525,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: #f25c05;
+  background: #cc4400; /* contraste AA com texto branco (4,8:1) */
   color: #ffffff;
   font-size: 18px;
   font-weight: 800;
@@ -1537,7 +1537,7 @@
 }
 
 .home-hero-cta:hover {
-  background: #df5200;
+  background: #b93d00;
   transform: translateY(-2px);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
 }
@@ -3660,7 +3660,7 @@
     gap: 3px;
     font-size: 12px;
     font-weight: 850;
-    color: #ef5a0c;
+    color: #a83800;
     flex-shrink: 0;
   }
 }

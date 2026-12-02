@@ -51,6 +51,7 @@ export function GET() {
 - Guias (índice): ${siteOrigin}/guias
   - Como Pedir pelo WhatsApp com Segurança: ${siteOrigin}/guias/como-pedir-pelo-whatsapp-com-seguranca
   - Pagamento por Pix Direto ao Restaurante: ${siteOrigin}/guias/pagamento-por-pix-direto-ao-restaurante
+  - Como Vender Delivery sem iFood: ${siteOrigin}/guias/como-vender-delivery-sem-ifood
   - Como Montar um Cardápio Digital Grátis: ${siteOrigin}/guias/como-montar-cardapio-digital-gratis
 - Políticas e Legal:
   - Sobre: ${siteOrigin}/sobre

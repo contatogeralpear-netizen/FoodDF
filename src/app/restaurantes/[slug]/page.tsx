@@ -31,12 +31,12 @@ export async function generateMetadata({ params, searchParams }: RestaurantPageP
       ? `Pedido ${orderParam} • ${restaurant.name} — Acompanhe e Avalie`
       : restaurant.isDemo
         ? `${restaurant.name} — Demonstração Ilustrativa`
-        : `${restaurant.name} em ${restaurant.city}/${restaurant.state}`;
+        : `Cardápio ${restaurant.name} — ${restaurant.city}/${restaurant.state}`;
     const description = orderParam
       ? `Acompanhe os dados do seu pedido ${orderParam} em ${restaurant.name} e realize sua avaliação do atendimento e da refeição escolhida.`
       : restaurant.isDemo
         ? 'Conheça um cardápio fictício e veja como funciona o FOODDF. Não há cobrança na demonstração.'
-        : `${restaurant.description || `Conheça o cardápio de ${restaurant.name}`} · ${restaurant.city}/${restaurant.state}.`;
+        : `Veja o cardápio de ${restaurant.name} em ${restaurant.city}/${restaurant.state}${restaurant.description ? `: ${restaurant.description}` : ''}. Monte o pedido e envie direto pelo WhatsApp do restaurante.`;
     const shareImage1x1 = `${siteOrigin}/api/og/restaurant?slug=${encodeURIComponent(restaurant.slug)}${orderParam ? `&pedido=${encodeURIComponent(orderParam)}` : ''}`;
 
     return {
@@ -96,6 +96,12 @@ export default async function RestaurantPage({ params }: RestaurantPageProps) {
         servesCuisine: r.cuisine || undefined,
         telephone: r.whatsapp ? `+${r.whatsapp.replace(/\D/g, '')}` : undefined,
         acceptsReservations: false,
+        priceRange: (() => {
+          const prices = catalog.products.map(p => p.price).filter(p => p > 0);
+          if (!prices.length) return undefined;
+          const brl = (cents: number) => `R$ ${Math.round(cents / 100)}`;
+          return `${brl(Math.min(...prices))}–${brl(Math.max(...prices))}`;
+        })(),
         paymentAccepted: r.paymentMethods?.length
           ? r.paymentMethods.map(m => (m === 'pix' ? 'Pix' : m === 'cash' ? 'Dinheiro' : 'Cartão')).join(', ')
           : undefined,

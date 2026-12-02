@@ -31,6 +31,14 @@ export const GUIDES: Guide[] = [
     dateModified: '2026-12-01T10:00:00-03:00',
   },
   {
+    slug: 'como-vender-delivery-sem-ifood',
+    seoTitle: 'Como vender delivery sem iFood: canal próprio no WhatsApp',
+    shortTitle: 'Vender delivery sem iFood',
+    description: 'Passo a passo para o restaurante vender delivery sem depender do iFood: cardápio digital próprio, pedidos no WhatsApp, Pix direto e divulgação local.',
+    datePublished: '2026-12-01T10:00:00-03:00',
+    dateModified: '2026-12-01T10:00:00-03:00',
+  },
+  {
     slug: 'como-montar-cardapio-digital-gratis',
     seoTitle: 'Como montar um cardápio digital grátis para delivery',
     shortTitle: 'Cardápio digital grátis para delivery',

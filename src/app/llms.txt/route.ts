@@ -18,6 +18,7 @@ export function GET() {
 - [Todos os guias](${siteOrigin}/guias): Índice com os guias práticos do FOODDF.
 - [Como pedir comida pelo WhatsApp com segurança](${siteOrigin}/guias/como-pedir-pelo-whatsapp-com-seguranca): Boas práticas e segurança em pedidos de delivery pelo WhatsApp.
 - [Pagamento por Pix direto ao restaurante](${siteOrigin}/guias/pagamento-por-pix-direto-ao-restaurante): Funcionamento do Pix ponta a ponta sem taxas de intermediação.
+- [Como vender delivery sem iFood](${siteOrigin}/guias/como-vender-delivery-sem-ifood): Passo a passo para o restaurante ter canal próprio com cardápio digital, WhatsApp e Pix.
 - [Como montar um cardápio digital grátis](${siteOrigin}/guias/como-montar-cardapio-digital-gratis): Dicas para estruturar categorias e potencializar vendas no delivery.
 
 ## Políticas e Informações Institucionais

@@ -324,7 +324,8 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
               fill
               sizes="(max-width: 920px) 100vw, 65vw"
               quality={75}
-              preload
+              loading="eager"
+              fetchPriority="high"
               className="home-hero-img"
             />
             <svg className="home-hero-curve" viewBox="0 0 180 540" preserveAspectRatio="none" aria-hidden="true">
