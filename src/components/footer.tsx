@@ -104,6 +104,9 @@ export function SiteFooter() {
               <li><a href="/guias/pagamento-por-pix-direto-ao-restaurante">Como Funciona o Pagamento por Pix</a></li>
               <li><a href="/guias/como-montar-cardapio-digital-gratis">Como Montar um Cardápio Digital</a></li>
               <li><a href="/guias/como-vender-delivery-sem-ifood">Como Vender Delivery sem iFood</a></li>
+              <li><a href="/guias/quanto-custa-cardapio-digital">Quanto Custa um Cardápio Digital</a></li>
+              <li><a href="/guias/como-escolher-cardapio-digital">Como Escolher um Cardápio Digital</a></li>
+              <li><a href="/guias/cardapio-para-imprimir-gratis">Cardápio para Imprimir Grátis</a></li>
               <li><a href="/guias">Todos os Guias</a></li>
               <li><a href="/llms.txt">Documentação para IAs (llms.txt)</a></li>
             </ul>

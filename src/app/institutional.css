@@ -301,3 +301,12 @@ html[data-theme='dark'] .institutional-highlight-box {
   background: rgba(255, 105, 20, 0.14);
   color: #ffe3d1;
 }
+
+/* Tabelas dos guias (ex.: preços) */
+.institutional-content table { width: 100%; min-width: 420px; border-collapse: collapse; margin: 8px 0 18px; font-size: 14px; }
+.institutional-content th, .institutional-content td { padding: 10px 12px; border-bottom: 1px solid #efe3ea; text-align: left; }
+.institutional-content th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: #8c7384; background: #fbf6fa; }
+.institutional-content td:last-child { font-weight: 700; white-space: nowrap; }
+html[data-theme='dark'] .institutional-content th { background: #231821; color: #c4afc2; }
+html[data-theme='dark'] .institutional-content th,
+html[data-theme='dark'] .institutional-content td { border-color: #3a2a38; }

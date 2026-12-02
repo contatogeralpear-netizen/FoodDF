@@ -20,6 +20,9 @@ export function GET() {
 - [Pagamento por Pix direto ao restaurante](${siteOrigin}/guias/pagamento-por-pix-direto-ao-restaurante): Funcionamento do Pix ponta a ponta sem taxas de intermediação.
 - [Como vender delivery sem iFood](${siteOrigin}/guias/como-vender-delivery-sem-ifood): Passo a passo para o restaurante ter canal próprio com cardápio digital, WhatsApp e Pix.
 - [Como montar um cardápio digital grátis](${siteOrigin}/guias/como-montar-cardapio-digital-gratis): Dicas para estruturar categorias e potencializar vendas no delivery.
+- [Quanto custa um cardápio digital](${siteOrigin}/guias/quanto-custa-cardapio-digital): Modelos de cobrança (grátis, mensalidade, comissão) e preços do FOODDF.
+- [Como escolher um cardápio digital](${siteOrigin}/guias/como-escolher-cardapio-digital): Critérios para comparar ferramentas de cardápio e pedidos.
+- [Cardápio para imprimir grátis](${siteOrigin}/guias/cardapio-para-imprimir-gratis): Como criar um cardápio impresso com QR Code para o cardápio digital.
 
 ## Políticas e Informações Institucionais
 

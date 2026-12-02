@@ -53,6 +53,9 @@ export function GET() {
   - Pagamento por Pix Direto ao Restaurante: ${siteOrigin}/guias/pagamento-por-pix-direto-ao-restaurante
   - Como Vender Delivery sem iFood: ${siteOrigin}/guias/como-vender-delivery-sem-ifood
   - Como Montar um Cardápio Digital Grátis: ${siteOrigin}/guias/como-montar-cardapio-digital-gratis
+  - Quanto Custa um Cardápio Digital: ${siteOrigin}/guias/quanto-custa-cardapio-digital
+  - Como Escolher um Cardápio Digital: ${siteOrigin}/guias/como-escolher-cardapio-digital
+  - Cardápio para Imprimir Grátis: ${siteOrigin}/guias/cardapio-para-imprimir-gratis
 - Políticas e Legal:
   - Sobre: ${siteOrigin}/sobre
   - Contato: ${siteOrigin}/contato
