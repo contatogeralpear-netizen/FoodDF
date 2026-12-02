@@ -6,21 +6,30 @@ export type Customer = { name: string; phone: string; cep?: string; city?: strin
 export type PublicCatalog = { products: Product[]; restaurant: Restaurant; mode: 'demo' | 'live' };
 export const restaurantPath = (slug: string) => `/restaurantes/${encodeURIComponent(slug)}`;
 /**
- * Ordem das buscas: restaurantes do plano "Cadastro ilimitado" (highlighted) vêm primeiro, da maior para a
- * menor avaliação; depois os demais (abertos antes dos fechados, maior avaliação primeiro). O modelo fica no fim.
+ * Ordem das buscas:
+ * 1. Plano "Cadastro ilimitado" em dia (highlighted): da maior para a menor nota do atendimento e,
+ *    com a mesma nota, em ordem alfabética.
+ * 2. Demais restaurantes: ficam na ordem aleatória sorteada pelo servidor (o sort é estável, então devolver 0
+ *    mantém o sorteio).
+ * O restaurante modelo fica sempre no fim.
  */
 export function compareRestaurantsForSearch(a: Restaurant, b: Restaurant): number {
   if (Boolean(a.isDemo) !== Boolean(b.isDemo)) return a.isDemo ? 1 : -1;
   if (Boolean(a.highlighted) !== Boolean(b.highlighted)) return a.highlighted ? -1 : 1;
-  if (!a.highlighted) {
-    if (a.isOpen !== false && b.isOpen === false) return -1;
-    if (a.isOpen === false && b.isOpen !== false) return 1;
-  }
+  if (!a.highlighted) return 0;
   const ratingDiff = (b.rating ?? 0) - (a.rating ?? 0);
   if (ratingDiff !== 0) return ratingDiff;
-  const reviewsDiff = (b.reviewCount ?? 0) - (a.reviewCount ?? 0);
-  if (reviewsDiff !== 0) return reviewsDiff;
   return a.name.localeCompare(b.name, 'pt-BR');
+}
+
+/** Embaralha (Fisher–Yates) para a ordem padrão aleatória das buscas. */
+export function shuffleRestaurants<T>(list: T[]): T[] {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 export const demoRestaurant: Restaurant = { id: 'brasa-burger', slug: 'brasa-burger', name: 'Brasa Burger', state: 'DF', city: 'Brasília', address: 'CLS 308, Bloco B, Loja 12 — Asa Sul', deliveryFee: 500, isDemo: true, acceptingOrders: false, description: 'Hambúrgueres artesanais, refeições e bebidas na brasa.', cuisine: 'Hambúrguer Artesanal', cover: 'hero', logo: 'logo', isOpen: true, rating: 4.9, reviewCount: 28, bannerEnabled: true, bannerImage: '/images/store/banner-prato-da-casa.webp', bannerTitle: 'Prato da casa', bannerInfo: 'Bife na brasa, arroz, feijão e salada.', bannerPriceFrom: 2990, bannerPriceTo: 2490, bannerLink: '/restaurantes/brasa-burger#refeicao-prato-da-casa' };
 export const demoProducts: Product[] = [

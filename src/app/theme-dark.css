@@ -1017,3 +1017,23 @@ html[data-theme='dark'] select option {
   background-color: #1b131a;
   color: #f6edf4;
 }
+
+html[data-theme='dark'] .store-service-rating {
+  background: rgba(255, 184, 0, 0.1) !important;
+  border-color: rgba(255, 184, 0, 0.35) !important;
+  color: #e9d6e6 !important;
+}
+
+html[data-theme='dark'] .store-service-rating strong {
+  color: #ffd56a !important;
+}
+
+html[data-theme='dark'] .store-service-rating small,
+html[data-theme='dark'] .store-service-rating.is-empty {
+  color: #b8a1b5 !important;
+}
+
+html[data-theme='dark'] .store-service-rating.is-empty {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+}

@@ -474,15 +474,6 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                 <MapPin size={15} />
                 {restaurant.city} · {restaurant.state}
               </span>
-              {Boolean(restaurant.reviewCount && restaurant.rating && !restaurant.isDemo) && (
-                <>
-                  <span className="store-meta-divider" aria-hidden="true" />
-                  <span className="store-rating-inline">
-                    <Star size={14} fill="#ffb800" color="#ffb800" />
-                    {restaurant.rating?.toFixed(1).replace('.', ',')} ({restaurant.reviewCount})
-                  </span>
-                </>
-              )}
               <span className="store-meta-divider" aria-hidden="true" />
               <div className="store-header-cta-group">
                 <button
@@ -494,6 +485,22 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                   <Share2 size={15} />
                   <span>Compartilhar</span>
                 </button>
+                {restaurant.reviewCount && restaurant.rating ? (
+                  <span
+                    className="store-service-rating"
+                    title={`Média do atendimento: ${restaurant.rating.toFixed(1).replace('.', ',')} de 5`}
+                  >
+                    <Star size={15} fill="#ffb800" color="#ffb800" aria-hidden="true" />
+                    <strong>{restaurant.rating.toFixed(1).replace('.', ',')}</strong>
+                    <span>Atendimento</span>
+                    <small>({restaurant.reviewCount} {restaurant.reviewCount === 1 ? 'avaliação' : 'avaliações'})</small>
+                  </span>
+                ) : (
+                  <span className="store-service-rating is-empty">
+                    <Star size={15} aria-hidden="true" />
+                    <span>Atendimento ainda sem avaliações</span>
+                  </span>
+                )}
                 <a
                   href={getRestaurantFavoriteGoogleUrl(restaurant.slug)}
                   target="_blank"
