@@ -45,13 +45,18 @@ export interface ServicePlanOrderRow {
  offer_kind:'plan'|'service';
  offer_title:string;
  price_label:string;
- status:'requested'|'active'|'expired';
+ status:'requested'|'active'|'expired'|'removed'|'completed'|'cancelled';
  starts_on:string|null;
  expires_on:string|null;
  notes:string;
  requested_at:string;
  updated_at:string;
+ completed_at?:string|null;
+ cancelled_at?:string|null;
+ payment?:{amount:number;status:string;paid_online:boolean;coupon_code:string|null}|null;
 }
+
+const brl=(cents:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format((cents||0)/100);
 
 function resolvePreviewCover(r:MasterRestaurantItem):string{
  if(r.cover_url&&r.cover_url.startsWith('https://'))return r.cover_url;
@@ -650,7 +655,8 @@ export function ServicePlanOrdersManager({
 }){
  const [rows,setRows]=useState<ServicePlanOrderRow[]>([]);
  const [loading,setLoading]=useState(true);
- const [statusFilter,setStatusFilter]=useState<'all'|'requested'|'active'|'expired'>('all');
+ const [statusFilter,setStatusFilter]=useState<'all'|'requested'|'active'|'expired'|'completed'|'cancelled'>('all');
+ const [confirmCancelId,setConfirmCancelId]=useState<string|null>(null);
  const [search,setSearch]=useState('');
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
@@ -705,7 +711,7 @@ export function ServicePlanOrdersManager({
   setEditingId(row.id);
   setFormRestaurantId(row.restaurant_id);
   setFormOfferId(row.offer_id);
-  setFormStatus(row.status==='requested'?'active':row.status);
+  setFormStatus(row.status==='expired'?'expired':'active');
   setFormStartsOn(row.starts_on||todayIso);
   setFormExpiresOn(row.expires_on||(row.offer_kind==='plan'?addDaysIso(row.starts_on||todayIso,30):''));
   setFormNotes(row.notes||'');
@@ -753,6 +759,43 @@ export function ServicePlanOrdersManager({
   onChanged();
  }
 
+ // Serviço pago: CONCLUÍDO devolve o botão "ADQUIRIR" ao restaurante.
+ async function handleCompleteService(row:ServicePlanOrderRow){
+  setBusy(true);setError('');setNotice('');
+  const {error:rpcErr}=await adminClient().rpc('fooddf_master_service_order_complete',{p_id:row.id});
+  setBusy(false);
+  if(rpcErr){setError(rpcErr.message);return;}
+  setNotice(`“${row.offer_title}” de ${row.restaurant_name} marcado como concluído. O restaurante já pode contratar de novo.`);
+  await loadOrders();
+  onChanged();
+ }
+
+ // Serviço pago: CANCELADO estorna o pagamento no Mercado Pago (pelo servidor) e cancela o pedido.
+ async function handleCancelService(row:ServicePlanOrderRow){
+  setBusy(true);setError('');setNotice('');
+  try{
+   const {data:{session}}=await adminClient().auth.getSession();
+   const response=await fetch('/api/billing/service-orders/cancel',{
+    method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:`Bearer ${session?.access_token||''}`},
+    body:JSON.stringify({orderId:row.id}),
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok){setError(result.error||'Não foi possível cancelar agora.');return;}
+   setNotice(result.refunded
+    ?`Pedido cancelado e ${brl(row.payment?.amount||0)} estornados para ${row.restaurant_name} pelo Mercado Pago.`
+    :`Pedido de ${row.restaurant_name} cancelado (não havia pagamento online para estornar).`);
+   setConfirmCancelId(null);
+   await loadOrders();
+   onChanged();
+  }finally{
+   setBusy(false);
+  }
+ }
+
+ const pendingServices=rows.filter(r=>r.offer_kind==='service'&&r.status==='requested');
+ const countCompleted=rows.filter(r=>r.status==='completed').length;
+ const countCancelled=rows.filter(r=>r.status==='cancelled').length;
  const countRequested=rows.filter(r=>r.status==='requested').length;
  const countActive=rows.filter(r=>r.status==='active').length;
  const countExpired=rows.filter(r=>r.status==='expired').length;
@@ -772,6 +815,15 @@ export function ServicePlanOrdersManager({
 
    {error&&<p role="alert" className="master-error" style={{marginBottom:'12px'}}>{error}</p>}
    {notice&&<p role="status" className="master-notice">{notice}</p>}
+   {pendingServices.length>0&&(
+    <div className="master-request-alert" role="status">
+     <Clock3 size={18}/>
+     <span>
+      <strong>{pendingServices.length===1?'1 pedido de serviço aguardando':`${pendingServices.length} pedidos de serviço aguardando`}</strong>
+      {' '}Entregue o serviço e marque <b>Concluído</b>, ou use <b>Cancelado</b> para estornar o valor ao restaurante.
+     </span>
+    </div>
+   )}
 
    <div className="master-quick-sorts" role="group" aria-label="Filtrar solicitações de Serviços e Planos">
     <button type="button" className={statusFilter==='all'?'active':''} onClick={()=>setStatusFilter('all')}>
@@ -785,6 +837,12 @@ export function ServicePlanOrdersManager({
     </button>
     <button type="button" className={statusFilter==='expired'?'active':''} onClick={()=>setStatusFilter('expired')}>
      <CalendarClock size={14}/> Vencidos ({countExpired})
+    </button>
+    <button type="button" className={statusFilter==='completed'?'active':''} onClick={()=>setStatusFilter('completed')}>
+     <CheckCircle2 size={14}/> Concluídos ({countCompleted})
+    </button>
+    <button type="button" className={statusFilter==='cancelled'?'active':''} onClick={()=>setStatusFilter('cancelled')}>
+     <RotateCcw size={14}/> Cancelados ({countCancelled})
     </button>
    </div>
 
@@ -840,9 +898,14 @@ export function ServicePlanOrdersManager({
            </div>
           </td>
           <td>
-           <span className={`master-status ${r.status==='active'?'good':r.status==='requested'?'pending':'expired'}`}>
-            {r.status==='active'?'Ativo':r.status==='requested'?'Solicitado':'Vencido'}
+           <span className={`master-status ${r.status==='active'||r.status==='completed'?'good':r.status==='requested'?'pending':'expired'}`}>
+            {r.status==='active'?'Ativo':r.status==='requested'?(r.offer_kind==='service'?'Pedido solicitado':'Solicitado'):r.status==='completed'?'Concluído':r.status==='cancelled'?(r.payment?.status==='refunded'&&r.payment.paid_online?'Cancelado · estornado':'Cancelado'):'Vencido'}
            </span>
+           {r.payment&&(
+            <small style={{display:'block',marginTop:'5px',color:'#9d859f'}}>
+             {r.payment.amount>0?`${r.payment.paid_online?'Pago':'Valor'} ${brl(r.payment.amount)}`:'Cupom de 100%'}{r.payment.coupon_code?` · ${r.payment.coupon_code}`:''}
+            </small>
+           )}
           </td>
           <td>{formatBrDate(r.starts_on||r.requested_at)}</td>
           <td>
@@ -856,14 +919,40 @@ export function ServicePlanOrdersManager({
            )}
           </td>
           <td>
-           <div className="master-control-buttons" style={{marginTop:0}}>
-            <button type="button" className="master-outline" disabled={busy} onClick={()=>openEditModal(r)}>
-             <Pencil size={13}/> {r.status==='requested'?'Ativar / Prazo':'Editar prazo'}
-            </button>
-            <button type="button" className="master-danger" disabled={busy} onClick={()=>void handleDeleteOrder(r)}>
-             <Trash2 size={13}/> Excluir
-            </button>
-           </div>
+           {r.offer_kind==='service'&&r.status==='requested'?(
+            <div className="master-control-buttons" style={{marginTop:0}}>
+             {confirmCancelId===r.id?(
+              <>
+               <button type="button" className="master-danger" disabled={busy} onClick={()=>void handleCancelService(r)}>
+                <RotateCcw size={13}/> {r.payment?.paid_online&&r.payment.amount>0?`Confirmar estorno de ${brl(r.payment.amount)}`:'Confirmar cancelamento'}
+               </button>
+               <button type="button" className="master-outline" disabled={busy} onClick={()=>setConfirmCancelId(null)}>Voltar</button>
+              </>
+             ):(
+              <>
+               <button type="button" className="master-success" disabled={busy} onClick={()=>void handleCompleteService(r)}>
+                <CheckCircle2 size={13}/> CONCLUÍDO
+               </button>
+               <button type="button" className="master-danger" disabled={busy} onClick={()=>setConfirmCancelId(r.id)}>
+                <X size={13}/> CANCELADO
+               </button>
+              </>
+             )}
+            </div>
+           ):r.offer_kind==='service'&&(r.status==='completed'||r.status==='cancelled')?(
+            <small style={{color:'#9d859f'}}>
+             {r.status==='completed'?`Concluído em ${formatBrDate(r.completed_at)}`:`Cancelado em ${formatBrDate(r.cancelled_at)}`}
+            </small>
+           ):(
+            <div className="master-control-buttons" style={{marginTop:0}}>
+             <button type="button" className="master-outline" disabled={busy} onClick={()=>openEditModal(r)}>
+              <Pencil size={13}/> {r.status==='requested'?'Ativar / Prazo':'Editar prazo'}
+             </button>
+             <button type="button" className="master-danger" disabled={busy} onClick={()=>void handleDeleteOrder(r)}>
+              <Trash2 size={13}/> Excluir
+             </button>
+            </div>
+           )}
           </td>
          </tr>
         );

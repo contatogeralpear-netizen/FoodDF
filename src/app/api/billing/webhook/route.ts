@@ -1,10 +1,35 @@
 import { isUuid, toCents } from '@/lib/server/billing';
 import { MercadoPagoError, canUseMercadoPago, cancelPreapproval, getAuthorizedPayment, getPayment, getPreapproval, verifyWebhookSignature } from '@/lib/server/mercadopago';
 import { database } from '@/lib/server/supabase';
+import { canSendEmail, sendEmail } from '@/lib/server/email';
+import { renderEmail } from '@/lib/email-layout';
+import { money } from '@/lib/domain';
+import { siteOrigin } from '@/lib/seo';
 
 export const runtime = 'nodejs';
 
 const ok = () => Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
+
+type PaymentResult = { notify?: boolean; title?: string; amount?: number; restaurant_name?: string | null } | null;
+const ADMIN_EMAIL = 'contato@fooddf.com.br';
+
+// Serviço avulso pago pela primeira vez: avisa a equipe por e-mail (o pedido também aparece no painel master).
+async function notifyServiceRequest(result: PaymentResult) {
+  if (!result?.notify || !canSendEmail()) return;
+  const title = result.title || 'Serviço';
+  const restaurant = result.restaurant_name || 'Um restaurante';
+  const rendered = renderEmail(
+    {
+      subject: `Novo pedido pago: ${title}`,
+      heading: 'Novo serviço solicitado',
+      body: `${restaurant} pagou ${money(result.amount || 0)} por "${title}".\n\nO pedido está como SOLICITADO no painel master, em Serviços e Planos. Marque como Concluído quando entregar ou Cancelado para estornar o valor.`,
+      ctaLabel: 'Abrir painel master',
+      ctaUrl: `${siteOrigin}/adminmaster`,
+    },
+    { siteUrl: siteOrigin },
+  );
+  await sendEmail({ to: ADMIN_EMAIL, subject: rendered.subject, html: rendered.html, text: rendered.text }).catch(() => undefined);
+}
 
 // Notificações do Mercado Pago. Nada do corpo é confiado: o recurso é sempre consultado na API
 // com o Access Token antes de alterar o banco.
@@ -39,6 +64,7 @@ export async function POST(request: Request) {
           p_amount: toCents(pay.transaction_amount), p_paid_at: pay.date_approved || null,
         });
         if (res.error) throw res.error;
+        await notifyServiceRequest(res.data as PaymentResult);
       }
     } else if (type === 'subscription_preapproval' || type === 'preapproval') {
       const pre = await getPreapproval(id);

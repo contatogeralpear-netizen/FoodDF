@@ -81,6 +81,14 @@ export const getAuthorizedPayment = (id: string) => mp<MpAuthorizedPayment>(`/au
 export const cancelPreapproval = (id: string) =>
   mp<MpPreapproval>(`/preapproval/${encodeURIComponent(id)}`, { method: 'PUT', body: { status: 'cancelled' }, idempotencyKey: `cancel-${id}` });
 
+/** Estorno total de um pagamento avulso (devolve o valor ao cliente pelo mesmo meio de pagamento). */
+export const refundPayment = (id: string) =>
+  mp<{ id: number; status: string; amount?: number }>(`/v1/payments/${encodeURIComponent(id)}/refunds`, {
+    method: 'POST',
+    body: {},
+    idempotencyKey: `refund-${id}`,
+  });
+
 /**
  * Confere a assinatura do webhook (cabeçalhos x-signature e x-request-id).
  * Modelo assinado: "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" com HMAC-SHA256 da chave secreta.

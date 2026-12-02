@@ -55,7 +55,7 @@ export interface RestaurantServicePlanOrder {
   offer_kind: 'plan' | 'service';
   offer_title: string;
   price_label: string;
-  status: 'requested' | 'active' | 'expired' | 'removed';
+  status: 'requested' | 'active' | 'expired' | 'removed' | 'completed' | 'cancelled';
   starts_on: string | null;
   expires_on: string | null;
   requested_at: string;
@@ -480,6 +480,11 @@ export default function ServicesPlansPanel({
                     <CalendarClock size={14} /> Vigente até <strong>{expLabel}</strong>
                   </div>
                 )}
+                {isRequested && (
+                  <div className="sp-deadline-pill">
+                    <Clock3 size={14} /> Pedido recebido: nossa equipe já está cuidando dele
+                  </div>
+                )}
 
                 <div className="sp-card-footer">
                   <div className="sp-price-wrap">
@@ -494,7 +499,9 @@ export default function ServicesPlansPanel({
                     <button
                       type="button"
                       className="sp-acquire-btn is-requested"
-                      onClick={() => void handleAcquireClick(item)}
+                      disabled
+                      aria-disabled="true"
+                      title="Pedido em andamento. Quando nossa equipe concluir, você pode contratar de novo."
                     >
                       <Clock3 size={14} /> SOLICITADO
                     </button>
