@@ -134,6 +134,13 @@
   font-weight: 500;
 }
 
+.institutional-byline {
+  margin: -18px 0 28px;
+  font-size: 13px;
+  color: #8c7384;
+}
+.institutional-byline a { color: #ff5900; font-weight: 700; }
+
 .institutional-content {
   font-size: 15px;
   line-height: 1.75;

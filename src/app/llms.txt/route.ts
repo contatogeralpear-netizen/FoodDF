@@ -9,12 +9,13 @@ export function GET() {
 
 - [Página inicial](${siteOrigin}/): Encontre restaurantes por estado e cidade, veja cardápios e envie pedidos pelo WhatsApp.
 - [Buscar restaurantes](${siteOrigin}/buscas): Catálogo completo com filtros de estados, cidades e ordenação.
-- [Para restaurantes](${siteOrigin}/para-restaurantes): Informações sobre como cadastrar seu restaurante e usar o cardápio digital gratuitamente.
+- [Para restaurantes](${siteOrigin}/para-restaurantes): Cadastro do restaurante e cardápio digital grátis com até 10 itens, sem comissão; planos mensais opcionais para mais itens.
 - [Como funciona](${siteOrigin}/como-funciona): Passo a passo detalhado para clientes e restaurantes realizarem pedidos.
-- [Cidades e estados](${siteOrigin}/cidades): Diretório com todas as unidades federativas e municípios do Brasil.
+- [Cidades e estados](${siteOrigin}/cidades): Restaurantes organizados por estado e cidade.
 
 ## Guias informativos
 
+- [Todos os guias](${siteOrigin}/guias): Índice com os guias práticos do FOODDF.
 - [Como pedir comida pelo WhatsApp com segurança](${siteOrigin}/guias/como-pedir-pelo-whatsapp-com-seguranca): Boas práticas e segurança em pedidos de delivery pelo WhatsApp.
 - [Pagamento por Pix direto ao restaurante](${siteOrigin}/guias/pagamento-por-pix-direto-ao-restaurante): Funcionamento do Pix ponta a ponta sem taxas de intermediação.
 - [Como montar um cardápio digital grátis](${siteOrigin}/guias/como-montar-cardapio-digital-gratis): Dicas para estruturar categorias e potencializar vendas no delivery.

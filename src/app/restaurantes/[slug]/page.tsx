@@ -14,6 +14,11 @@ type RestaurantPageProps = {
 };
 const loadCatalog = cache(getCatalog);
 
+// Dias do painel (pt-BR) → schema.org/DayOfWeek
+const SCHEMA_DAY: Record<string, string> = {
+  Segunda: 'Monday', 'Terça': 'Tuesday', Quarta: 'Wednesday', Quinta: 'Thursday', Sexta: 'Friday', 'Sábado': 'Saturday', Domingo: 'Sunday',
+};
+
 export async function generateMetadata({ params, searchParams }: RestaurantPageProps): Promise<Metadata> {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const orderParam =
@@ -74,14 +79,31 @@ export default async function RestaurantPage({ params }: RestaurantPageProps) {
 
     const schemas = [];
     if (!catalog.restaurant.isDemo) {
+      const r = catalog.restaurant;
+      const absolute = (src?: string | null) => (src && /^https?:\/\//.test(src) ? src : undefined);
+      const openingHoursSpecification = (r.openingHours || [])
+        .filter(h => h.enabled && SCHEMA_DAY[h.day] && /^\d{2}:\d{2}$/.test(h.open) && /^\d{2}:\d{2}$/.test(h.close))
+        .map(h => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${SCHEMA_DAY[h.day]}`, opens: h.open, closes: h.close }));
       const restaurantSchema = {
         '@context': 'https://schema.org',
         '@type': 'Restaurant',
-        name: catalog.restaurant.name,
-        description: catalog.restaurant.description || `Cardápio de ${catalog.restaurant.name} em ${catalog.restaurant.city}/${catalog.restaurant.state}`,
-        url: `${siteOrigin}${restaurantPath(catalog.restaurant.slug)}`,
-        image: catalog.restaurant.cover || catalog.restaurant.logo || undefined,
-        servesCuisine: catalog.restaurant.cuisine || undefined,
+        '@id': `${siteOrigin}${restaurantPath(r.slug)}#restaurant`,
+        name: r.name,
+        description: r.description || `Cardápio de ${r.name} em ${r.city}/${r.state}`,
+        url: `${siteOrigin}${restaurantPath(r.slug)}`,
+        image: absolute(r.cover) || absolute(r.logo),
+        logo: absolute(r.logo),
+        servesCuisine: r.cuisine || undefined,
+        telephone: r.whatsapp ? `+${r.whatsapp.replace(/\D/g, '')}` : undefined,
+        acceptsReservations: false,
+        paymentAccepted: r.paymentMethods?.length
+          ? r.paymentMethods.map(m => (m === 'pix' ? 'Pix' : m === 'cash' ? 'Dinheiro' : 'Cartão')).join(', ')
+          : undefined,
+        ...(openingHoursSpecification.length ? { openingHoursSpecification } : {}),
+        // Avaliações reais de clientes (coletadas pelo FOODDF, plataforma independente do restaurante).
+        ...(r.reviewCount && r.rating
+          ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(r.rating.toFixed(1)), reviewCount: r.reviewCount, bestRating: 5, worstRating: 1 } }
+          : {}),
         address: {
           '@type': 'PostalAddress',
           addressCountry: 'BR',
@@ -96,6 +118,7 @@ export default async function RestaurantPage({ params }: RestaurantPageProps) {
             '@type': 'MenuItem',
             name: p.name,
             description: p.description,
+            image: absolute(p.image),
             offers: {
               '@type': 'Offer',
               price: (p.price / 100).toFixed(2),

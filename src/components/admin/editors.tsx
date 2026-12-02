@@ -619,7 +619,7 @@ export function RestaurantEditor({
                     alt="FOODDF"
                     width={78}
                     height={21}
-                    quality={90}
+                    quality={75}
                     className="admin-phone-brand-img"
                   />
                   <div className="admin-phone-appbar-actions">

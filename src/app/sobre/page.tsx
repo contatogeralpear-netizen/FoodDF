@@ -105,9 +105,7 @@ export default function SobrePage() {
                 @fooddfoficial
               </a>
             </p>
-            <p>CNPJ: [PREENCHER: Número do CNPJ]</p>
-            <p>Endereço: [PREENCHER: Endereço completo da sede]</p>
-            <p>Canal Oficial de Atendimento: [PREENCHER: e-mail de contato oficial]</p>
+            <p>Canal Oficial de Atendimento: <a href="mailto:contato@fooddf.com.br" style={{ color: '#ff5900', fontWeight: 700, textDecoration: 'underline' }}>contato@fooddf.com.br</a></p>
           </div>
 
           <div className="institutional-cta-banner">

@@ -1,0 +1,84 @@
+import { siteOrigin } from '@/lib/seo';
+
+/** Guias editoriais do FOODDF: fonte única para título, datas, /guias, sitemap e dados estruturados. */
+export type Guide = {
+  slug: string;
+  /** Título para o Google (sem o sufixo " | FOODDF"; ideal até ~55 caracteres). */
+  seoTitle: string;
+  /** Título curto para listas e breadcrumbs. */
+  shortTitle: string;
+  description: string;
+  /** Datas no fuso de Brasília (ISO 8601). */
+  datePublished: string;
+  dateModified: string;
+};
+
+export const GUIDES: Guide[] = [
+  {
+    slug: 'como-pedir-pelo-whatsapp-com-seguranca',
+    seoTitle: 'Como pedir comida pelo WhatsApp com segurança',
+    shortTitle: 'Pedir pelo WhatsApp com segurança',
+    description: 'Passo a passo para pedir comida pelo WhatsApp com segurança: como conferir o restaurante, o Pix e evitar golpes no delivery.',
+    datePublished: '2026-11-22T15:14:11-03:00',
+    dateModified: '2026-12-01T10:00:00-03:00',
+  },
+  {
+    slug: 'pagamento-por-pix-direto-ao-restaurante',
+    seoTitle: 'Pix direto ao restaurante: como funciona o pagamento',
+    shortTitle: 'Pagamento por Pix direto ao restaurante',
+    description: 'Como funciona pagar o delivery por Pix direto ao restaurante, sem intermediários, e quais dados conferir antes de transferir.',
+    datePublished: '2026-11-22T15:14:11-03:00',
+    dateModified: '2026-12-01T10:00:00-03:00',
+  },
+  {
+    slug: 'como-montar-cardapio-digital-gratis',
+    seoTitle: 'Como montar um cardápio digital grátis para delivery',
+    shortTitle: 'Cardápio digital grátis para delivery',
+    description: 'Aprenda a montar um cardápio digital grátis: categorias, fotos, adicionais e pedidos pelo WhatsApp sem pagar comissão.',
+    datePublished: '2026-11-22T15:14:11-03:00',
+    dateModified: '2026-12-01T10:00:00-03:00',
+  },
+];
+
+export const guidePath = (slug: string) => `/guias/${slug}`;
+
+export function getGuide(slug: string): Guide {
+  const guide = GUIDES.find(g => g.slug === slug);
+  if (!guide) throw new Error(`Guia desconhecido: ${slug}`);
+  return guide;
+}
+
+/** Article (autoria e datas visíveis ajudam Google e mecanismos de IA a confiar no conteúdo). */
+export function guideArticleSchema(guide: Guide) {
+  const url = `${siteOrigin}${guidePath(guide.slug)}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: guide.seoTitle,
+    description: guide.description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: 'pt-BR',
+    datePublished: guide.datePublished,
+    dateModified: guide.dateModified,
+    image: [`${siteOrigin}/opengraph-image`],
+    author: { '@type': 'Organization', name: 'Equipe FOODDF', url: `${siteOrigin}/sobre` },
+    publisher: { '@id': `${siteOrigin}/#organization` },
+  };
+}
+
+export function guideBreadcrumbSchema(guide: Guide) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'FOODDF', item: siteOrigin },
+      { '@type': 'ListItem', position: 2, name: 'Guias', item: `${siteOrigin}/guias` },
+      { '@type': 'ListItem', position: 3, name: guide.shortTitle, item: `${siteOrigin}${guidePath(guide.slug)}` },
+    ],
+  };
+}
+
+export const formatGuideDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });

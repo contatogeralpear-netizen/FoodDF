@@ -4,32 +4,57 @@ import { useEffect, useState } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 
 const STORAGE_KEY = 'fooddf_cookie_consent_v1';
+export const CONSENT_CHANGED_EVENT = 'fooddf:consent-changed';
+const CONSENT_OPEN_EVENT = 'fooddf:consent-open';
+
+export type CookieConsentValue = { necessary: true; analytics: boolean; ads: boolean; date: string };
+
+/** Lê a escolha salva. `null` = a pessoa ainda não respondeu ao aviso. */
+export function readCookieConsent(): CookieConsentValue | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CookieConsentValue>;
+    return { necessary: true, analytics: Boolean(parsed.analytics), ads: parsed.ads === true, date: String(parsed.date || '') };
+  } catch {
+    return null;
+  }
+}
+
+function saveConsent(ads: boolean) {
+  const value: CookieConsentValue = { necessary: true, analytics: false, ads, date: new Date().toISOString() };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+  } catch {}
+  window.dispatchEvent(new CustomEvent(CONSENT_CHANGED_EVENT, { detail: value }));
+}
+
+/** Botão da página de Cookies que reabre o aviso para a pessoa mudar a escolha. */
+export function CookiePreferencesButton() {
+  return (
+    <button
+      type="button"
+      className="button outline"
+      style={{ marginTop: 12 }}
+      onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}
+    >
+      Gerenciar minhas preferências de cookies
+    </button>
+  );
+}
 
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    try {
-      const consent = localStorage.getItem(STORAGE_KEY);
-      if (!consent) {
-        setVisible(true);
-      }
-    } catch {
-      // Ignora erro caso localStorage esteja restrito
-    }
+    if (!readCookieConsent()) setVisible(true);
+    const open = () => setVisible(true);
+    window.addEventListener(CONSENT_OPEN_EVENT, open);
+    return () => window.removeEventListener(CONSENT_OPEN_EVENT, open);
   }, []);
 
-  const handleAcceptAll = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ necessary: true, analytics: true, ads: false, date: new Date().toISOString() }));
-    } catch {}
-    setVisible(false);
-  };
-
-  const handleAcceptNecessary = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ necessary: true, analytics: false, ads: false, date: new Date().toISOString() }));
-    } catch {}
+  const choose = (ads: boolean) => {
+    saveConsent(ads);
     setVisible(false);
   };
 
@@ -66,11 +91,12 @@ export function CookieConsent() {
             Sua privacidade é nossa prioridade
           </h2>
           <p style={{ fontSize: '12px', lineHeight: 1.5, color: '#553549', margin: '0 0 14px' }}>
-            Utilizamos cookies estritamente necessários para o funcionamento do cardápio e sacola de pedidos. Não compartilhamos dados sem sua autorização. Consulte nossa{' '}
+            Usamos cookies necessários para a sacola de pedidos e o login. Se você aceitar, também poderemos usar cookies de
+            publicidade do Google quando houver anúncios no site. Você pode mudar a escolha quando quiser. Veja a{' '}
             <a href="/privacidade" style={{ color: '#ff5900', fontWeight: 700, textDecoration: 'underline' }}>
               Política de Privacidade (LGPD)
             </a>{' '}
-            e{' '}
+            e as{' '}
             <a href="/cookies" style={{ color: '#ff5900', fontWeight: 700, textDecoration: 'underline' }}>
               Preferências de Cookies
             </a>.
@@ -78,7 +104,7 @@ export function CookieConsent() {
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button
               type="button"
-              onClick={handleAcceptAll}
+              onClick={() => choose(true)}
               style={{
                 background: '#ff5900',
                 color: '#ffffff',
@@ -90,11 +116,11 @@ export function CookieConsent() {
                 cursor: 'pointer',
               }}
             >
-              Aceitar e Continuar
+              Aceitar todos
             </button>
             <button
               type="button"
-              onClick={handleAcceptNecessary}
+              onClick={() => choose(false)}
               style={{
                 background: '#f8f2eb',
                 color: '#553549',
@@ -106,13 +132,13 @@ export function CookieConsent() {
                 cursor: 'pointer',
               }}
             >
-              Apenas Necessários
+              Apenas necessários
             </button>
           </div>
         </div>
         <button
           type="button"
-          onClick={handleAcceptNecessary}
+          onClick={() => choose(false)}
           aria-label="Fechar aviso"
           style={{ background: 'none', border: 'none', color: '#9c8094', cursor: 'pointer', padding: '4px' }}
         >

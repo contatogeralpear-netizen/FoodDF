@@ -3,10 +3,12 @@ import Image from 'next/image';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import SiteFooter from '@/components/footer';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
+import { formatGuideDate, getGuide, guideArticleSchema, guideBreadcrumbSchema } from '@/lib/guides';
 import '@/app/institutional.css';
 
-const title = 'Como funciona o pagamento por Pix direto ao restaurante — Guia Prático';
-const description = 'Descubra como o Pix direto agiliza pedidos de comida, elimina intermediários financeiros e quais cuidados tomar na conferência de dados bancários.';
+const guide = getGuide('pagamento-por-pix-direto-ao-restaurante');
+const title = guide.seoTitle;
+const description = guide.description;
 
 export const metadata: Metadata = {
   title,
@@ -50,21 +52,13 @@ export default function GuiaPixRestaurantePage() {
     ],
   };
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'FOODDF', item: siteOrigin },
-      { '@type': 'ListItem', position: 2, name: 'Guias', item: `${siteOrigin}/guias` },
-      { '@type': 'ListItem', position: 3, name: 'Pagamento por Pix direto ao restaurante' },
-    ],
-  };
+  const breadcrumbSchema = guideBreadcrumbSchema(guide);
 
   return (
     <div className="institutional-wrapper">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([guideArticleSchema(guide), faqSchema, breadcrumbSchema]).replace(/</g, '\\u003c') }}
       />
       <header className="institutional-header">
         <div className="institutional-header-inner">
@@ -81,7 +75,7 @@ export default function GuiaPixRestaurantePage() {
         <nav className="institutional-breadcrumbs" aria-label="Navegação estrutural">
           <a href="/">Início</a>
           <span>›</span>
-          <a href="/como-funciona">Guias</a>
+          <a href="/guias">Guias</a>
           <span>›</span>
           <span>Pagamento por Pix Direto</span>
         </nav>
@@ -90,6 +84,10 @@ export default function GuiaPixRestaurantePage() {
         <h1 className="institutional-title">Pagamento por Pix direto ao restaurante: Entenda como funciona</h1>
         <p className="institutional-lead">
           O Pix revolucionou as transações comerciais no Brasil pela instantaneidade e ausência de taxas para pessoas físicas. No setor de alimentação, pagar diretamente para o restaurante traz vantagens comprovadas em velocidade, controle e preços mais acessíveis.
+        </p>
+
+        <p className="institutional-byline">
+          Por <a href="/sobre">Equipe FOODDF</a> · Publicado em {formatGuideDate(guide.datePublished)} · Atualizado em {formatGuideDate(guide.dateModified)}
         </p>
 
         <div className="institutional-content">

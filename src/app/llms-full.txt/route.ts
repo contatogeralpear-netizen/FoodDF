@@ -17,13 +17,22 @@ export function GET() {
 - Um painel administrativo onde comerciantes gerenciam seus produtos, fotos, horários de atendimento, cidades atendidas e formas de pagamento.
 
 ## O que o FOODDF NÃO é
-- O FOODDF NÃO é um gateway financeiro. Ele não processa transações de cartão de crédito no servidor nem retém valores de Pix em contas intermediárias.
+- O FOODDF NÃO intermedeia o pagamento dos pedidos dos clientes. O dinheiro do pedido (Pix, dinheiro ou cartão na entrega) vai direto para o restaurante; o FOODDF não retém valores.
 - O FOODDF NÃO cobra porcentagem ou comissão sobre o valor dos pedidos dos restaurantes.
 - O FOODDF NÃO prepara, despacha ou realiza a entrega física dos pratos. A preparação, embalagem, prazo de entrega e logística são executadas integralmente pelo restaurante ou seus entregadores parceiros.
 
 ## Condições Comerciais Atuais
-- O cadastro de restaurantes e o uso do cardápio digital padrão no FOODDF são gratuitos, sem taxa de adesão e sem comissão sobre pedidos.
-- Planos de ampliação de limite de itens e serviços extras são opcionais e contratados sob demanda pelo restaurante.
+- Cadastro e cardápio digital com até 10 itens: grátis, sem taxa de adesão e sem comissão sobre pedidos.
+- Planos mensais opcionais para mais itens (cobrança mensal no cartão de crédito pelo Mercado Pago, cancelável a qualquer momento no painel):
+  - Até 20 itens: R$ 19,90 por mês.
+  - Até 50 itens: R$ 49,90 por mês.
+  - Itens ilimitados: R$ 119,90 por mês.
+- Serviços avulsos opcionais (pagamento único por Pix, cartão ou boleto pelo Mercado Pago):
+  - Criação de imagens do cardápio: R$ 74,90.
+  - Configuração completa do restaurante: R$ 149,90.
+  - Destaque do restaurante por 30 dias: R$ 49,90.
+- Ao cancelar um plano, o cardápio volta ao limite de 10 itens; os itens excedentes ficam congelados (não são excluídos).
+- Contas de restaurantes sem acesso ao painel por 6 meses são excluídas definitivamente.
 
 ## Meios de Pagamento Disponíveis
 1. **Pix direto ao restaurante**: O cardápio gera o código Pix Copia e Cola (BR Code) e o QR Code configurados com os dados bancários do estabelecimento. O cliente transfere diretamente no app do seu banco e envia o comprovante na conversa do WhatsApp.
@@ -39,7 +48,7 @@ export function GET() {
 - Para Restaurantes: ${siteOrigin}/para-restaurantes
 - Como Funciona: ${siteOrigin}/como-funciona
 - Cidades e Estados: ${siteOrigin}/cidades
-- Guias:
+- Guias (índice): ${siteOrigin}/guias
   - Como Pedir pelo WhatsApp com Segurança: ${siteOrigin}/guias/como-pedir-pelo-whatsapp-com-seguranca
   - Pagamento por Pix Direto ao Restaurante: ${siteOrigin}/guias/pagamento-por-pix-direto-ao-restaurante
   - Como Montar um Cardápio Digital Grátis: ${siteOrigin}/guias/como-montar-cardapio-digital-gratis
@@ -55,7 +64,11 @@ export function GET() {
 - Suporte Oficial: ${siteOrigin}/contato
 - Operador: Capital Informática (https://www.instagram.com/capital_informatica)
 - Instagram Oficial do FOODDF: https://www.instagram.com/fooddfoficial
-- Informações Cadastrais: [PREENCHER: CNPJ e E-mail Institucional do FOODDF]
+- E-mail institucional: contato@fooddf.com.br
+- E-mail de suporte: emcontatocomsuporte@gmail.com
+- Encarregado de dados (LGPD): César Vidal (contato@fooddf.com.br)
+
+Última atualização deste documento: 1º de dezembro de 2026.
 `;
 
   return new Response(body, {

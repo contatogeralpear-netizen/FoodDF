@@ -27,6 +27,5 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${siteOrigin}/sitemap.xml`,
-    host: siteOrigin,
   };
 }

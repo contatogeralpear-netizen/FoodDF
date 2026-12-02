@@ -132,7 +132,7 @@ export default function HowItWorksClient({ faqs }: { faqs: readonly FaqItem[] })
               alt="Cliente recebendo sacola de pedido em Brasília com a Catedral ao fundo"
               fill
               sizes="(max-width: 920px) 100vw, 64vw"
-              quality={90}
+              quality={75}
               preload
               className="home-hero-img how-hero-img"
             />

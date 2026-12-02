@@ -213,7 +213,7 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
             }
             fill
             sizes="(max-width: 960px) 100vw, 44vw"
-            quality={90}
+            quality={75}
             preload
             className="auth-visual-img"
           />

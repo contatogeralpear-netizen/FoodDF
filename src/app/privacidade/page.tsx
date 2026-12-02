@@ -67,9 +67,7 @@ export default function PrivacidadePage() {
           <p>
             O controlador dos dados pessoais tratados nesta plataforma é:<br />
             <strong>Capital Informática (operadora do FOODDF)</strong> (<a href="https://www.instagram.com/capital_informatica" target="_blank" rel="noopener noreferrer" style={{ color: '#ff5900' }}>Instagram: @capital_informatica</a>)<br />
-            CNPJ: [PREENCHER: Número do CNPJ]<br />
-            Endereço: [PREENCHER: Endereço completo da sede]<br />
-            Encarregado pelo Tratamento de Dados Pessoais (DPO): [PREENCHER: Nome do DPO / e-mail: dpo@fooddf.com.br]
+            Encarregado pelo Tratamento de Dados Pessoais (DPO): <strong>César Vidal</strong> — <a href="mailto:contato@fooddf.com.br" style={{ color: '#ff5900' }}>contato@fooddf.com.br</a>
           </p>
 
           <h2>2. Quais Dados Pessoais Coletamos</h2>
@@ -89,7 +87,8 @@ export default function PrivacidadePage() {
               <ul>
                 <li>Nome do proprietário ou responsável legal, e-mail de acesso e senha criptografada;</li>
                 <li>Nome fantasia, razão social, CNPJ, endereço físico do estabelecimento e telefone de contato;</li>
-                <li>Dados bancários para recebimento via Pix (chave Pix, nome do titular e cidade).</li>
+                <li>Dados bancários para recebimento via Pix (chave Pix, nome do titular e cidade);</li>
+                <li>Na contratação de planos ou serviços pagos: e-mail informado para a cobrança e histórico de compras (valor, data, cupom e situação). Os dados do cartão são digitados no ambiente do Mercado Pago e não passam pelo FOODDF.</li>
               </ul>
             </li>
             <li><strong>Dados de Navegação Técnica:</strong>
@@ -121,6 +120,9 @@ export default function PrivacidadePage() {
           <ul>
             <li><strong>O restaurante selecionado:</strong> Recebe os dados necessários para produzir e entregar sua refeição.</li>
             <li><strong>Provedores de infraestrutura e hospedagem:</strong> Plataforma de hospedagem Vercel Inc. e banco de dados Supabase Inc., que adotam rígidos padrões internacionais de segurança da informação (ISO 27001, SOC 2).</li>
+            <li><strong>Mercado Pago:</strong> Processa os pagamentos de planos e serviços contratados pelos restaurantes (Pix, cartão ou boleto), conforme a política de privacidade do próprio Mercado Pago.</li>
+            <li><strong>Resend:</strong> Envia os e-mails da plataforma (confirmação de conta, recuperação de senha e comunicados aos restaurantes).</li>
+            <li><strong>Google:</strong> Somente quando anúncios estiverem ativos e conforme o seu consentimento (veja a seção 7).</li>
             <li><strong>Autoridades públicas:</strong> Quando houver ordem judicial fundamentada ou exigência legal.</li>
           </ul>
 
@@ -131,10 +133,27 @@ export default function PrivacidadePage() {
 
           <h2>7. Publicidade e Google AdSense</h2>
           <p>
-            A plataforma pode vir a exibir publicidade digital não invasiva de parceiros certificados, como o Google AdSense. Nenhuma publicidade direcionada é veiculada sem conformidade com as diretrizes do Google e com as leis de privacidade aplicáveis. Quando anúncios personalizados forem disponibilizados, o usuário poderá gerenciar seu consentimento a qualquer momento.
+            O FOODDF poderá exibir anúncios do Google AdSense em páginas de conteúdo público (nunca nos painéis, na sacola ou no envio do pedido). Os anúncios só são carregados depois que você autoriza a categoria &ldquo;Publicidade&rdquo; no aviso de cookies.
+          </p>
+          <ul>
+            <li>Fornecedores terceiros, incluindo o Google, usam cookies para exibir anúncios com base nas visitas anteriores do usuário a este site ou a outros sites.</li>
+            <li>Com os cookies de publicidade, o Google e os parceiros dele podem exibir anúncios com base nas suas visitas a este e a outros sites na internet.</li>
+            <li>Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Configurações de anúncios do Google</a> ou em <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer">www.aboutads.info</a>.</li>
+            <li>Saiba como o Google usa os dados dos sites parceiros em <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.</li>
+          </ul>
+          <p>
+            Você pode mudar sua escolha a qualquer momento na página de <a href="/cookies">Preferências de Cookies</a>.
           </p>
 
-          <h2>8. Direitos do Titular de Dados Pessoais</h2>
+          <h2>8. Por Quanto Tempo Guardamos os Dados</h2>
+          <ul>
+            <li><strong>Contas de restaurantes inativas:</strong> contas sem acesso ao painel por 6 meses são excluídas definitivamente, junto com cardápio, pedidos, imagens, avaliações e histórico. A exclusão é automática e não pode ser desfeita.</li>
+            <li><strong>Pedidos e avaliações:</strong> ficam guardados enquanto a conta do restaurante existir, para que ele acompanhe o histórico de atendimento.</li>
+            <li><strong>Registros de acesso:</strong> mantidos por 6 meses, como exige o Marco Civil da Internet (art. 15).</li>
+            <li><strong>Pagamentos:</strong> os comprovantes das transações também ficam guardados pelo Mercado Pago, conforme as regras dele.</li>
+          </ul>
+
+          <h2>9. Direitos do Titular de Dados Pessoais</h2>
           <p>
             Você, na condição de titular de dados pessoais, tem o direito de solicitar a qualquer momento, de forma facilitada e gratuita (Art. 18 da LGPD):
           </p>
@@ -143,18 +162,20 @@ export default function PrivacidadePage() {
             <li>Acesso aos seus dados cadastrais;</li>
             <li>Correção de dados incompletos, inexatos ou desatualizados;</li>
             <li>Anonimização, bloqueio ou eliminação de dados desnecessários ou excessivos;</li>
+            <li>Portabilidade dos dados a outro fornecedor;</li>
+            <li>Informação sobre com quem compartilhamos seus dados;</li>
             <li>Revogação do consentimento concedido anteriormente.</li>
           </ul>
           <p>
-            Para exercer qualquer um desses direitos, basta enviar uma mensagem para o nosso Encarregado de Proteção de Dados pelo e-mail <strong>[PREENCHER: dpo@fooddf.com.br ou canal de privacidade oficial]</strong>.
+            Para exercer qualquer um desses direitos, basta enviar uma mensagem para o nosso Encarregado de Proteção de Dados César Vidal, pelo e-mail <a href="mailto:contato@fooddf.com.br"><strong>contato@fooddf.com.br</strong></a>.
           </p>
 
-          <h2>9. Atualizações desta Política</h2>
+          <h2>10. Atualizações desta Política</h2>
           <p>
             Esta política poderá ser atualizada periodicamente para refletir melhorias em nossos serviços ou adequações regulatórias. A data da última modificação constará sempre no topo desta página.
           </p>
           <p style={{ fontSize: '13px', color: '#8c7384', marginTop: '16px' }}>
-            Última atualização: 22 de novembro de 2026.
+            Última atualização: 1º de dezembro de 2026.
           </p>
         </div>
       </main>

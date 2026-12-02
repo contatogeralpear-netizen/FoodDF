@@ -3,10 +3,12 @@ import Image from 'next/image';
 import { ArrowLeft, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import SiteFooter from '@/components/footer';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
+import { formatGuideDate, getGuide, guideArticleSchema, guideBreadcrumbSchema } from '@/lib/guides';
 import '@/app/institutional.css';
 
-const title = 'Como pedir comida pelo WhatsApp com segurança — Guia Prático';
-const description = 'Aprenda o passo a passo para fazer pedidos de comida pelo WhatsApp com total segurança, conferir dados de Pix e evitar golpes.';
+const guide = getGuide('como-pedir-pelo-whatsapp-com-seguranca');
+const title = guide.seoTitle;
+const description = guide.description;
 
 export const metadata: Metadata = {
   title,
@@ -50,21 +52,13 @@ export default function GuiaWhatsappSeguroPage() {
     ],
   };
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'FOODDF', item: siteOrigin },
-      { '@type': 'ListItem', position: 2, name: 'Guias', item: `${siteOrigin}/guias` },
-      { '@type': 'ListItem', position: 3, name: 'Como pedir pelo WhatsApp com segurança' },
-    ],
-  };
+  const breadcrumbSchema = guideBreadcrumbSchema(guide);
 
   return (
     <div className="institutional-wrapper">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([guideArticleSchema(guide), faqSchema, breadcrumbSchema]).replace(/</g, '\\u003c') }}
       />
       <header className="institutional-header">
         <div className="institutional-header-inner">
@@ -81,7 +75,7 @@ export default function GuiaWhatsappSeguroPage() {
         <nav className="institutional-breadcrumbs" aria-label="Navegação estrutural">
           <a href="/">Início</a>
           <span>›</span>
-          <a href="/como-funciona">Guias</a>
+          <a href="/guias">Guias</a>
           <span>›</span>
           <span>Segurança no WhatsApp</span>
         </nav>
@@ -90,6 +84,10 @@ export default function GuiaWhatsappSeguroPage() {
         <h1 className="institutional-title">Como pedir comida pelo WhatsApp com segurança: Guia definitivo</h1>
         <p className="institutional-lead">
           Pedir refeições diretamente pelo WhatsApp se tornou um dos hábitos mais práticos do dia a dia. Saiba como tirar proveito dessa agilidade mantendo seus dados protegidos, conferindo pagamentos e garantindo que sua refeição chegue com total tranquilidade.
+        </p>
+
+        <p className="institutional-byline">
+          Por <a href="/sobre">Equipe FOODDF</a> · Publicado em {formatGuideDate(guide.datePublished)} · Atualizado em {formatGuideDate(guide.dateModified)}
         </p>
 
         <div className="institutional-content">

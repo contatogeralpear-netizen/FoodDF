@@ -1,12 +1,17 @@
 'use client';
 
-import React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { CONSENT_CHANGED_EVENT, readCookieConsent } from '@/components/cookie-consent';
+import { adsAllowedOn, adsenseClient, adsenseEnabled } from '@/lib/ads';
 
 /**
- * Componente seguro para exibição de anúncios Google AdSense.
- * Permanece 100% DESLIGADO por padrão (retorna null) enquanto a flag
- * NEXT_PUBLIC_ADSENSE_ENABLED não for explicitamente "true" e um publisher ID real
- * não estiver configurado via NEXT_PUBLIC_ADSENSE_CLIENT.
+ * Bloco de anúncio do Google AdSense. Fica 100% desligado (não renderiza nada) enquanto:
+ * - NEXT_PUBLIC_ADSENSE_ENABLED não for "true" ou o ID de editor não for válido;
+ * - a página for um painel (lista em src/lib/ads.ts);
+ * - a pessoa não tiver aceitado "Publicidade" no aviso de cookies;
+ * - não houver um `slot` real criado no AdSense.
+ * Regras de posicionamento: só em páginas de conteúdo, longe de botões (sacola, "adicionar", WhatsApp).
  */
 export function AdSlot({
   slot,
@@ -19,42 +24,46 @@ export function AdSlot({
   responsive?: boolean;
   className?: string;
 }) {
-  const isEnabled = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true';
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || '';
+  const pathname = usePathname();
+  const [consented, setConsented] = useState(false);
+  const pushed = useRef(false);
 
-  // Validação rigorosa: nunca renderizar sem credencial real configurada
-  if (!isEnabled || !client || !client.startsWith('ca-pub-') || !slot) {
-    return null;
-  }
+  useEffect(() => {
+    const sync = () => setConsented(readCookieConsent()?.ads === true);
+    sync();
+    window.addEventListener(CONSENT_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, sync);
+  }, []);
+
+  const active = adsenseEnabled && Boolean(slot) && adsAllowedOn(pathname) && consented;
+
+  useEffect(() => {
+    if (!active || pushed.current) return;
+    pushed.current = true;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {
+      // O AdSense ainda não carregou ou bloqueador de anúncios: o espaço fica vazio.
+    }
+  }, [active]);
+
+  if (!active) return null;
 
   return (
     <aside
       className={`ad-slot-wrapper ${className}`}
-      aria-label="Publicidade patrocinada"
-      style={{
-        margin: '32px auto',
-        textAlign: 'center',
-        minHeight: '100px',
-        maxWidth: '100%',
-        overflow: 'hidden',
-      }}
+      aria-label="Publicidade"
+      style={{ margin: '32px auto', textAlign: 'center', minHeight: '100px', maxWidth: '100%', overflow: 'hidden' }}
     >
       <span
-        style={{
-          display: 'block',
-          fontSize: '10px',
-          color: '#9c8094',
-          textTransform: 'uppercase',
-          letterSpacing: '1px',
-          marginBottom: '6px',
-        }}
+        style={{ display: 'block', fontSize: '10px', color: '#9c8094', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' }}
       >
         Publicidade
       </span>
       <ins
         className="adsbygoogle"
         style={{ display: 'block' }}
-        data-ad-client={client}
+        data-ad-client={adsenseClient}
         data-ad-slot={slot}
         data-ad-format={format}
         data-full-width-responsive={responsive ? 'true' : 'false'}

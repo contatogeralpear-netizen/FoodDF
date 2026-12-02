@@ -94,30 +94,25 @@ export default function ContatoPage() {
               <div style={{ color: '#ff5900', marginBottom: '10px' }}><Mail size={28} /></div>
               <h3>E-mail de Suporte Geral</h3>
               <p style={{ fontSize: '14px', color: '#553549' }}>Para dúvidas sobre o funcionamento da plataforma, sugestões ou suporte:</p>
-              <p><strong>[PREENCHER: suporte@fooddf.com.br ou e-mail de atendimento]</strong></p>
+              <p><a href="mailto:emcontatocomsuporte@gmail.com" style={{ color: '#ff5900', fontWeight: 800 }}>emcontatocomsuporte@gmail.com</a></p>
             </div>
 
             <div className="institutional-card-box" style={{ margin: 0 }}>
               <div style={{ color: '#ff5900', marginBottom: '10px' }}><Store size={28} /></div>
               <h3>Suporte a Restaurantes</h3>
               <p style={{ fontSize: '14px', color: '#553549' }}>Auxílio no cadastro do estabelecimento, inclusão de produtos e fotos:</p>
-              <p><strong>[PREENCHER: restaurantes@fooddf.com.br ou WhatsApp de suporte comercial]</strong></p>
+              <p><a href="mailto:contato@fooddf.com.br" style={{ color: '#ff5900', fontWeight: 800 }}>contato@fooddf.com.br</a></p>
             </div>
 
             <div className="institutional-card-box" style={{ margin: 0 }}>
               <div style={{ color: '#ff5900', marginBottom: '10px' }}><ShieldCheck size={28} /></div>
               <h3>Privacidade e LGPD</h3>
               <p style={{ fontSize: '14px', color: '#553549' }}>Para exercer seus direitos como titular de dados pessoais:</p>
-              <p><strong>[PREENCHER: dpo@fooddf.com.br ou e-mail do Encarregado]</strong></p>
+              <p>Encarregado: César Vidal — <a href="mailto:contato@fooddf.com.br" style={{ color: '#ff5900', fontWeight: 800 }}>contato@fooddf.com.br</a></p>
             </div>
           </div>
 
-          <h2>Horário de Atendimento da Equipe</h2>
-          <p>
-            Nossa equipe técnica e comercial atende de <strong>[PREENCHER: Segunda a Sexta-feira, das 09h às 18h]</strong>. Mensagens recebidas fora desse horário serão respondidas no próximo dia útil.
-          </p>
-
-          <h2>Endereço e Dados Cadastrais</h2>
+          <h2>Quem Opera o FOODDF</h2>
           <p>
             FOODDF — Plataforma de Cardápios Digitais<br />
             Operado por:{' '}
@@ -129,8 +124,7 @@ export default function ContatoPage() {
             >
               Capital Informática
             </a><br />
-            CNPJ: [PREENCHER: Número do CNPJ]<br />
-            [PREENCHER: Cidade / Estado / CEP]
+            E-mail institucional: <a href="mailto:contato@fooddf.com.br" style={{ color: '#ff5900', fontWeight: 700 }}>contato@fooddf.com.br</a>
           </p>
         </div>
       </main>

@@ -359,7 +359,7 @@ export default function ServicesPlansPanel({
               alt=""
               width={96}
               height={26}
-              quality={90}
+              quality={75}
             />
           </div>
         </div>

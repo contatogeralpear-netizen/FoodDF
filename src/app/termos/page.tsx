@@ -75,15 +75,27 @@ export default function TermosPage() {
             <li><strong>Pagamentos:</strong> A quitação de pedidos (seja por Pix, dinheiro ou máquina de cartão) é realizada diretamente ao estabelecimento comercial. O FOODDF não recebe, custodia ou processa os pagamentos.</li>
           </ul>
 
-          <h2>3. Cadastro Gratuito e Serviços Opcionais</h2>
+          <h2>3. Plano Gratuito, Planos Pagos e Serviços</h2>
           <p>
-            O cadastro de estabelecimentos e a utilização dos recursos padrão de cardápio digital do FOODDF são <strong>gratuitos</strong>, sem cobrança de taxa de adesão ou comissão sobre pedidos.
+            O cadastro do restaurante e o cardápio digital com até <strong>10 itens</strong> são <strong>gratuitos</strong>, sem taxa de adesão e sem comissão sobre os pedidos.
           </p>
+          <ul>
+            <li><strong>Planos mensais (mais itens no cardápio):</strong> cobrados todo mês no cartão de crédito pelo Mercado Pago, de forma automática, até o cancelamento. O valor de cada plano aparece no painel antes da contratação.</li>
+            <li><strong>Cancelamento:</strong> pode ser feito a qualquer momento no painel, em &ldquo;Serviços e Planos&rdquo;. A cobrança seguinte é interrompida e o cardápio volta ao limite de 10 itens. Os itens que passarem do limite ficam <strong>congelados</strong> (fora do ar, mas não excluídos) e voltam a aparecer se o restaurante contratar um plano com mais itens.</li>
+            <li><strong>Serviços avulsos</strong> (criação de imagens, configuração do restaurante e destaque): pagamento único por Pix, cartão ou boleto pelo Mercado Pago. O serviço é liberado depois que o pagamento é confirmado.</li>
+            <li><strong>Cupons de desconto:</strong> valem nas condições informadas (validade, itens e limite de uso) e não podem ser trocados por dinheiro.</li>
+            <li><strong>Arrependimento e reembolso:</strong> a contratação pode ser desfeita em até 7 dias, conforme o art. 49 do Código de Defesa do Consumidor, quando aplicável. Pedidos de reembolso devem ser enviados para <a href="mailto:contato@fooddf.com.br">contato@fooddf.com.br</a>.</li>
+          </ul>
           <p>
-            Planos adicionais de expansão de cardápio ou serviços opcionais de vitrine poderão ser contratados voluntariamente pelo estabelecimento no painel administrativo, sem cobranças automáticas não autorizadas.
+            Os dados do cartão são digitados no ambiente do Mercado Pago; o FOODDF não recebe nem guarda esses dados.
           </p>
 
-          <h2>4. Obrigações dos Usuários (Clientes)</h2>
+          <h2>4. Contas Inativas</h2>
+          <p>
+            Contas de restaurantes <strong>sem acesso ao painel por 6 meses</strong> são excluídas definitivamente, com cardápio, pedidos, imagens, avaliações e histórico. O aviso fica visível no painel. Para manter a conta, basta entrar no painel ao menos uma vez nesse período.
+          </p>
+
+          <h2>5. Obrigações dos Usuários (Clientes)</h2>
           <p>
             Ao utilizar o FOODDF para realizar pedidos, o usuário compromete-se a:
           </p>
@@ -93,17 +105,17 @@ export default function TermosPage() {
             <li>Não praticar atos de fraude, trotes ou envio de comprovantes falsos de pagamento.</li>
           </ul>
 
-          <h2>5. Propriedade Intelectual</h2>
+          <h2>6. Propriedade Intelectual</h2>
           <p>
             A marca FOODDF, o logotipo, o código-fonte, o design visual e a arquitetura de software pertencem exclusivamente ao operador da plataforma. É vedada a cópia, engenharia reversa ou reprodução sem autorização prévia por escrito.
           </p>
 
-          <h2>6. Foro e Legislação Aplicável</h2>
+          <h2>7. Foro e Legislação Aplicável</h2>
           <p>
             Estes Termos são regidos pelas leis da República Federativa do Brasil, em especial o Código de Defesa do Consumidor (Lei nº 8.078/1990) e o Marco Civil da Internet (Lei nº 12.965/2014). Fica eleito o foro da comarca da sede da operadora para dirimir eventuais controvérsias decorrentes deste contrato.
           </p>
           <p style={{ fontSize: '13px', color: '#8c7384', marginTop: '16px' }}>
-            Última atualização: 22 de novembro de 2026.
+            Última atualização: 1º de dezembro de 2026.
           </p>
         </div>
       </main>

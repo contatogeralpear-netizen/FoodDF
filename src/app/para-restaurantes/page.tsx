@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export function generateMetadata(): Metadata {
   const title = 'Cardápio digital grátis para restaurantes';
   const description =
-    'Tenha um cardápio digital 100% grátis para o seu restaurante e receba pedidos direto pelo WhatsApp no FOODDF.';
+    'Cardápio digital grátis com até 10 itens, sem comissão por pedido. Receba os pedidos direto no WhatsApp do seu restaurante com o FOODDF.';
   return {
     title,
     description,
@@ -50,7 +50,7 @@ const PHONE_ITEMS = [
 const FAQ_LIST = [
   {
     question: 'O FOODDF é gratuito para restaurantes?',
-    answer: 'Sim. O cadastro e o uso da plataforma são 100% grátis.',
+    answer: 'Sim. O cadastro e o cardápio com até 10 itens são grátis, sem comissão por pedido. Para cadastrar mais itens existem planos mensais opcionais, que podem ser cancelados a qualquer momento.',
   },
   {
     question: 'Quem pode se cadastrar?',
@@ -210,7 +210,7 @@ export default function RestaurantsLanding() {
               alt="Chef preparando hambúrguer artesanal na cozinha iluminada do seu restaurante"
               fill
               sizes="(max-width: 920px) 100vw, 62vw"
-              quality={90}
+              quality={75}
               preload
               className="rest-hero-img"
             />
@@ -229,7 +229,7 @@ export default function RestaurantsLanding() {
                 <span>no seu bairro.</span>
               </h1>
               <p className="rest-hero-subtitle">
-                Tenha um cardápio digital 100% grátis e<br />
+                Cardápio digital grátis, sem comissão, e<br />
                 receba pedidos pelo WhatsApp.
               </p>
               <a className="rest-primary-pill" href="/painel?cadastro=1">
@@ -287,7 +287,7 @@ export default function RestaurantsLanding() {
                             width={180}
                             height={180}
                             sizes="110px"
-                            quality={90}
+                            quality={75}
                             className="rest-phone-item-img"
                           />
                           <div className="rest-phone-item-body">

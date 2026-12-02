@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Cookie, ShieldCheck, Check } from 'lucide-react';
 import SiteFooter from '@/components/footer';
+import { CookiePreferencesButton } from '@/components/cookie-consent';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
 import '@/app/institutional.css';
 
@@ -80,15 +81,16 @@ export default function CookiesPage() {
           <div className="institutional-card-box">
             <h3>B. Cookies de Medição e Desempenho (Analíticos)</h3>
             <p>
-              Coletam informações estatísticas anônimas sobre quais páginas são mais acessadas, tempos de carregamento e taxas de erro técnico, permitindo aprimorar a velocidade e a estabilidade da plataforma.
+              No momento o FOODDF <strong>não usa</strong> cookies analíticos de terceiros. As contagens de visitas aos cardápios são feitas no nosso próprio servidor, sem identificar você.
             </p>
           </div>
 
           <div className="institutional-card-box">
-            <h3>C. Cookies de Publicidade e Parceiros (Desativados por padrão)</h3>
+            <h3>C. Cookies de Publicidade (só com o seu consentimento)</h3>
             <p>
-              No momento, a infraestrutura de anúncios encontra-se <strong>desligada por padrão</strong>. Caso a plataforma venha a veicular anúncios patrocinados através do Google AdSense, esses parceiros poderão utilizar cookies para medição de impressões e prevenção de tráfego inválido, sempre respeitando as opções de consentimento do usuário.
+              Quando os anúncios do Google AdSense estiverem ativos, o Google e os parceiros dele poderão usar cookies para exibir anúncios com base nas suas visitas a este e a outros sites, medir impressões e evitar fraudes. Esses cookies só são carregados se você escolher &ldquo;Aceitar todos&rdquo;. Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Configurações de anúncios do Google</a>.
             </p>
+            <CookiePreferencesButton />
           </div>
 
           <h2>3. Como Gerenciar ou Desativar Cookies no seu Navegador</h2>

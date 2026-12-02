@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { restaurantPath } from '@/lib/domain';
 import { getIndexableRestaurants } from '@/lib/server/catalog';
 import { siteOrigin } from '@/lib/seo';
+import { GUIDES, guidePath } from '@/lib/guides';
 import { allMunicipalities, cityPath, getState, locationSlug, statePath } from '@/lib/locations';
 
 export const dynamic = 'force-dynamic';
@@ -45,25 +46,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.8,
     },
-    // Guias editoriais para GEO/AEO
+    // Guias editoriais (GEO/AEO): datas reais de atualização vêm de src/lib/guides.ts
     {
-      url: `${siteOrigin}/guias/como-pedir-pelo-whatsapp-com-seguranca`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.75,
+      url: `${siteOrigin}/guias`,
+      lastModified: new Date(Math.max(...GUIDES.map(g => Date.parse(g.dateModified)))),
+      changeFrequency: 'weekly',
+      priority: 0.8,
     },
-    {
-      url: `${siteOrigin}/guias/pagamento-por-pix-direto-ao-restaurante`,
-      lastModified: now,
-      changeFrequency: 'monthly',
+    ...GUIDES.map(g => ({
+      url: `${siteOrigin}${guidePath(g.slug)}`,
+      lastModified: new Date(g.dateModified),
+      changeFrequency: 'monthly' as const,
       priority: 0.75,
-    },
-    {
-      url: `${siteOrigin}/guias/como-montar-cardapio-digital-gratis`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.75,
-    },
+    })),
     // Páginas institucionais e de conformidade legal / AdSense
     {
       url: `${siteOrigin}/sobre`,

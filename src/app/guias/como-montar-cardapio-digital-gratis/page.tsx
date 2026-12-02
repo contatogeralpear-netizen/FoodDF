@@ -3,10 +3,12 @@ import Image from 'next/image';
 import { ArrowRight, Store, CheckCircle2 } from 'lucide-react';
 import SiteFooter from '@/components/footer';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
+import { formatGuideDate, getGuide, guideArticleSchema, guideBreadcrumbSchema } from '@/lib/guides';
 import '@/app/institutional.css';
 
-const title = 'Como montar um cardápio digital grátis para delivery — Passo a Passo';
-const description = 'Aprenda a estruturar um cardápio digital profissional, organizar categorias, definir adicionais lucrativos e receber pedidos pelo WhatsApp sem pagar comissão.';
+const guide = getGuide('como-montar-cardapio-digital-gratis');
+const title = guide.seoTitle;
+const description = guide.description;
 
 export const metadata: Metadata = {
   title,
@@ -50,27 +52,19 @@ export default function GuiaCardapioDigitalPage() {
     ],
   };
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'FOODDF', item: siteOrigin },
-      { '@type': 'ListItem', position: 2, name: 'Guias', item: `${siteOrigin}/guias` },
-      { '@type': 'ListItem', position: 3, name: 'Como montar um cardápio digital grátis' },
-    ],
-  };
+  const breadcrumbSchema = guideBreadcrumbSchema(guide);
 
   return (
     <div className="institutional-wrapper">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([guideArticleSchema(guide), faqSchema, breadcrumbSchema]).replace(/</g, '\\u003c') }}
       />
       <header className="institutional-header">
         <div className="institutional-header-inner">
           <a href="/" className="institutional-brand" aria-label="FOODDF, início"><Image src="/images/home/fooddf-logo-hd.webp" alt="FOODDF" width={156} height={42} quality={95} preload className="brand-logo-img" /></a>
           <nav className="institutional-nav">
-            <a href="/para-restaurantes">Para Restaurantes</a>
+            <a href="/guias">Guias</a>
             <a href="/painel">Entrar no Painel</a>
             <a href="/painel?cadastro=1" className="institutional-cta">Cadastrar Grátis</a>
           </nav>
@@ -90,6 +84,10 @@ export default function GuiaCardapioDigitalPage() {
         <h1 className="institutional-title">Como montar um cardápio digital grátis para delivery em 2026</h1>
         <p className="institutional-lead">
           Ter um cardápio digital próprio e intuitivo é o divisor de águas entre restaurantes que dependem exclusivamente de plataformas que cobram comissões predatórias e aqueles que constroem uma base sólida de clientes fiéis e lucrativos.
+        </p>
+
+        <p className="institutional-byline">
+          Por <a href="/sobre">Equipe FOODDF</a> · Publicado em {formatGuideDate(guide.datePublished)} · Atualizado em {formatGuideDate(guide.dateModified)}
         </p>
 
         <div className="institutional-content">

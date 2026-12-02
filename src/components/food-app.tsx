@@ -323,7 +323,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
               alt={heroTitle}
               fill
               sizes="(max-width: 920px) 100vw, 65vw"
-              quality={90}
+              quality={75}
               preload
               className="home-hero-img"
             />
@@ -410,7 +410,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                     width={540}
                     height={540}
                     sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 240px"
-                    quality={90}
+                    quality={75}
                     className="home-category-img"
                   />
                   <span className="home-category-shade" aria-hidden="true" />

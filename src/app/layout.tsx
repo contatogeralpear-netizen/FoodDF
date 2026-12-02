@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Fraunces, Nunito_Sans } from 'next/font/google';
 import { siteOrigin, indexableRobots, defaultOgImage, siteName, twitterDefaults } from '@/lib/seo';
 import CookieConsent from '@/components/cookie-consent';
+import AdSenseLoader from '@/components/ads/adsense-loader';
+import { adsenseClient } from '@/lib/ads';
 import './globals.css';
 import './discovery.css';
 import './support.css';
@@ -23,6 +25,8 @@ export const metadata: Metadata = {
   publisher: 'FOODDF',
   robots: indexableRobots,
   verification: { google: 'urSSZ7JM-JM-ZAsmDHupPKg-GzVshUXztsi2qNH3LJg' },
+  // Verificação do site no AdSense (meta google-adsense-account) só quando o ID de editor existir.
+  ...(adsenseClient ? { other: { 'google-adsense-account': adsenseClient } } : {}),
   icons: { icon: '/icon.svg' },
   openGraph: {
     title: 'FOODDF — Restaurantes e cardápios por cidade',
@@ -34,29 +38,38 @@ export const metadata: Metadata = {
     images: [{ url: defaultOgImage, width: 1200, height: 630, alt: 'FOODDF — Cardápios e restaurantes por cidade' }],
   },
   twitter: twitterDefaults,
-  alternates: { canonical: '/' },
+  // Sem canonical global: cada página pública define o seu (a página 404 não deve apontar para a home).
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Entidades globais (uma vez por página). As páginas acrescentam os próprios schemas.
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${siteOrigin}/#organization`,
     name: 'FOODDF',
     url: siteOrigin,
-    logo: `${siteOrigin}/icon.svg`,
-    description: 'Plataforma brasileira de cardápios digitais para restaurantes locais com pedidos pelo WhatsApp.',
+    logo: { '@type': 'ImageObject', url: `${siteOrigin}/images/home/fooddf-logo-hd.webp`, width: 1423, height: 381 },
+    description: 'Plataforma brasileira de cardápios digitais para restaurantes locais, com pedidos direto pelo WhatsApp e sem comissão por pedido.',
+    email: 'contato@fooddf.com.br',
+    sameAs: ['https://www.instagram.com/fooddfoficial'],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'emcontatocomsuporte@gmail.com',
+      availableLanguage: 'Portuguese',
+      areaServed: 'BR',
+    },
   };
 
   const webSiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${siteOrigin}/#website`,
     name: 'FOODDF',
     url: siteOrigin,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${siteOrigin}/buscas?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
+    inLanguage: 'pt-BR',
+    publisher: { '@id': `${siteOrigin}/#organization` },
   };
 
   return (
@@ -79,6 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </div>
         <CookieConsent />
+        <AdSenseLoader />
       </body>
     </html>
   );
