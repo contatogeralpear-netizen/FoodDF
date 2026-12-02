@@ -19,15 +19,6 @@ export interface OrderReview {
   createdAt: string;
 }
 
-// Exemplos base de avaliações por refeição para o restaurante modelo (Brasa Burger)
-export const DEMO_PRODUCT_RATINGS: Record<string, { rating: number; reviewCount: number }> = {
-  'brasa-bacon': { rating: 4.9, reviewCount: 38 },
-  'prato-da-casa': { rating: 4.8, reviewCount: 27 },
-  'batata-crocante': { rating: 4.7, reviewCount: 19 },
-  'combo-brasa': { rating: 5.0, reviewCount: 42 },
-  'refrigerante-lata': { rating: 4.9, reviewCount: 15 },
-};
-
 const localReviewsStore = new Map<string, OrderReview>();
 
 export async function getOrderReview(orderReference: string): Promise<{ hasReviewed: boolean; review?: OrderReview }> {
@@ -184,9 +175,9 @@ export async function submitOrderReview(params: {
   };
 }
 
+/** Média e total das avaliações reais do atendimento (as mesmas que o painel do restaurante mostra). */
 export async function getRestaurantRatings(
-  restaurantId: string,
-  isDemo = false
+  restaurantId: string
 ): Promise<{ rating: number; reviewCount: number }> {
   let dbRatings: number[] = [];
   if (hasDatabase()) {
@@ -203,17 +194,6 @@ export async function getRestaurantRatings(
     }
   }
 
-  if (isDemo || restaurantId === 'brasa-burger') {
-    const baseCount = 28;
-    const baseSum = baseCount * 4.9;
-    const realSum = dbRatings.reduce((a, b) => a + b, 0);
-    const totalCount = baseCount + dbRatings.length;
-    return {
-      rating: Math.round(((baseSum + realSum) / totalCount) * 10) / 10,
-      reviewCount: totalCount,
-    };
-  }
-
   if (dbRatings.length > 0) {
     const sum = dbRatings.reduce((a, b) => a + b, 0);
     return {
@@ -225,9 +205,9 @@ export async function getRestaurantRatings(
   return { rating: 0, reviewCount: 0 };
 }
 
+/** Média e total das avaliações reais de cada refeição. */
 export async function getProductRatings(
-  restaurantId: string,
-  isDemo = false
+  restaurantId: string
 ): Promise<Record<string, { rating: number; reviewCount: number }>> {
   const grouped = new Map<string, number[]>();
 
@@ -254,20 +234,7 @@ export async function getProductRatings(
 
   const out: Record<string, { rating: number; reviewCount: number }> = {};
 
-  if (isDemo || restaurantId === 'brasa-burger') {
-    for (const [pid, base] of Object.entries(DEMO_PRODUCT_RATINGS)) {
-      const extra = grouped.get(pid) || [];
-      const totalCount = base.reviewCount + extra.length;
-      const sum = base.reviewCount * base.rating + extra.reduce((a, b) => a + b, 0);
-      out[pid] = {
-        rating: Math.round((sum / totalCount) * 10) / 10,
-        reviewCount: totalCount,
-      };
-    }
-  }
-
   for (const [pid, list] of grouped.entries()) {
-    if (out[pid]) continue;
     const sum = list.reduce((a, b) => a + b, 0);
     out[pid] = {
       rating: Math.round((sum / list.length) * 10) / 10,

@@ -523,10 +523,10 @@ export function SiteVitrineManager({restaurants}:{restaurants:MasterRestaurantIt
          <div className="master-store-visual-body">
           <div className="master-store-visual-head">
            <strong>{selectedObj.name}</strong>
-           {(selectedObj.avg_rating&&selectedObj.avg_rating>0)||(selectedObj.is_demo)?(
+           {selectedObj.avg_rating&&selectedObj.avg_rating>0?(
             <span className="master-store-visual-rating">
              <Star size={12} fill="#ffb800" color="#ffb800"/>
-             {Number(selectedObj.avg_rating||4.9).toFixed(1).replace('.',',')}
+             {Number(selectedObj.avg_rating).toFixed(1).replace('.',',')}
             </span>
            ):null}
           </div>
@@ -587,7 +587,7 @@ export function SiteVitrineManager({restaurants}:{restaurants:MasterRestaurantIt
        <div className="master-brasilia-live-info">
         <div>
          <strong>{item.name}</strong>
-         <span><Star size={12} fill="#ffb800" color="#ffb800"/> {Number(item.avg_rating||4.9).toFixed(1).replace('.',',')}</span>
+         {item.avg_rating&&item.avg_rating>0?<span><Star size={12} fill="#ffb800" color="#ffb800"/> {Number(item.avg_rating).toFixed(1).replace('.',',')}</span>:null}
         </div>
         <small>{item.cuisine||'Cardápio digital'} · {(item.delivery_fee??500)>0?`Entrega ${money(item.delivery_fee??500)}`:'Frete Grátis'}</small>
         <i>Ver cardápio <ArrowRight size={13}/></i>

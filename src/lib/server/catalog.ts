@@ -12,14 +12,14 @@ export class RestaurantNotFoundError extends Error {
 }
 
 export const demoProducts = [
-  { id: 'brasa-bacon', name: 'Brasa Bacon', description: 'Burger 180 g, cheddar e bacon.', price: 3490, category: 'Lanches', image: 'burger', rating: 4.9, reviewCount: 38 },
-  { id: 'prato-da-casa', name: 'Prato da casa', description: 'Bife na brasa, arroz, feijão e salada.', price: 2490, originalPrice: 2990, isPromo: true, category: 'Refeições', image: 'meal', rating: 4.8, reviewCount: 27 },
-  { id: 'batata-crocante', name: 'Batata crocante', description: 'Porção individual.', price: 1200, category: 'Lanches', image: 'fries', rating: 4.7, reviewCount: 19 },
-  { id: 'combo-brasa', name: 'Combo Brasa', description: 'Brasa Bacon, batata e refrigerante.', price: 4590, category: 'Combos', image: 'combo', rating: 5.0, reviewCount: 42 },
-  { id: 'refrigerante-lata', name: 'Refrigerante lata', description: 'Lata 350 ml bem gelada.', price: 600, category: 'Bebidas', image: 'drink', rating: 4.9, reviewCount: 15 },
+  { id: 'brasa-bacon', name: 'Brasa Bacon', description: 'Burger 180 g, cheddar e bacon.', price: 3490, category: 'Lanches', image: 'burger' },
+  { id: 'prato-da-casa', name: 'Prato da casa', description: 'Bife na brasa, arroz, feijão e salada.', price: 2490, originalPrice: 2990, isPromo: true, category: 'Refeições', image: 'meal' },
+  { id: 'batata-crocante', name: 'Batata crocante', description: 'Porção individual.', price: 1200, category: 'Lanches', image: 'fries' },
+  { id: 'combo-brasa', name: 'Combo Brasa', description: 'Brasa Bacon, batata e refrigerante.', price: 4590, category: 'Combos', image: 'combo' },
+  { id: 'refrigerante-lata', name: 'Refrigerante lata', description: 'Lata 350 ml bem gelada.', price: 600, category: 'Bebidas', image: 'drink' },
 ];
 
-export const demoRestaurant: Restaurant = { id: 'brasa-burger', slug: 'brasa-burger', name: 'Brasa Burger', state: 'DF', city: 'Brasília', address: 'CLS 308, Bloco B, Loja 12 — Asa Sul', deliveryFee: 500, isDemo: true, whatsapp: '5561982429847', pixKey: null, pixName: null, pixCity: null, description: 'Hambúrgueres artesanais, refeições e bebidas na brasa.', cuisine: 'Hambúrguer Artesanal', cover: 'hero', logo: 'logo', isOpen: true, rating: 4.9, reviewCount: 28, acceptingOrders: false, bannerEnabled: true, bannerImage: '/images/store/banner-prato-da-casa.webp', bannerTitle: 'Prato da casa', bannerInfo: 'Bife na brasa, arroz, feijão e salada.', bannerPriceFrom: 2990, bannerPriceTo: 2490, bannerLink: '/restaurantes/brasa-burger#refeicao-prato-da-casa' };
+export const demoRestaurant: Restaurant = { id: 'brasa-burger', slug: 'brasa-burger', name: 'Brasa Burger', state: 'DF', city: 'Brasília', address: 'CLS 308, Bloco B, Loja 12 — Asa Sul', deliveryFee: 500, isDemo: true, whatsapp: '5561982429847', pixKey: null, pixName: null, pixCity: null, description: 'Hambúrgueres artesanais, refeições e bebidas na brasa.', cuisine: 'Hambúrguer Artesanal', cover: 'hero', logo: 'logo', isOpen: true, acceptingOrders: false, bannerEnabled: true, bannerImage: '/images/store/banner-prato-da-casa.webp', bannerTitle: 'Prato da casa', bannerInfo: 'Bife na brasa, arroz, feijão e salada.', bannerPriceFrom: 2990, bannerPriceTo: 2490, bannerLink: '/restaurantes/brasa-burger#refeicao-prato-da-casa' };
 
 export async function getCatalog(identifier = 'brasa-burger'): Promise<PublicCatalog> {
   if (!hasDatabase()) {
@@ -34,8 +34,8 @@ export async function getCatalog(identifier = 'brasa-burger'): Promise<PublicCat
   const r = restaurantResult.data as unknown as AdminRestaurant;
   const [productResult, storeRating, mealRatingsMap] = await Promise.all([
     db.from('products').select('id,name,description,price,category,image,image_url,promo_price,is_promo,featured,serves,extras').eq('restaurant_id', r.id).eq('active', true).order('sort_order').abortSignal(AbortSignal.timeout(CATALOG_TIMEOUT_MS)),
-    getRestaurantRatings(r.id, r.is_demo).catch(() => ({ rating: 0, reviewCount: 0 })),
-    getProductRatings(r.id, r.is_demo).catch(() => ({} as Record<string, { rating: number; reviewCount: number }>)),
+    getRestaurantRatings(r.id).catch(() => ({ rating: 0, reviewCount: 0 })),
+    getProductRatings(r.id).catch(() => ({} as Record<string, { rating: number; reviewCount: number }>)),
   ]);
   if (productResult.error) throw new Error('Catalog unavailable');
   const pubRest = publicRestaurant(r);
@@ -94,10 +94,10 @@ export async function getRestaurants(state?: string, city?: string): Promise<{ r
     list.push({ ...demoRestaurant, acceptingOrders: false, isDemo: true, rating: undefined, reviewCount: 0 });
   }
 
-  // Anexar avaliações existentes no banco (e exemplo no restaurante modelo)
+  // Anexar as avaliações reais do atendimento (mesma fonte do painel do restaurante)
   for (const r of list) {
     try {
-      const stats = await getRestaurantRatings(r.id, r.isDemo);
+      const stats = await getRestaurantRatings(r.id);
       r.rating = stats.reviewCount > 0 ? stats.rating : undefined;
       r.reviewCount = stats.reviewCount;
     } catch {
