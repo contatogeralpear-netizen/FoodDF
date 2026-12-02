@@ -30,7 +30,7 @@ export default function GuiaCardapioDigitalPage() {
         name: 'O cadastro no FOODDF é gratuito para restaurantes?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Sim. O cadastro do restaurante e o cardápio digital com até 10 itens são grátis, sem taxa de adesão e sem comissão sobre as vendas. Para mais itens existem planos mensais opcionais a partir de R$ 19,90, que podem ser cancelados quando quiser.',
+          text: 'Sim. O cadastro do restaurante é 100% grátis e o cardápio digital com até 10 itens também, sem taxa de adesão e sem comissão sobre as vendas. Para mais itens existem planos mensais opcionais a partir de R$ 19,90, que podem ser cancelados quando quiser.',
         },
       },
       {
@@ -137,7 +137,7 @@ export default function GuiaCardapioDigitalPage() {
             <h2>Perguntas frequentes sobre o cardápio digital FOODDF</h2>
             <div className="institutional-faq-item">
               <h3>O cadastro no FOODDF é gratuito para restaurantes?</h3>
-              <p>Sim. O cadastro do restaurante e o cardápio digital com até 10 itens são grátis, sem taxa de adesão e sem comissão sobre as vendas. Para mais itens existem planos mensais opcionais a partir de R$ 19,90, que podem ser cancelados quando quiser.</p>
+              <p>Sim. O cadastro do restaurante é 100% grátis e o cardápio digital com até 10 itens também, sem taxa de adesão e sem comissão sobre as vendas. Para mais itens existem planos mensais opcionais a partir de R$ 19,90, que podem ser cancelados quando quiser.</p>
             </div>
             <div className="institutional-faq-item">
               <h3>Quantos produtos posso cadastrar no cardápio digital?</h3>

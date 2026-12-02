@@ -9,7 +9,7 @@ export function GET() {
 
 - [Página inicial](${siteOrigin}/): Encontre restaurantes por estado e cidade, veja cardápios e envie pedidos pelo WhatsApp.
 - [Buscar restaurantes](${siteOrigin}/buscas): Catálogo completo com filtros de estados, cidades e ordenação.
-- [Para restaurantes](${siteOrigin}/para-restaurantes): Cadastro do restaurante e cardápio digital grátis com até 10 itens, sem comissão; planos mensais opcionais para mais itens.
+- [Para restaurantes](${siteOrigin}/para-restaurantes): Cadastro 100% grátis e cardápio digital grátis com até 10 itens, sem comissão; planos mensais opcionais e pagos para mais itens.
 - [Como funciona](${siteOrigin}/como-funciona): Passo a passo detalhado para clientes e restaurantes realizarem pedidos.
 - [Cidades e estados](${siteOrigin}/cidades): Restaurantes organizados por estado e cidade.
 

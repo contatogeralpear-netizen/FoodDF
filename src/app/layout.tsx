@@ -24,7 +24,17 @@ export const metadata: Metadata = {
   creator: 'FOODDF',
   publisher: 'FOODDF',
   robots: indexableRobots,
-  verification: { google: 'urSSZ7JM-JM-ZAsmDHupPKg-GzVshUXztsi2qNH3LJg' },
+  // Códigos públicos de verificação (Search Console e Bing Webmaster Tools). Novos códigos entram pelas
+  // variáveis GOOGLE_SITE_VERIFICATION (aceita vários, separados por vírgula) e BING_SITE_VERIFICATION.
+  verification: {
+    google: [
+      'urSSZ7JM-JM-ZAsmDHupPKg-GzVshUXztsi2qNH3LJg',
+      ...(process.env.GOOGLE_SITE_VERIFICATION || '').split(',').map(code => code.trim()).filter(code => /^[\w-]{20,100}$/.test(code)),
+    ],
+    ...(/^[A-F0-9]{32}$/i.test(process.env.BING_SITE_VERIFICATION || '')
+      ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION as string } }
+      : {}),
+  },
   // Verificação do site no AdSense (meta google-adsense-account) só quando o ID de editor existir.
   ...(adsenseClient ? { other: { 'google-adsense-account': adsenseClient } } : {}),
   icons: { icon: '/icon.svg' },

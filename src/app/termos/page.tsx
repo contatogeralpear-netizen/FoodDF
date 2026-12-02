@@ -77,7 +77,7 @@ export default function TermosPage() {
 
           <h2>3. Plano Gratuito, Planos Pagos e Serviços</h2>
           <p>
-            O cadastro do restaurante e o cardápio digital com até <strong>10 itens</strong> são <strong>gratuitos</strong>, sem taxa de adesão e sem comissão sobre os pedidos.
+            O cadastro do restaurante é <strong>100% grátis</strong> e o cardápio digital com até <strong>10 itens</strong> também, sem taxa de adesão e sem comissão sobre os pedidos. Planos para mais itens e serviços extras são opcionais e pagos.
           </p>
           <ul>
             <li><strong>Planos mensais (mais itens no cardápio):</strong> cobrados todo mês no cartão de crédito pelo Mercado Pago, de forma automática, até o cancelamento. O valor de cada plano aparece no painel antes da contratação.</li>

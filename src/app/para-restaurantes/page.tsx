@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export function generateMetadata(): Metadata {
   const title = 'Cardápio digital grátis para restaurantes, sem comissão';
   const description =
-    'Cardápio digital grátis com até 10 itens, sem comissão por pedido. Receba os pedidos direto no WhatsApp do seu restaurante com o FOODDF.';
+    'Cadastro 100% grátis e cardápio digital grátis com até 10 itens, sem comissão por pedido. Receba os pedidos direto no WhatsApp do seu restaurante.';
   return {
     title,
     description,
@@ -50,7 +50,7 @@ const PHONE_ITEMS = [
 const FAQ_LIST = [
   {
     question: 'O FOODDF é gratuito para restaurantes?',
-    answer: 'Sim. O cadastro e o cardápio com até 10 itens são grátis, sem comissão por pedido. Para cadastrar mais itens existem planos mensais opcionais, que podem ser cancelados a qualquer momento.',
+    answer: 'O cadastro é 100% grátis e o cardápio com até 10 itens também, sem comissão por pedido. Planos para mais itens e serviços extras são opcionais e pagos, e podem ser cancelados a qualquer momento.',
   },
   {
     question: 'Quanto custa criar um cardápio digital?',
@@ -241,7 +241,7 @@ export default function RestaurantsLanding() {
                 <span>no seu bairro.</span>
               </h1>
               <p className="rest-hero-subtitle">
-                Cardápio digital grátis, sem comissão, e<br />
+                Cadastro 100% grátis, sem comissão, e<br />
                 receba pedidos pelo WhatsApp.
               </p>
               <a className="rest-primary-pill" href="/painel?cadastro=1">

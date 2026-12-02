@@ -22,7 +22,7 @@ export function GET() {
 - O FOODDF NÃO prepara, despacha ou realiza a entrega física dos pratos. A preparação, embalagem, prazo de entrega e logística são executadas integralmente pelo restaurante ou seus entregadores parceiros.
 
 ## Condições Comerciais Atuais
-- Cadastro e cardápio digital com até 10 itens: grátis, sem taxa de adesão e sem comissão sobre pedidos.
+- Cadastro do restaurante: 100% grátis. Cardápio digital com até 10 itens: grátis. Sem taxa de adesão e sem comissão sobre pedidos.
 - Planos mensais opcionais para mais itens (cobrança mensal no cartão de crédito pelo Mercado Pago, cancelável a qualquer momento no painel):
   - Até 20 itens: R$ 19,90 por mês.
   - Até 50 itens: R$ 49,90 por mês.
