@@ -919,7 +919,7 @@ export function ServicePlanOrdersManager({
            )}
           </td>
           <td>
-           {r.offer_kind==='service'&&r.status==='requested'?(
+           {r.offer_kind==='service'&&(r.status==='requested'||r.status==='active')?(
             <div className="master-control-buttons" style={{marginTop:0}}>
              {confirmCancelId===r.id?(
               <>

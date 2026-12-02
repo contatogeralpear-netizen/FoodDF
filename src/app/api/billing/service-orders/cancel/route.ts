@@ -32,8 +32,8 @@ export async function POST(request: Request) {
     const info = await db.rpc('fooddf_billing_service_order_info', { p_order_id: orderId });
     if (info.error) throw info.error;
     const order = info.data as OrderInfo;
-    if (!order || order.offer_kind !== 'service' || order.status !== 'requested') {
-      return jsonError('Este pedido não está aguardando conclusão.', 409);
+    if (!order || order.offer_kind !== 'service' || (order.status !== 'requested' && order.status !== 'active')) {
+      return jsonError('Este pedido já foi concluído ou cancelado.', 409);
     }
 
     let refunded = false;
