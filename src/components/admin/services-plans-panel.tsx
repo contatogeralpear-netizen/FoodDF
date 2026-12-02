@@ -156,22 +156,23 @@ const MONTHLY_PLANS: OfferItem[] = [
     ],
     priceLabel: 'R$ 49,90/mês',
     Icon: List,
-    featured: true,
   },
   {
     id: 'plano-ilimitado',
     kind: 'plan',
     title: 'Cadastro ilimitado',
-    badge: 'Liberdade total',
+    badge: 'Recomendado',
     description:
       'Amplie seu cardápio com novos sabores, linhas completas, combos da semana e bebidas sem nenhum limite de itens cadastrados.',
     advantages: [
+      'Destaque nas buscas com maior avaliação',
       'Cadastro ilimitado de itens e categorias sem restrições',
       'Ideal para restaurantes com grande variedade no almoço e jantar',
       'Máxima escala de faturamento com 0% de taxa sobre pedidos',
     ],
     priceLabel: 'R$ 119,90/mês',
     Icon: InfinityIcon,
+    featured: true,
   },
 ];
 

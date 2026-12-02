@@ -6,7 +6,7 @@ import { PublicTopbar } from './public-topbar';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, MapPin, Search, Star, X } from 'lucide-react';
-import { demoRestaurant, states, money, restaurantPath, type Restaurant } from '@/lib/domain';
+import { compareRestaurantsForSearch, demoRestaurant, states, money, restaurantPath, type Restaurant } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
 import {
   DEFAULT_BUSCAS_HERO_BANNER,
@@ -176,14 +176,7 @@ export default function RestaurantCatalog({
       );
     }
 
-    list.sort((a, b) => {
-      if (Boolean(a.isDemo) !== Boolean(b.isDemo)) return a.isDemo ? 1 : -1;
-      if (a.isOpen !== false && b.isOpen === false) return -1;
-      if (a.isOpen === false && b.isOpen !== false) return 1;
-      const ratingDiff = (b.rating ?? 0) - (a.rating ?? 0);
-      if (ratingDiff !== 0) return ratingDiff;
-      return a.name.localeCompare(b.name, 'pt-BR');
-    });
+    list.sort(compareRestaurantsForSearch);
 
     return list;
   }, [initialRestaurants, selectedUf, selectedCity, selectedCategory, search]);

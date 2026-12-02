@@ -1,6 +1,6 @@
 import 'server-only';
 import type { AdminRestaurant } from '@/lib/admin';
-import { isOpenNowByHours, type PublicCatalog, type Restaurant } from '@/lib/domain';
+import { compareRestaurantsForSearch, isOpenNowByHours, type PublicCatalog, type Restaurant } from '@/lib/domain';
 import { getProductRatings, getRestaurantRatings } from './reviews';
 const CATALOG_TIMEOUT_MS = 4000;
 const publicFields='id,slug,name,state,city,address,delivery_fee,whatsapp,pix_key,pix_name,pix_city,accepting_orders,is_demo,description,cuisine,logo_url,cover_url,is_open,opening_hours,delivery_enabled,pickup_enabled,min_order,estimated_time,neighborhoods,payment_methods,receipt_required,neighborhood,complement,banner_enabled,banner_image_url,banner_title,banner_info,banner_price_from,banner_price_to,banner_link';
@@ -58,6 +58,16 @@ export async function getCatalog(identifier = 'brasa-burger'): Promise<PublicCat
   };
 }
 
+async function getHighlightedRestaurantIds(): Promise<Set<string>> {
+  if (!hasDatabase()) return new Set();
+  try {
+    const { data, error } = await database().rpc('fooddf_public_highlighted_restaurant_ids').abortSignal(AbortSignal.timeout(CATALOG_TIMEOUT_MS));
+    return new Set(!error && Array.isArray(data) ? data.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+
 export async function getRestaurants(state?: string, city?: string): Promise<{ restaurants: Restaurant[]; mode: 'demo' | 'live' }> {
   let list: Restaurant[] = [];
   let mode: 'demo' | 'live' = 'demo';
@@ -95,6 +105,11 @@ export async function getRestaurants(state?: string, city?: string): Promise<{ r
       r.reviewCount = 0;
     }
   }
+
+  // Plano "Cadastro ilimitado" em dia: primeiro nas buscas, ordenado por avaliação.
+  const highlighted = await getHighlightedRestaurantIds();
+  for (const r of list) r.highlighted = highlighted.has(r.id);
+  list.sort(compareRestaurantsForSearch);
 
   return { restaurants: list, mode };
 }

@@ -1,10 +1,27 @@
 export type ScheduleHour = { day: string; enabled: boolean; open: string; close: string };
 export type ProductExtra = {id:string;name:string;price:number};
 export type Product = { id: string; name: string; description: string; price: number; category: string; image: string; originalPrice?:number; isPromo?:boolean; featured?:boolean; serves?:number; extras?:ProductExtra[]; rating?:number; reviewCount?:number };
-export type Restaurant = { id: string; slug: string; name: string; state: string; city: string; address: string; deliveryFee: number; isDemo: boolean; whatsapp?: string | null; pixKey?: string | null; pixName?: string | null; pixCity?: string | null; acceptingOrders?: boolean; description?:string; cuisine?:string; logo?:string|null; cover?:string|null; isOpen?:boolean; openingHours?:ScheduleHour[]; deliveryEnabled?:boolean; pickupEnabled?:boolean; minOrder?:number; estimatedTime?:string; neighborhoods?:string[]; paymentMethods?:('pix'|'cash'|'card')[]; receiptRequired?:boolean; rating?:number; reviewCount?:number; bannerEnabled?:boolean; bannerImage?:string|null; bannerTitle?:string; bannerInfo?:string; bannerPriceFrom?:number|null; bannerPriceTo?:number|null; bannerLink?:string };
+export type Restaurant = { id: string; slug: string; name: string; state: string; city: string; address: string; deliveryFee: number; isDemo: boolean; whatsapp?: string | null; pixKey?: string | null; pixName?: string | null; pixCity?: string | null; acceptingOrders?: boolean; description?:string; cuisine?:string; logo?:string|null; cover?:string|null; isOpen?:boolean; openingHours?:ScheduleHour[]; deliveryEnabled?:boolean; pickupEnabled?:boolean; minOrder?:number; estimatedTime?:string; neighborhoods?:string[]; paymentMethods?:('pix'|'cash'|'card')[]; receiptRequired?:boolean; rating?:number; reviewCount?:number; highlighted?:boolean; bannerEnabled?:boolean; bannerImage?:string|null; bannerTitle?:string; bannerInfo?:string; bannerPriceFrom?:number|null; bannerPriceTo?:number|null; bannerLink?:string };
 export type Customer = { name: string; phone: string; cep?: string; city?: string; address: string; neighborhood: string; complement: string; notes: string };
 export type PublicCatalog = { products: Product[]; restaurant: Restaurant; mode: 'demo' | 'live' };
 export const restaurantPath = (slug: string) => `/restaurantes/${encodeURIComponent(slug)}`;
+/**
+ * Ordem das buscas: restaurantes do plano "Cadastro ilimitado" (highlighted) vêm primeiro, da maior para a
+ * menor avaliação; depois os demais (abertos antes dos fechados, maior avaliação primeiro). O modelo fica no fim.
+ */
+export function compareRestaurantsForSearch(a: Restaurant, b: Restaurant): number {
+  if (Boolean(a.isDemo) !== Boolean(b.isDemo)) return a.isDemo ? 1 : -1;
+  if (Boolean(a.highlighted) !== Boolean(b.highlighted)) return a.highlighted ? -1 : 1;
+  if (!a.highlighted) {
+    if (a.isOpen !== false && b.isOpen === false) return -1;
+    if (a.isOpen === false && b.isOpen !== false) return 1;
+  }
+  const ratingDiff = (b.rating ?? 0) - (a.rating ?? 0);
+  if (ratingDiff !== 0) return ratingDiff;
+  const reviewsDiff = (b.reviewCount ?? 0) - (a.reviewCount ?? 0);
+  if (reviewsDiff !== 0) return reviewsDiff;
+  return a.name.localeCompare(b.name, 'pt-BR');
+}
 export const demoRestaurant: Restaurant = { id: 'brasa-burger', slug: 'brasa-burger', name: 'Brasa Burger', state: 'DF', city: 'Brasília', address: 'CLS 308, Bloco B, Loja 12 — Asa Sul', deliveryFee: 500, isDemo: true, acceptingOrders: false, description: 'Hambúrgueres artesanais, refeições e bebidas na brasa.', cuisine: 'Hambúrguer Artesanal', cover: 'hero', logo: 'logo', isOpen: true, rating: 4.9, reviewCount: 28, bannerEnabled: true, bannerImage: '/images/store/banner-prato-da-casa.webp', bannerTitle: 'Prato da casa', bannerInfo: 'Bife na brasa, arroz, feijão e salada.', bannerPriceFrom: 2990, bannerPriceTo: 2490, bannerLink: '/restaurantes/brasa-burger#refeicao-prato-da-casa' };
 export const demoProducts: Product[] = [
  { id: 'brasa-bacon', name: 'Brasa Bacon', description: 'Burger 180 g, cheddar e bacon.', price: 3490, category: 'Lanches', image: 'burger', rating: 4.9, reviewCount: 38 },
