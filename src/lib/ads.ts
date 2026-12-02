@@ -8,8 +8,11 @@ const rawClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || '';
 export const adsenseClient = /^ca-pub-\d{16}$/.test(rawClient) ? rawClient : '';
 export const adsenseEnabled = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' && Boolean(adsenseClient);
 
-// Páginas sem conteúdo editorial próprio ou com dados pessoais: nunca exibem anúncios
-// (política do AdSense: sem anúncios em telas de login, painéis e páginas de erro).
+/** Google Analytics 4: ID de medição (G-XXXXXXXXXX) na variável NEXT_PUBLIC_GA_ID. */
+const rawGaId = process.env.NEXT_PUBLIC_GA_ID || '';
+export const gaMeasurementId = /^G-[A-Z0-9]{6,12}$/.test(rawGaId) ? rawGaId : '';
+
+// Painéis e telas com dados pessoais nunca exibem anúncios (política do AdSense).
 const NO_ADS_PREFIXES = ['/painel', '/paineladministativo', '/adminmaster'];
 
 export function adsAllowedOn(pathname: string | null) {

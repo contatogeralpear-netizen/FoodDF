@@ -81,7 +81,7 @@ export default function CookiesPage() {
           <div className="institutional-card-box">
             <h3>B. Cookies de Medição e Desempenho (Analíticos)</h3>
             <p>
-              No momento o FOODDF <strong>não usa</strong> cookies analíticos de terceiros. As contagens de visitas aos cardápios são feitas no nosso próprio servidor, sem identificar você.
+              Com o seu consentimento (&ldquo;Aceitar todos&rdquo;), usamos o <strong>Google Analytics 4</strong> para entender quais páginas são mais visitadas e como o site é usado, de forma agregada. O Google Analytics não registra o seu endereço IP completo e está configurado sem sinais de publicidade. Se você escolher &ldquo;Apenas necessários&rdquo;, ele não é carregado. Também é possível bloquear o Google Analytics em todos os sites com o <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">complemento de desativação do Google</a>.
             </p>
           </div>
 

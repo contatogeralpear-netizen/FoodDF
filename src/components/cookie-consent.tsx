@@ -21,8 +21,9 @@ export function readCookieConsent(): CookieConsentValue | null {
   }
 }
 
-function saveConsent(ads: boolean) {
-  const value: CookieConsentValue = { necessary: true, analytics: false, ads, date: new Date().toISOString() };
+// "Aceitar todos" libera medição de audiência (Google Analytics) e publicidade (AdSense); "Apenas necessários" não libera nada.
+function saveConsent(all: boolean) {
+  const value: CookieConsentValue = { necessary: true, analytics: all, ads: all, date: new Date().toISOString() };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
   } catch {}
@@ -53,8 +54,8 @@ export function CookieConsent() {
     return () => window.removeEventListener(CONSENT_OPEN_EVENT, open);
   }, []);
 
-  const choose = (ads: boolean) => {
-    saveConsent(ads);
+  const choose = (all: boolean) => {
+    saveConsent(all);
     setVisible(false);
   };
 
@@ -91,8 +92,8 @@ export function CookieConsent() {
             Sua privacidade é nossa prioridade
           </h2>
           <p style={{ fontSize: '12px', lineHeight: 1.5, color: '#553549', margin: '0 0 14px' }}>
-            Usamos cookies necessários para a sacola de pedidos e o login. Se você aceitar, também poderemos usar cookies de
-            publicidade do Google quando houver anúncios no site. Você pode mudar a escolha quando quiser. Veja a{' '}
+            Usamos cookies necessários para a sacola de pedidos e o login. Se você aceitar, também usaremos cookies do Google
+            para medir a audiência (Google Analytics) e, quando houver anúncios, para publicidade. Você pode mudar a escolha quando quiser. Veja a{' '}
             <a href="/privacidade" style={{ color: '#c2410c', fontWeight: 700, textDecoration: 'underline' }}>
               Política de Privacidade (LGPD)
             </a>{' '}

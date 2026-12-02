@@ -122,13 +122,13 @@ export default function PrivacidadePage() {
             <li><strong>Provedores de infraestrutura e hospedagem:</strong> Plataforma de hospedagem Vercel Inc. e banco de dados Supabase Inc., que adotam rígidos padrões internacionais de segurança da informação (ISO 27001, SOC 2).</li>
             <li><strong>Mercado Pago:</strong> Processa os pagamentos de planos e serviços contratados pelos restaurantes (Pix, cartão ou boleto), conforme a política de privacidade do próprio Mercado Pago.</li>
             <li><strong>Resend:</strong> Envia os e-mails da plataforma (confirmação de conta, recuperação de senha e comunicados aos restaurantes).</li>
-            <li><strong>Google:</strong> Somente quando anúncios estiverem ativos e conforme o seu consentimento (veja a seção 7).</li>
+            <li><strong>Google:</strong> Google Analytics (medição de audiência) e, quando ativos, anúncios do AdSense, sempre conforme o seu consentimento (veja as seções 6 e 7).</li>
             <li><strong>Autoridades públicas:</strong> Quando houver ordem judicial fundamentada ou exigência legal.</li>
           </ul>
 
           <h2>6. Cookies e Tecnologias de Medição</h2>
           <p>
-            Utilizamos cookies estritamente necessários para manter os itens na sua sacola enquanto você navega e para gerenciar sessões do painel administrativo. Não utilizamos cookies invasivos para rastreamento sem o seu consentimento. Consulte nossa <a href="/cookies">Política de Cookies</a> para detalhes e controle de preferências.
+            Utilizamos cookies estritamente necessários para manter os itens na sua sacola enquanto você navega e para gerenciar sessões do painel administrativo. Com o seu consentimento, usamos também o Google Analytics 4 para medir a audiência do site de forma agregada (sem sinais de publicidade). Nada disso é carregado se você escolher &ldquo;Apenas necessários&rdquo;. Consulte nossa <a href="/cookies">Política de Cookies</a> para detalhes e controle de preferências.
           </p>
 
           <h2>7. Publicidade e Google AdSense</h2>

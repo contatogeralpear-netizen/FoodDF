@@ -3,6 +3,7 @@ import { Fraunces, Nunito_Sans } from 'next/font/google';
 import { siteOrigin, indexableRobots, defaultOgImage, siteName, twitterDefaults } from '@/lib/seo';
 import CookieConsent from '@/components/cookie-consent';
 import AdSenseLoader from '@/components/ads/adsense-loader';
+import GoogleAnalytics from '@/components/analytics/google-analytics';
 import { adsenseClient } from '@/lib/ads';
 import './globals.css';
 import './discovery.css';
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <CookieConsent />
         <AdSenseLoader />
+        <GoogleAnalytics />
       </body>
     </html>
   );
