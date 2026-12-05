@@ -24,3 +24,58 @@
 
 .platform-banners{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:22px;border-radius:16px}.platform-banners>a,.platform-banners>div{display:block;flex:0 0 100%;scroll-snap-align:start;overflow:hidden;border-radius:16px;background:#f1e7ef}.platform-banners img{display:block;width:100%;aspect-ratio:16/5;object-fit:cover}@media(max-width:700px){.platform-banners img{aspect-ratio:2/1}}
 .tracking-backdrop{position:fixed;inset:0;z-index:100;background:#241020a8;display:grid;place-items:center;padding:16px}.tracking-modal{position:relative;background:#fffdfb;border-radius:20px;padding:28px;width:min(100%,520px);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #230c2240}.tracking-modal h2{font-size:27px;margin:8px 0}.tracking-modal>p{color:#8d7390;font-size:13px;margin-bottom:20px}.tracking-modal .field{margin:12px 0}.tracking-modal .field input{width:100%;border:1px solid #ddcbe0;border-radius:9px;padding:12px}.tracking-close{position:absolute;right:20px;top:20px;color:#69436c}.tracking-error{color:#b63a36!important;margin:12px 0!important}.tracking-result{background:#f4eafd;border-radius:14px;padding:18px;margin-top:20px}.tracking-result>span{font-size:12px;color:#8e6b91;font-weight:800}.tracking-result h3{font-size:19px;margin:8px 0}.tracking-result>p{display:flex;align-items:center;gap:6px;color:#76567f;font-size:12px}.tracking-result ol{list-style:none;padding:0;margin:14px 0}.tracking-result li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #e4d4e8;font-size:12px}.tracking-result small{color:#87688b;font-size:11px}.order-reference-note{display:grid;gap:6px;padding:14px;margin-bottom:14px;background:#ecf8ed;border-radius:12px;color:#266f39;font-size:13px}.order-reference-note .text-button{font-size:12px}@media(max-width:700px){.tracking-modal{padding:23px}.header-nav button[aria-label="Acompanhar pedido"]{min-width:28px}}
+
+/* Reflexo de luz branca nos botões laranja: uma faixa diagonal passa pelo botão de tempos em tempos
+   e na hora do hover. :where() deixa a especificidade zero, então botões fixos (ex.: "Ver sacola")
+   mantêm a própria posição. */
+:where(.button.primary, .add-button) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.button.primary::after,
+.add-button::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .18) 35%, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, .18) 65%, rgba(255, 255, 255, 0) 100%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  z-index: 1;
+  animation: fooddf-button-shine 4.2s ease-in-out infinite;
+}
+
+.button.primary:hover::after,
+.add-button:hover::after,
+.button.primary:focus-visible::after,
+.add-button:focus-visible::after {
+  animation: fooddf-button-shine-hover .75s ease-out;
+}
+
+.button.primary:disabled::after,
+.add-button:disabled::after,
+.button.primary[aria-disabled='true']::after {
+  display: none;
+}
+
+@keyframes fooddf-button-shine {
+  0%, 62% { left: -75%; }
+  85%, 100% { left: 135%; }
+}
+
+@keyframes fooddf-button-shine-hover {
+  from { left: -75%; }
+  to { left: 135%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button.primary::after,
+  .add-button::after {
+    animation: none;
+    display: none;
+  }
+}

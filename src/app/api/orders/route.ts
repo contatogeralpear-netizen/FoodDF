@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     if (input.paymentMethod === 'pix' && !restaurant.is_demo && (!restaurant.pix_key || !restaurant.pix_name)) {
       return jsonError('Pix indisponível. Escolha outra forma de pagamento.', 409);
     }
-    const productResult = await db.from('products').select('id,name,price,promo_price,extras').eq('restaurant_id', input.restaurantId).eq('active', true).in('id', input.items.map(item => item.productId));
+    const productResult = await db.from('products').select('id,name,price,promo_price,extras,ingredients').eq('restaurant_id', input.restaurantId).eq('active', true).in('id', input.items.map(item => item.productId));
     if (productResult.error) throw new Error('Catalog unavailable');
     let priced;
     try { priced = priceOrder(input, productResult.data, restaurant.delivery_fee); }

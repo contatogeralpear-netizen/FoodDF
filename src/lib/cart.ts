@@ -1,11 +1,13 @@
 import type {Product} from './domain';
+import { priceIngredients, splitCartKey } from './ingredients';
 export function cartItems(products:Product[], cart:Record<string,number>){
  return Object.entries(cart).flatMap(([key,quantity])=>{
-  const [id,...ids]=key.split('::');const product=products.find(p=>p.id===id);
-  if(!product||!Number.isInteger(quantity)||quantity<1||quantity>20||new Set(ids).size!==ids.length)return [];
-  const extras=ids.map(id=>product.extras?.find(e=>e.id===id));if(extras.some(e=>!e))return [];
+  const [id,...parts]=key.split('::');const product=products.find(p=>p.id===id);const split=splitCartKey(parts);
+  if(!product||!split||!Number.isInteger(quantity)||quantity<1||quantity>20||new Set(split.extraIds).size!==split.extraIds.length)return [];
+  const extras=split.extraIds.map(id=>product.extras?.find(e=>e.id===id));if(extras.some(e=>!e))return [];
   const chosen=extras.filter(e=>!!e);
-  return [{...product,id:key,baseId:id,selectedExtras:chosen,price:product.price+chosen.reduce((s,e)=>s+e.price,0)}];
+  let ingredients;try{ingredients=priceIngredients(product.ingredients||[],split.choices);}catch{return [];}
+  return [{...product,id:key,baseId:id,selectedExtras:chosen,ingredientChoices:split.choices,ingredientLines:ingredients.lines,price:product.price+chosen.reduce((s,e)=>s+e.price,0)+ingredients.extra}];
  });
 }
 export function trackCatalog(slug:string,kind:'visit'|'whatsapp'){

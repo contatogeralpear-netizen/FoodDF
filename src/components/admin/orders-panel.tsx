@@ -39,6 +39,15 @@ import {
   type StatusEvent,
 } from '@/lib/order-status';
 import { FoodImage } from '../food-image';
+import { describeIngredient, type OrderIngredient } from '@/lib/ingredients';
+
+/** Texto dos adicionais e ingredientes alterados de um item, ex.: "+ Bacon extra · Sem cebola". */
+function itemDetails(item: OrderItemRow): string {
+  return [
+    ...(item.extras || []).map(e => `+ ${e.name}`),
+    ...(item.ingredients || []).map(describeIngredient),
+  ].join(' · ');
+}
 
 export type OrderItemRow = {
   productId?: string;
@@ -47,6 +56,7 @@ export type OrderItemRow = {
   unitPrice?: number;
   total?: number;
   extras?: { id: string; name: string; price: number }[];
+  ingredients?: OrderIngredient[];
 };
 
 export type Order = {
@@ -148,7 +158,7 @@ const SHARE_STATUS_OPTIONS: ShareStatusOption[] = [
         `O seu pedido *FD${ctx.order.reference}* em *${ctx.restaurantName}* já está *Em Preparo* com todo capricho!`,
         '',
         `📌 *Status atual:* Pedido em Preparo`,
-        ...ctx.order.items.map(i => `• ${i.quantity}× ${i.name}`),
+        ...ctx.order.items.map(i => `• ${i.quantity}× ${i.name}${itemDetails(i) ? ` (${itemDetails(i)})` : ''}`),
         `Total: *${money(ctx.order.total)}*`,
         '',
         ...buildWhatsappFooter(ctx),
@@ -375,6 +385,12 @@ function OrderReceipt({
             {typeof item.unitPrice === 'number' && item.quantity > 1 && <div className="receipt-sub">un. {money(item.unitPrice)}</div>}
             {(item.extras || []).map(extra => (
               <div key={extra.id} className="receipt-sub">+ {extra.name}{extra.price ? ` (${money(extra.price)})` : ''}</div>
+            ))}
+            {(item.ingredients || []).map(ing => (
+              <div key={ing.id} className="receipt-sub">
+                {describeIngredient(ing)}
+                {ing.extraCost ? ` (${money(ing.extraCost)})` : ''}
+              </div>
             ))}
           </div>
         ))}
@@ -738,8 +754,10 @@ export default function OrdersPanel({
                 : typeof item.total === 'number' && item.quantity > 0
                   ? Math.round(item.total / item.quantity)
                   : fallbackUnit;
+            const details = itemDetails(item);
             return {
-              name: item.name,
+              // Mantém adicionais e ingredientes no nome para não se perderem na edição.
+              name: details ? `${item.name} (${details})` : item.name,
               quantity: Math.max(1, item.quantity || 1),
               unitReais: centsToInput(unit),
             };
@@ -1097,6 +1115,7 @@ export default function OrdersPanel({
                       <li key={i}>
                         <span>
                           {item.quantity}× {item.name}
+                          {itemDetails(item) && <small className="order-item-details">{itemDetails(item)}</small>}
                           {itemRating && (
                             <span className="order-item-rating" title={`Nota do cliente: ${itemRating.rating} de 5`}>
                               <Star size={11} fill="#ffb800" color="#ffb800" /> {ratingText(itemRating.rating)}

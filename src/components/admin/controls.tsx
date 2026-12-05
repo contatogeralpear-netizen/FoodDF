@@ -226,3 +226,106 @@ export function ImageUpload({
     </div>
   );
 }
+
+/** Corta no centro em quadrado (1:1) e converte para WebP 512 × 512. */
+async function squareWebp(file: File, size = 512): Promise<File> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new window.Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
+      el.src = url;
+    });
+    const side = Math.min(img.width, img.height);
+    const out = Math.min(size, side);
+    const canvas = document.createElement('canvas');
+    canvas.width = out;
+    canvas.height = out;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Não foi possível preparar a imagem.');
+    ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, out, out);
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
+    if (!blob || blob.type !== 'image/webp') throw new Error('Seu navegador não converteu a imagem para WebP. Envie um arquivo .webp quadrado.');
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, '') || 'ingrediente'}.webp`, { type: 'image/webp' });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Foto do ingrediente: sempre quadrada (1:1) e em WebP. */
+export function IngredientImageUpload({
+  value,
+  onChange,
+  restaurantId,
+  name,
+}: {
+  value: string | null;
+  onChange: (value: string | null) => void;
+  restaurantId: string;
+  name: string;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function upload(rawFile?: File) {
+    if (!rawFile) return;
+    setError('');
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(rawFile.type) || rawFile.size > 5 * 1024 * 1024) {
+      setError('Use WebP, PNG ou JPG de até 5 MB.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const file = await squareWebp(rawFile);
+      const path = `${restaurantId}/ingredientes/${crypto.randomUUID()}.webp`;
+      const db = adminClient();
+      const { error: upErr } = await db.storage
+        .from('restaurant-images')
+        .upload(path, file, { upsert: false, contentType: 'image/webp' });
+      if (upErr) throw Error('Não foi possível enviar a imagem. Tente novamente.');
+      onChange(db.storage.from('restaurant-images').getPublicUrl(path).data.publicUrl);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+      if (ref.current) ref.current.value = '';
+    }
+  }
+
+  return (
+    <div className="admin-ingredient-photo">
+      <button
+        type="button"
+        className="admin-ingredient-photo-btn"
+        disabled={busy}
+        onClick={() => ref.current?.click()}
+        aria-label={value ? `Trocar foto de ${name || 'ingrediente'}` : `Enviar foto de ${name || 'ingrediente'}`}
+        title="Foto quadrada (1:1), convertida para WebP"
+      >
+        {value ? <img src={value} alt="" /> : <Upload size={18} />}
+        {busy && <span className="admin-ingredient-photo-busy">…</span>}
+      </button>
+      <input
+        ref={ref}
+        type="file"
+        accept="image/webp,image/jpeg,image/png"
+        className="sr-only"
+        tabIndex={-1}
+        onChange={e => void upload(e.target.files?.[0])}
+      />
+      {value && (
+        <button type="button" className="admin-mini" onClick={() => onChange(null)}>
+          <X size={11} />
+          Remover
+        </button>
+      )}
+      {error && (
+        <p role="alert" className="admin-inline-error">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

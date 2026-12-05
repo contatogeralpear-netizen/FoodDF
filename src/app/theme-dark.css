@@ -1037,3 +1037,31 @@ html[data-theme='dark'] .store-service-rating.is-empty {
   background: var(--surface-2) !important;
   border-color: var(--line) !important;
 }
+
+html[data-theme='dark'] .ingredients-button {
+  background: rgba(242, 92, 5, 0.12);
+  color: #ff8a3d;
+  border-color: #ff7a2b;
+}
+
+html[data-theme='dark'] .ingredient-row,
+html[data-theme='dark'] .ingredients-modal-total {
+  border-color: #3a2a39;
+}
+
+html[data-theme='dark'] .ingredient-thumb {
+  background: #2a1f29;
+  color: #cbb6c8;
+}
+
+html[data-theme='dark'] .ingredient-info small,
+html[data-theme='dark'] .ingredients-modal-head p,
+html[data-theme='dark'] .ingredients-modal-total {
+  color: #c4afc1;
+}
+
+html[data-theme='dark'] .ingredient-price b,
+html[data-theme='dark'] .ingredients-modal-total b,
+html[data-theme='dark'] .order-item-ingredients {
+  color: #ff8a3d;
+}

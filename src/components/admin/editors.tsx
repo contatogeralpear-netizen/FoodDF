@@ -11,6 +11,8 @@ import {
   EyeOff,
   Flame,
   Info,
+  ListPlus,
+  Lock,
   Link2,
   LoaderCircle,
   MapPin,
@@ -34,7 +36,8 @@ import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, states
 import { getCitiesForState } from '@/lib/locations';
 import { FoodImage } from '../food-image';
 import { PromoHeroBanner } from '../promo-banner';
-import { Field, ImageUpload, MoneyField, Toggle } from './controls';
+import { Field, ImageUpload, IngredientImageUpload, MoneyField, Toggle } from './controls';
+import { INGREDIENT_LIMITS, newIngredient, type ProductIngredient } from '@/lib/ingredients';
 
 export function BannerEditor({
   value: r,
@@ -879,6 +882,18 @@ export function ProductEditor({
       : '';
 
   const isPromoActive = Boolean(p.is_promo || p.promo_price);
+  const ingredients = p.ingredients || [];
+  const setIngredient = (index: number, patch: Partial<ProductIngredient>) =>
+    update(
+      'ingredients',
+      ingredients.map((item, j) => {
+        if (j !== index) return item;
+        const next = { ...item, ...patch };
+        // O máximo nunca fica abaixo do que já vem no produto.
+        if (next.max < Math.max(1, next.included)) next.max = Math.max(1, next.included);
+        return next;
+      })
+    );
 
   return (
     <form
@@ -1068,6 +1083,7 @@ export function ProductEditor({
           Salvar produto
         </button>
       </section>
+      <div className="admin-product-side">
       <aside className="admin-card admin-preview">
         <h2>
           <Smartphone size={21} />
@@ -1093,6 +1109,12 @@ export function ProductEditor({
               ))}
             </div>
           )}
+          {ingredients.length > 0 && (
+            <div className="admin-preview-ingredients-btn" aria-hidden="true">
+              <ListPlus size={15} />
+              Adicionar Ingredientes
+            </div>
+          )}
           <div className="button primary wide" aria-hidden="true">
             Adicionar ao pedido
           </div>
@@ -1102,6 +1124,103 @@ export function ProductEditor({
           Prévia das informações exibidas ao cliente
         </p>
       </aside>
+
+      <section className="admin-card admin-ingredients" aria-labelledby="admin-ingredients-title">
+        <div className="admin-section-title">
+          <h2 id="admin-ingredients-title">Ingredientes</h2>
+          <button
+            type="button"
+            className="button outline small"
+            disabled={ingredients.length >= INGREDIENT_LIMITS.maxIngredients}
+            onClick={() => update('ingredients', [...ingredients, newIngredient()])}
+          >
+            <Plus size={16} />
+            Adicionar ingrediente
+          </button>
+        </div>
+        <p className="admin-muted admin-ingredients-help">
+          O cliente vê o botão <strong>Adicionar Ingredientes</strong> e usa <strong>−</strong> para tirar e{' '}
+          <strong>+</strong> para colocar mais. Cada unidade acima da que já vem no produto soma o valor ao item. Foto
+          quadrada (1:1), salva em WebP.
+        </p>
+        <div className="admin-ingredient-list">
+          {ingredients.map((ing, i) => (
+            <div className="admin-ingredient" key={ing.id}>
+              <IngredientImageUpload
+                value={ing.image_url}
+                name={ing.name}
+                restaurantId={p.restaurant_id}
+                onChange={v => setIngredient(i, { image_url: v })}
+              />
+              <div className="admin-ingredient-fields">
+                <div className="admin-ingredient-top">
+                  <input
+                    aria-label={`Nome do ingrediente ${i + 1}`}
+                    value={ing.name}
+                    maxLength={60}
+                    placeholder="Ex.: Bacon"
+                    onChange={e => setIngredient(i, { name: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={`Remover ingrediente ${ing.name || i + 1}`}
+                    onClick={() => update('ingredients', ingredients.filter((_, j) => j !== i))}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+                <div className="admin-ingredient-grid">
+                  <MoneyField
+                    label="Valor de cada extra (R$)"
+                    value={ing.price}
+                    onChange={v => setIngredient(i, { price: v || 0 })}
+                  />
+                  <Field label="Já vem no produto">
+                    <select
+                      value={ing.included}
+                      onChange={e => setIngredient(i, { included: Number(e.target.value) })}
+                    >
+                      {[0, 1, 2, 3, 4, 5].map(n => (
+                        <option key={n} value={n}>
+                          {n === 0 ? 'Não vem (só se pedir)' : `${n} ${n === 1 ? 'unidade' : 'unidades'}`}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Máximo por item">
+                    <select value={ing.max} onChange={e => setIngredient(i, { max: Number(e.target.value) })}>
+                      {Array.from({ length: INGREDIENT_LIMITS.maxQuantity }, (_, k) => k + 1)
+                        .filter(n => n >= Math.max(1, ing.included))
+                        .map(n => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                    </select>
+                  </Field>
+                </div>
+                <label className="admin-ingredient-required">
+                  <Toggle
+                    label={`Ingrediente obrigatório: ${ing.name || i + 1}`}
+                    checked={ing.required}
+                    onChange={v => setIngredient(i, { required: v })}
+                  />
+                  <Lock size={13} />
+                  Obrigatório{' '}
+                  <small>{ing.required ? '(o cliente não pode tirar)' : '(o cliente pode tirar)'}</small>
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+        {!ingredients.length && (
+          <p className="admin-empty-small">
+            Nenhum ingrediente. Cadastre, por exemplo, pão, carne, queijo e bacon para o cliente montar do jeito dele.
+          </p>
+        )}
+      </section>
+      </div>
     </form>
   );
 }
