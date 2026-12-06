@@ -53,7 +53,7 @@ export async function getCatalog(identifier = 'brasa-burger'): Promise<PublicCat
       pizza,
       price: pizza ? pizzaFromPrice(pizza) : p.promo_price ?? p.price,
       originalPrice: !pizza && p.promo_price ? p.price : undefined,
-      isPromo: !pizza && Boolean(p.is_promo || p.promo_price),
+      isPromo: Boolean(p.is_promo || (!pizza && p.promo_price)),
       image: p.image_url || p.image,
       ingredients: cleanIngredients(p.ingredients),
       rating: mealRatingsMap[p.id]?.rating,

@@ -9,17 +9,18 @@ import './restaurant-landing.css';
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata(): Metadata {
-  const title = 'Cardápio digital grátis para restaurantes, sem comissão';
+  const title = 'Cardápio digital grátis para restaurantes com pedidos no WhatsApp';
   const description =
-    'Cadastro 100% grátis e cardápio digital grátis com até 10 itens, sem comissão por pedido. Receba os pedidos direto no WhatsApp do seu restaurante.';
+    'Veja o cardápio e o painel do FOODDF em ação. Cadastre até 10 itens grátis, ofereça pizzas e adicionais e receba pedidos pelo WhatsApp sem comissão.';
+  const image = `${siteOrigin}/images/para-restaurantes/telas/compartilhar.webp`;
   return {
     title,
     description,
     keywords: ['cardápio digital grátis', 'cardápio online grátis', 'cardápio digital Brasília', 'delivery sem comissão', 'vender sem iFood', 'pedidos pelo WhatsApp'],
     alternates: { canonical: '/para-restaurantes' },
     robots: indexableRobots,
-    openGraph: ogDefaults('/para-restaurantes', title, description),
-    twitter: twitterDefaults,
+    openGraph: { ...ogDefaults('/para-restaurantes', title, description), images: [{ url: image, width: 1200, height: 630, alt: 'Cardápio digital do Brasa Burger no FOODDF' }] },
+    twitter: { ...twitterDefaults, title, description, images: [image] },
   };
 }
 
@@ -76,6 +77,15 @@ const FAQ_LIST = [
     question: 'Como os clientes encontram meu restaurante?',
     answer: 'Depois da publicação, os clientes selecionam o estado e a cidade para encontrar sua loja e acessar o cardápio.',
   },
+] as const;
+
+const tour = [
+  { file: 'cardapio', width: 1254, height: 794, title: 'Abra o cardápio como cliente', alt: 'Banner de oferta, categorias, pratos com fotos e sacola do Brasa Burger', copy: 'O cliente vê o prato, o preço e a oferta do dia no mesmo link que você divulga no balcão ou no WhatsApp.' },
+  { file: 'pizzaria', width: 1256, height: 798, title: 'Mostre o que muda em cada pizza', alt: 'Sabores de pizza com preço inicial e uma Calabresa grande na sacola', copy: 'Cadastre tamanhos, preços e sabores. Se a pizza grande acompanha um refrigerante, configure o brinde nesse tamanho.' },
+  { file: 'ingredientes', width: 481, height: 591, title: 'Receba o prato do jeito que o cliente pediu', alt: 'Seletor de ingredientes do prato com quantidades e valores dos extras', copy: 'Você define o que já vem no prato, quais ingredientes são obrigatórios e quanto custa cada extra. O cliente ajusta as quantidades antes de pedir.' },
+  { file: 'pagamento', width: 1355, height: 581, title: 'Deixe o total claro antes de fechar', alt: 'Escolha entre Pix e dinheiro ao lado do subtotal e da taxa de entrega', copy: 'O cliente confere os itens, a entrega e o total, escolhe uma das formas de pagamento da sua loja e segue para a revisão.' },
+  { file: 'pedidos', width: 1520, height: 560, title: 'Encontre o pedido que precisa de atenção', alt: 'Painel de pedidos com busca, filtros de período e pedidos pendentes', copy: 'No horário de pico, filtre os pedidos pendentes, confira os itens e compartilhe o andamento com o cliente pelo WhatsApp.' },
+  { file: 'gestao', width: 1520, height: 860, title: 'Confira o movimento depois do turno', alt: 'Painel de gestão com visitas ao cardápio, pedidos, avaliações e produtos ativos', copy: 'Compare as visitas ao cardápio com os cliques no WhatsApp e os pedidos registrados para decidir o que destacar no próximo serviço.' },
 ] as const;
 
 function SparkBurst({ className = 'rest-sparks' }: { className?: string }) {
@@ -235,14 +245,11 @@ export default function RestaurantsLanding() {
             <div className="rest-hero-copy">
               <p className="rest-hero-kicker">FOODDF para restaurantes</p>
               <h1 className="rest-hero-title">
-                Seu próximo
-                <br />
-                cliente pode estar
-                <span>no seu bairro.</span>
+                Seu cardápio digital,
+                <span>pronto para o próximo pedido.</span>
               </h1>
               <p className="rest-hero-subtitle">
-                Cadastro 100% grátis, sem comissão, e<br />
-                receba pedidos pelo WhatsApp.
+                Antes do próximo turno, coloque os pratos mais pedidos em um link. Comece com até 10 itens grátis e receba pedidos pelo WhatsApp, sem comissão.
               </p>
               <a className="rest-primary-pill" href="/painel?cadastro=1">
                 <span>Cadastrar meu restaurante grátis</span>
@@ -252,7 +259,22 @@ export default function RestaurantsLanding() {
           </div>
         </section>
 
-        {/* Seção 2: Um cardápio que abre o apetite + Mockup 3D do Smartphone */}
+        <section className="rest-tour rest-container" aria-labelledby="tour-heading">
+          <h2 id="tour-heading">Do cardápio do cliente ao painel do restaurante</h2>
+          <p>Veja como um pedido percorre o FOODDF nas telas do Brasa Burger, nossa loja de demonstração.</p>
+          <div className="rest-tour-grid">
+            {tour.map(screen => {
+              const src = `/images/para-restaurantes/telas/${screen.file}.webp`;
+              return <figure key={screen.file}>
+                <a href={src} aria-label={`Ampliar tela: ${screen.title}`}>
+                  <Image src={src} width={screen.width} height={screen.height} sizes="(max-width: 720px) 92vw, 510px" alt={screen.alt} />
+                </a>
+                <figcaption><h3>{screen.title}</h3><p>{screen.copy}</p></figcaption>
+              </figure>;
+            })}
+          </div>
+          <a className="rest-primary-pill" href="/restaurantes/brasa-burger">Experimentar o cardápio de demonstração <ArrowRight size={18} /></a>
+        </section>
         <section id="vantagens" className="rest-appetite-section" aria-labelledby="apetite-heading">
           <div className="rest-appetite-inner">
             {/* Coluna Esquerda: Mockup 3D do Smartphone */}

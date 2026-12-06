@@ -909,3 +909,16 @@ html[data-theme='dark'] .rest-step-icon {
   background: #2b1d2a;
   border: 1.5px solid #453043;
 }
+
+.rest-tour { width:100%; padding-block:clamp(40px,6vw,84px); }
+.rest-tour h2 { font-size:clamp(30px,4vw,48px); max-width:24ch; }
+.rest-tour > p { margin:14px 0 28px; max-width:68ch; }
+.rest-tour-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; margin-bottom:30px; }
+.rest-tour figure { margin:0; overflow:hidden; border:1px solid #eadbd1; border-radius:18px; background:white; color:#3f1229; }
+.rest-tour figure a { display:grid; place-items:center; aspect-ratio:1.85; padding:12px; background:#f3e7dc; }
+.rest-tour figure img { display:block; width:100%; height:100%; min-height:0; object-fit:contain; }
+.rest-tour figcaption { padding:20px 22px 24px; }
+.rest-tour figcaption p { margin-top:8px; line-height:1.55; }
+html[data-theme='dark'] .rest-tour { color:#fff5ed; }
+html[data-theme='dark'] .rest-tour figure { background:#31202b; border-color:#57434d; color:#fff5ed; }
+@media (max-width:720px) { .rest-tour-grid { grid-template-columns:1fr; gap:18px; } }

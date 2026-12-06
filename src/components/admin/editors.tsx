@@ -910,7 +910,7 @@ export function ProductEditor({
       return {
         ...current,
         pizza: next,
-        ...(next ? { promo_price: null, is_promo: false, price: valid.length ? pizzaFromPrice({ ...next, sizes: valid }) : 0 } : {}),
+        ...(next ? { promo_price: null, price: valid.length ? pizzaFromPrice({ ...next, sizes: valid }) : 0 } : {}),
       };
     });
   const setPizzaSize = (id: PizzaSizeId, patch: Partial<Omit<PizzaSize, 'id'>> | null) => {
