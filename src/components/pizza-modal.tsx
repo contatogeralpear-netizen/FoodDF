@@ -101,6 +101,7 @@ export function PizzaModal({
               <span>{sizeLabel(s.id)}</span>
               <small>{s.slices} pedaços</small>
               <strong>{money(wholePrice(s))}</strong>
+              {s.gift && <small>Brinde: {s.gift}</small>}
             </button>
           ))}
         </div>

@@ -39,7 +39,7 @@ import { PromoHeroBanner } from '../promo-banner';
 import { Field, ImageUpload, IngredientImageUpload, MoneyField, Toggle } from './controls';
 import { INGREDIENT_LIMITS, newIngredient, type ProductIngredient } from '@/lib/ingredients';
 import { ingredientCatalog, ingredientNameKey } from '@/lib/ingredient-catalog';
-import { newPizza, PIZZA_LIMITS, PIZZA_SIZES, pizzaFromPrice, wholePrice, type PizzaConfig, type PizzaSizeId } from '@/lib/pizza';
+import { newPizza, PIZZA_GIFTS, PIZZA_LIMITS, PIZZA_SIZES, pizzaGift, pizzaFromPrice, wholePrice, type PizzaConfig, type PizzaSize, type PizzaSizeId } from '@/lib/pizza';
 
 export function BannerEditor({
   value: r,
@@ -913,7 +913,7 @@ export function ProductEditor({
         ...(next ? { promo_price: null, is_promo: false, price: valid.length ? pizzaFromPrice({ ...next, sizes: valid }) : 0 } : {}),
       };
     });
-  const setPizzaSize = (id: PizzaSizeId, patch: { slices?: number; slicePrice?: number } | null) => {
+  const setPizzaSize = (id: PizzaSizeId, patch: Partial<Omit<PizzaSize, 'id'>> | null) => {
     if (!pizza) return;
     const def = PIZZA_SIZES.find(s => s.id === id)!;
     const current = pizza.sizes.find(s => s.id === id);
@@ -1029,6 +1029,14 @@ export function ProductEditor({
                         <small>Pizza inteira</small>
                         <strong>{money(wholePrice(size))}</strong>
                       </div>
+                      <div className="admin-pizza-gift">
+                        <Field label={`Brinde da pizza ${def.id}`}>
+                          <select value={size.gift ?? ''} onChange={e => setPizzaSize(def.id, { gift: pizzaGift(e.target.value) })}>
+                            <option value="">Sem brinde</option>
+                            {PIZZA_GIFTS.map(gift => <option key={gift}>{gift}</option>)}
+                          </select>
+                        </Field>
+                      </div>
                     </>
                   )}
                 </div>
@@ -1040,6 +1048,7 @@ export function ProductEditor({
                 <strong>Aceita meio a meio</strong>
                 <small>
                   O cliente escolhe outro sabor que também aceite meio a meio, no mesmo tamanho. Valor: metade dos pedaços pelo preço de cada sabor.
+                  {' '}O brinde é o da pizza escolhida primeiro.
                 </small>
               </span>
             </label>

@@ -16,10 +16,15 @@ export const PIZZA_SIZES: { id: PizzaSizeId; label: string; slices: number }[] =
 
 export const PIZZA_LIMITS = { minSlices: 2, maxSlices: 16, maxSlicePrice: 50000 } as const;
 
-export type PizzaSize = { id: PizzaSizeId; slices: number; slicePrice: number };
+export const PIZZA_GIFTS = ['Refrigerante 1 L', 'Refrigerante 2 L', 'Refrigerante 2,5 L'] as const;
+export type PizzaGift = typeof PIZZA_GIFTS[number];
+export const pizzaGift = (value: unknown) => PIZZA_GIFTS.find(gift => gift === value);
+
+export type PizzaSize = { id: PizzaSizeId; slices: number; slicePrice: number; gift?: PizzaGift };
 export type PizzaConfig = { sizes: PizzaSize[]; allowHalf: boolean };
 export type PizzaChoice = { size: PizzaSizeId; halfWith?: string };
 export type OrderPizza = {
+  gift?: PizzaGift;
   size: PizzaSizeId;
   sizeLabel: string;
   slices: number;
@@ -45,7 +50,8 @@ export function cleanPizza(raw: unknown): PizzaConfig | null {
     const slices = Number(s.slices);
     const slicePrice = Number(s.slicePrice);
     if (!validSlices(slices) || !Number.isInteger(slicePrice) || slicePrice < 1 || slicePrice > PIZZA_LIMITS.maxSlicePrice) continue;
-    sizes.push({ id: def.id, slices, slicePrice });
+    const gift = pizzaGift(s.gift);
+    sizes.push({ id: def.id, slices, slicePrice, ...(gift && { gift }) });
   }
   return sizes.length ? { sizes, allowHalf: r.allowHalf === true } : null;
 }
@@ -61,11 +67,13 @@ type PizzaProduct = { id: string; name: string; pizza?: PizzaConfig | null };
 export function pricePizza(product: PizzaProduct, choice: PizzaChoice, other?: PizzaProduct | null): { price: number; line: OrderPizza; name: string } {
   const size = product.pizza?.sizes.find(s => s.id === choice.size);
   if (!product.pizza || !size) throw new Error(`Tamanho indisponível para ${product.name}. Atualize o cardápio.`);
+  const gift = pizzaGift(size.gift);
+  const giftLabel = gift ? ` · Brinde: ${gift}` : '';
   if (!choice.halfWith) {
     return {
       price: wholePrice(size),
-      line: { size: size.id, sizeLabel: sizeLabel(size.id), slices: size.slices, flavors: [{ id: product.id, name: product.name, slices: size.slices, slicePrice: size.slicePrice }] },
-      name: `${product.name} (${sizeLabel(size.id)}, ${size.slices} pedaços)`,
+      line: { size: size.id, sizeLabel: sizeLabel(size.id), slices: size.slices, ...(gift && { gift }), flavors: [{ id: product.id, name: product.name, slices: size.slices, slicePrice: size.slicePrice }] },
+      name: `${product.name} (${sizeLabel(size.id)}, ${size.slices} pedaços)${giftLabel}`,
     };
   }
   const otherSize = other?.pizza?.sizes.find(s => s.id === choice.size);
@@ -78,13 +86,14 @@ export function pricePizza(product: PizzaProduct, choice: PizzaChoice, other?: P
     line: {
       size: size.id,
       sizeLabel: sizeLabel(size.id),
+      ...(gift && { gift }),
       slices: size.slices,
       flavors: [
         { id: product.id, name: product.name, slices: half, slicePrice: size.slicePrice },
         { id: other.id, name: other.name, slices: half, slicePrice: otherSize.slicePrice },
       ],
     },
-    name: `Pizza meio a meio (${sizeLabel(size.id)}, ${size.slices} pedaços): ½ ${product.name} + ½ ${other.name}`,
+    name: `Pizza meio a meio (${sizeLabel(size.id)}, ${size.slices} pedaços): ½ ${product.name} + ½ ${other.name}${giftLabel}`,
   };
 }
 
