@@ -1358,8 +1358,8 @@
   border-radius: 13px
 }
 
-.admin-product-preview>.food-image,
-.admin-product-preview>.drink-image {
+.admin-product-preview>div:first-child>.food-image,
+.admin-product-preview>div:first-child>.drink-image {
   width: 100%;
   height: 205px;
   object-fit: cover;
@@ -2847,7 +2847,7 @@
     font-size: 12px
   }
 
-  .admin-product-preview>.food-image {
+  .admin-product-preview>div:first-child>.food-image {
     height: 190px
   }
 
