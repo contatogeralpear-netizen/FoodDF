@@ -1,7 +1,8 @@
 export type ScheduleHour = { day: string; enabled: boolean; open: string; close: string };
 import type { ProductIngredient } from './ingredients';
+import type { PizzaConfig } from './pizza';
 export type ProductExtra = {id:string;name:string;price:number};
-export type Product = { id: string; name: string; description: string; price: number; category: string; image: string; originalPrice?:number; isPromo?:boolean; featured?:boolean; serves?:number; extras?:ProductExtra[]; ingredients?:ProductIngredient[]; rating?:number; reviewCount?:number };
+export type Product = { id: string; name: string; description: string; price: number; category: string; image: string; originalPrice?:number; isPromo?:boolean; featured?:boolean; serves?:number; extras?:ProductExtra[]; ingredients?:ProductIngredient[]; pizza?:PizzaConfig|null; rating?:number; reviewCount?:number };
 export type Restaurant = { id: string; slug: string; name: string; state: string; city: string; address: string; deliveryFee: number; isDemo: boolean; whatsapp?: string | null; pixKey?: string | null; pixName?: string | null; pixCity?: string | null; acceptingOrders?: boolean; description?:string; cuisine?:string; logo?:string|null; cover?:string|null; isOpen?:boolean; openingHours?:ScheduleHour[]; deliveryEnabled?:boolean; pickupEnabled?:boolean; minOrder?:number; estimatedTime?:string; neighborhoods?:string[]; paymentMethods?:('pix'|'cash'|'card')[]; receiptRequired?:boolean; rating?:number; reviewCount?:number; highlighted?:boolean; bannerEnabled?:boolean; bannerImage?:string|null; bannerTitle?:string; bannerInfo?:string; bannerPriceFrom?:number|null; bannerPriceTo?:number|null; bannerLink?:string };
 export type Customer = { name: string; phone: string; cep?: string; city?: string; address: string; neighborhood: string; complement: string; notes: string };
 export type PublicCatalog = { products: Product[]; restaurant: Restaurant; mode: 'demo' | 'live' };

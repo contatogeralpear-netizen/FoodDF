@@ -4144,3 +4144,165 @@
     grid-row: 1 / span 2;
   }
 }
+
+/* ---- Montar pizza (tamanho, inteira ou meio a meio) ---- */
+.meal-price-regular .meal-price-from {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #80617e;
+}
+
+.pizza-sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.pizza-size {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px 8px;
+  border: 1.5px solid #eadbe8;
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pizza-size b {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.pizza-size span {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pizza-size small {
+  color: #80617e;
+  font-size: 12px;
+}
+
+.pizza-size strong {
+  margin-top: 4px;
+  color: #e04f00;
+}
+
+.pizza-size.selected,
+.pizza-mode button.selected,
+.pizza-flavor.selected {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 89, 0, 0.14);
+}
+
+.pizza-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pizza-mode button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1.5px solid #eadbe8;
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pizza-mode button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pizza-mode-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #e04f00;
+  background: #ffb347;
+}
+
+.pizza-mode-icon.is-half {
+  background: linear-gradient(90deg, #ffb347 50%, #e0483a 50%);
+}
+
+.pizza-flavors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.pizza-flavor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid #eadbe8;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.pizza-flavor input {
+  accent-color: var(--orange);
+}
+
+.pizza-flavor span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pizza-flavor small {
+  color: #80617e;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pizza-flavor b {
+  color: #e04f00;
+  white-space: nowrap;
+}
+
+.pizza-note {
+  margin: 8px 0 0;
+  color: #80617e;
+  font-size: 12px;
+}
+
+html[data-theme='dark'] .pizza-size,
+html[data-theme='dark'] .pizza-mode button,
+html[data-theme='dark'] .pizza-flavor {
+  background: #211820;
+  border-color: #3a2a39;
+}
+
+html[data-theme='dark'] .pizza-size small,
+html[data-theme='dark'] .pizza-flavor small,
+html[data-theme='dark'] .pizza-note,
+html[data-theme='dark'] .meal-price-regular .meal-price-from {
+  color: #c4afc1;
+}
+
+html[data-theme='dark'] .pizza-size strong,
+html[data-theme='dark'] .pizza-flavor b {
+  color: #ff8a3d;
+}

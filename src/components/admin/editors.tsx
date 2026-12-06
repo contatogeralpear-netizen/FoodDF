@@ -30,6 +30,7 @@ import {
   Trash2,
   Truck,
   X,
+  Pizza,
 } from 'lucide-react';
 import { formatContactPhone, type AdminProduct, type AdminRestaurant, type Category, type Hours } from '@/lib/admin';
 import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, states } from '@/lib/domain';
@@ -38,6 +39,7 @@ import { FoodImage } from '../food-image';
 import { PromoHeroBanner } from '../promo-banner';
 import { Field, ImageUpload, IngredientImageUpload, MoneyField, Toggle } from './controls';
 import { INGREDIENT_LIMITS, newIngredient, type ProductIngredient } from '@/lib/ingredients';
+import { newPizza, PIZZA_LIMITS, PIZZA_SIZES, pizzaFromPrice, wholePrice, type PizzaConfig, type PizzaSizeId } from '@/lib/pizza';
 
 export function BannerEditor({
   value: r,
@@ -895,6 +897,30 @@ export function ProductEditor({
       })
     );
 
+  // Pizza: o preço do produto passa a ser o menor valor inteiro ("a partir de"), calculado pelos tamanhos.
+  const pizza = p.pizza || null;
+  const setPizza = (next: PizzaConfig | null) =>
+    onChange(current => {
+      if (current?.id !== p.id) return current;
+      const valid = next?.sizes.filter(s => s.slicePrice > 0) || [];
+      return {
+        ...current,
+        pizza: next,
+        ...(next ? { promo_price: null, is_promo: false, price: valid.length ? pizzaFromPrice({ ...next, sizes: valid }) : 0 } : {}),
+      };
+    });
+  const setPizzaSize = (id: PizzaSizeId, patch: { slices?: number; slicePrice?: number } | null) => {
+    if (!pizza) return;
+    const def = PIZZA_SIZES.find(s => s.id === id)!;
+    const current = pizza.sizes.find(s => s.id === id);
+    const others = pizza.sizes.filter(s => s.id !== id);
+    const sizes =
+      patch === null
+        ? others
+        : [...others, { id, slices: def.slices, slicePrice: 0, ...current, ...patch }];
+    setPizza({ ...pizza, sizes: PIZZA_SIZES.flatMap(d => sizes.filter(s => s.id === d.id)) });
+  };
+
   return (
     <form
       id="product-form"
@@ -958,9 +984,72 @@ export function ProductEditor({
             placeholder="Conte o que vem no prato."
           />
         </Field>
+        <div className="admin-switch-row admin-pizza-switch">
+          <label>
+            <Toggle label="Este produto é uma pizza" checked={Boolean(pizza)} onChange={v => setPizza(v ? newPizza() : null)} />
+            <Pizza size={15} color="#ff5900" /> Este produto é uma pizza (tamanhos P, M, G e GG)
+          </label>
+        </div>
+        {pizza && (
+          <div className="admin-pizza" aria-label="Tamanhos da pizza">
+            <p className="admin-muted">
+              Marque os tamanhos que você vende, a quantidade de pedaços e o preço de cada pedaço. O cliente vê o valor da pizza inteira.
+            </p>
+            {PIZZA_SIZES.map(def => {
+              const size = pizza.sizes.find(s => s.id === def.id);
+              return (
+                <div key={def.id} className={`admin-pizza-size ${size ? '' : 'is-off'}`}>
+                  <label className="admin-pizza-check">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(size)}
+                      onChange={e => setPizzaSize(def.id, e.target.checked ? {} : null)}
+                    />
+                    <b>{def.id}</b> {def.label}
+                    {def.id === 'GG' && <small> (opcional)</small>}
+                  </label>
+                  {size && (
+                    <>
+                      <Field label="Pedaços">
+                        <select value={size.slices} onChange={e => setPizzaSize(def.id, { slices: Number(e.target.value) })}>
+                          {Array.from({ length: (PIZZA_LIMITS.maxSlices - PIZZA_LIMITS.minSlices) / 2 + 1 }, (_, k) => PIZZA_LIMITS.minSlices + k * 2).map(n => (
+                            <option key={n} value={n}>
+                              {n} pedaços
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                      <MoneyField label="Preço do pedaço (R$)" value={size.slicePrice} onChange={v => setPizzaSize(def.id, { slicePrice: v || 0 })} />
+                      <div className="admin-pizza-whole">
+                        <small>Pizza inteira</small>
+                        <strong>{money(wholePrice(size))}</strong>
+                      </div>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            <label className="admin-pizza-half">
+              <Toggle label="Aceita meio a meio" checked={pizza.allowHalf} onChange={v => setPizza({ ...pizza, allowHalf: v })} />
+              <span>
+                <strong>Aceita meio a meio</strong>
+                <small>
+                  O cliente escolhe outro sabor que também aceite meio a meio, no mesmo tamanho. Valor: metade dos pedaços pelo preço de cada sabor.
+                </small>
+              </span>
+            </label>
+          </div>
+        )}
         <div className="admin-fields three">
-          <MoneyField label="Preço (R$)" value={p.price} onChange={v => update('price', v || 0)} />
-          <MoneyField
+          {pizza ? (
+            <div className="admin-pizza-from">
+              <small>Preço exibido</small>
+              <strong>A partir de {money(p.price)}</strong>
+            </div>
+          ) : (
+            <MoneyField label="Preço (R$)" value={p.price} onChange={v => update('price', v || 0)} />
+          )}
+          {!pizza && <MoneyField
             label="Preço promocional (R$)"
             optional
             value={p.promo_price}
@@ -971,7 +1060,7 @@ export function ProductEditor({
                   : current
               );
             }}
-          />
+          />}
           <Field label="Serve">
             <select value={p.serves} onChange={e => update('serves', Number(e.target.value))}>
               {[1, 2, 3, 4, 5, 6, 8, 10].map(n => (
@@ -1097,7 +1186,17 @@ export function ProductEditor({
           <h3>{p.name || 'Nome do produto'}</h3>
           <p>{p.description || 'A descrição aparece aqui.'}</p>
           {p.promo_price && <del>De {money(p.price)}</del>}
-          <strong>{p.promo_price ? `Por ${money(p.promo_price)}` : money(p.price)}</strong>
+          <strong>{pizza ? `A partir de ${money(p.price)}` : p.promo_price ? `Por ${money(p.promo_price)}` : money(p.price)}</strong>
+          {pizza && (
+            <div className="admin-preview-pizza">
+              {pizza.sizes.map(s => (
+                <span key={s.id}>
+                  {s.id} · {s.slices} pedaços · {money(wholePrice(s))}
+                </span>
+              ))}
+              {pizza.allowHalf && <span>Inteira ou meio a meio</span>}
+            </div>
+          )}
           {p.extras.length > 0 && (
             <div className="admin-preview-extras">
               {p.extras.map(x => (

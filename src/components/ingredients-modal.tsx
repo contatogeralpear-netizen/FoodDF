@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Lock, Minus, Plus, X } from 'lucide-react';
 import { money, type Product } from '@/lib/domain';
-import { ingredientKeyParts, ingredientMin, type IngredientChoice } from '@/lib/ingredients';
+import { ingredientKeyParts, ingredientMin, type IngredientChoice, type ProductIngredient } from '@/lib/ingredients';
 import { FoodImage } from './food-image';
 
 /** Popup "Adicionar Ingredientes": − tira, + coloca mais; o que passa do que já vem soma no valor. */
@@ -70,61 +70,7 @@ export function IngredientsModal({
         </div>
 
         <h3>Ingredientes</h3>
-        <ul className="ingredient-rows">
-          {ingredients.map(ing => {
-            const q = qty[ing.id] ?? ing.included;
-            const min = ingredientMin(ing);
-            const extraUnits = Math.max(0, q - ing.included);
-            return (
-              <li key={ing.id} className={`ingredient-row ${q === 0 && ing.included > 0 ? 'is-removed' : ''}`}>
-                <span className="ingredient-thumb">
-                  {ing.image_url ? <img src={ing.image_url} alt="" loading="lazy" /> : <span aria-hidden="true">{ing.name.slice(0, 1).toUpperCase()}</span>}
-                </span>
-                <span className="ingredient-info">
-                  <strong>{ing.name}</strong>
-                  <small>
-                    {ing.required && (
-                      <span className="ingredient-required">
-                        <Lock size={11} /> Obrigatório ·{' '}
-                      </span>
-                    )}
-                    {ing.included > 0 ? `Já vem ${ing.included}` : 'Opcional'}
-                    {ing.price > 0 ? ` · ${money(ing.price)} cada extra` : ' · extra sem custo'}
-                  </small>
-                </span>
-                <span className="ingredient-price" aria-live="polite">
-                  {extraUnits > 0 ? (
-                    <b>+ {money(extraUnits * ing.price)}</b>
-                  ) : q === 0 && ing.included > 0 ? (
-                    <em>Sem</em>
-                  ) : q < ing.included ? (
-                    <em>Menos</em>
-                  ) : null}
-                </span>
-                <span className="quantity compact ingredient-qty">
-                  <button
-                    type="button"
-                    disabled={q <= min}
-                    aria-label={`Tirar ${ing.name}`}
-                    title={ing.required && q <= min ? 'Ingrediente obrigatório' : `Tirar ${ing.name}`}
-                    onClick={() => change(ing.id, -1)}
-                  >
-                    <Minus size={15} />
-                  </button>
-                  <span aria-label={`${q} ${ing.name}`}>{q}</span>
-                  <button
-                    type="button"
-                    disabled={q >= ing.max}
-                    aria-label={`Colocar mais ${ing.name}`}
-                    onClick={() => change(ing.id, 1)}
-                  >
-                    <Plus size={15} />
-                  </button>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <IngredientRows ingredients={ingredients} qty={qty} onChange={change} />
 
         {(product.extras || []).length > 0 && (
           <>
@@ -162,5 +108,74 @@ export function IngredientsModal({
         </button>
       </section>
     </div>
+  );
+}
+
+/** Lista de ingredientes com − e + (usada também na montagem da pizza). */
+export function IngredientRows({
+  ingredients,
+  qty,
+  onChange,
+}: {
+  ingredients: ProductIngredient[];
+  qty: Record<string, number>;
+  onChange: (id: string, delta: number) => void;
+}) {
+  return (
+    <ul className="ingredient-rows">
+      {ingredients.map(ing => {
+        const q = qty[ing.id] ?? ing.included;
+        const min = ingredientMin(ing);
+        const extraUnits = Math.max(0, q - ing.included);
+        return (
+          <li key={ing.id} className={`ingredient-row ${q === 0 && ing.included > 0 ? 'is-removed' : ''}`}>
+            <span className="ingredient-thumb">
+              {ing.image_url ? <img src={ing.image_url} alt="" loading="lazy" /> : <span aria-hidden="true">{ing.name.slice(0, 1).toUpperCase()}</span>}
+            </span>
+            <span className="ingredient-info">
+              <strong>{ing.name}</strong>
+              <small>
+                {ing.required && (
+                  <span className="ingredient-required">
+                    <Lock size={11} /> Obrigatório ·{' '}
+                  </span>
+                )}
+                {ing.included > 0 ? `Já vem ${ing.included}` : 'Opcional'}
+                {ing.price > 0 ? ` · ${money(ing.price)} cada extra` : ' · extra sem custo'}
+              </small>
+            </span>
+            <span className="ingredient-price" aria-live="polite">
+              {extraUnits > 0 ? (
+                <b>+ {money(extraUnits * ing.price)}</b>
+              ) : q === 0 && ing.included > 0 ? (
+                <em>Sem</em>
+              ) : q < ing.included ? (
+                <em>Menos</em>
+              ) : null}
+            </span>
+            <span className="quantity compact ingredient-qty">
+              <button
+                type="button"
+                disabled={q <= min}
+                aria-label={`Tirar ${ing.name}`}
+                title={ing.required && q <= min ? 'Ingrediente obrigatório' : `Tirar ${ing.name}`}
+                onClick={() => onChange(ing.id, -1)}
+              >
+                <Minus size={15} />
+              </button>
+              <span aria-label={`${q} ${ing.name}`}>{q}</span>
+              <button
+                type="button"
+                disabled={q >= ing.max}
+                aria-label={`Colocar mais ${ing.name}`}
+                onClick={() => onChange(ing.id, 1)}
+              >
+                <Plus size={15} />
+              </button>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

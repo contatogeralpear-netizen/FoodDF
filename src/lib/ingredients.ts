@@ -101,16 +101,27 @@ export function ingredientKeyParts(choices: IngredientChoice[]): string[] {
     .map(c => `${ING_PREFIX}${c.id}=${c.quantity}`);
 }
 
-/** Separa os pedaços da chave da sacola em adicionais e ingredientes. */
-export function splitCartKey(parts: string[]): { extraIds: string[]; choices: IngredientChoice[] } | null {
+/** Separa os pedaços da chave da sacola em adicionais, ingredientes e pizza (p:tamanho, h:segundo sabor). */
+export function splitCartKey(parts: string[]): { extraIds: string[]; choices: IngredientChoice[]; pizza: { size: 'P' | 'M' | 'G' | 'GG'; halfWith?: string } | null } | null {
   const extraIds: string[] = [];
   const choices: IngredientChoice[] = [];
+  let size: 'P' | 'M' | 'G' | 'GG' | null = null;
+  let halfWith: string | undefined;
   for (const part of parts) {
     if (part.startsWith(ING_PREFIX)) {
       const m = /^i:([^=]{1,80})=(\d{1,2})$/.exec(part);
       if (!m) return null;
       choices.push({ id: m[1], quantity: Number(m[2]) });
+    } else if (part.startsWith('p:')) {
+      const m = /^p:(P|M|G|GG)$/.exec(part);
+      if (!m || size) return null;
+      size = m[1] as 'P' | 'M' | 'G' | 'GG';
+    } else if (part.startsWith('h:')) {
+      const m = /^h:([a-z0-9-]{1,80})$/.exec(part);
+      if (!m || halfWith) return null;
+      halfWith = m[1];
     } else extraIds.push(part);
   }
-  return { extraIds, choices };
+  if (halfWith && !size) return null;
+  return { extraIds, choices, pizza: size ? { size, ...(halfWith ? { halfWith } : {}) } : null };
 }

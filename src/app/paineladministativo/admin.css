@@ -6620,3 +6620,144 @@ html[data-theme='dark'] .admin-ingredient-required small {
 
 .order-item-details { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: #a34a12; }
 html[data-theme='dark'] .order-item-details { color: #ff9a57; }
+
+/* ---- Pizza: tamanhos, pedaços e preço por pedaço ---- */
+.admin-pizza-switch {
+  margin-top: 4px;
+}
+
+.admin-pizza {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 14px;
+  padding: 14px;
+  border: 1px solid #f1d8c6;
+  border-radius: 14px;
+  background: #fff8f3;
+}
+
+.admin-pizza > p {
+  margin: 0;
+}
+
+.admin-pizza-size {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(120px, 1fr) minmax(140px, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #eee0ed;
+}
+
+.admin-pizza-size.is-off {
+  grid-template-columns: 1fr;
+  opacity: 0.7;
+}
+
+.admin-pizza-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  font-weight: 700;
+}
+
+.admin-pizza-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #ff5900;
+}
+
+.admin-pizza-check b {
+  min-width: 30px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background: #ff5900;
+  color: #fff;
+  text-align: center;
+}
+
+.admin-pizza-check small {
+  color: #8a7488;
+  font-weight: 500;
+}
+
+.admin-pizza-whole,
+.admin-pizza-from {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 6px;
+}
+
+.admin-pizza-whole small,
+.admin-pizza-from small {
+  color: #8a7488;
+  font-size: 12px;
+}
+
+.admin-pizza-whole strong,
+.admin-pizza-from strong {
+  color: #e04f00;
+  white-space: nowrap;
+}
+
+.admin-pizza-from {
+  align-self: end;
+}
+
+.admin-pizza-half {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.admin-pizza-half span {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-pizza-half small {
+  color: #8a7488;
+}
+
+.admin-preview-pizza {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.admin-preview-pizza span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fff1e8;
+  color: #c24700;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .admin-pizza-size {
+    grid-template-columns: 1fr 1fr;
+  }
+  .admin-pizza-check {
+    grid-column: 1 / -1;
+  }
+}
+
+html[data-theme='dark'] .admin-pizza {
+  background: #241a1f;
+  border-color: #4a3030;
+}
+
+html[data-theme='dark'] .admin-pizza-size {
+  background: #1d151c;
+  border-color: #3a2a39;
+}
+
+html[data-theme='dark'] .admin-preview-pizza span {
+  background: rgba(242, 92, 5, 0.14);
+  color: #ff8a3d;
+}
