@@ -27,6 +27,19 @@ export function FoodImage({
       />
     );
   }
+  // Produto sem foto: quadro neutro, sem imagem de exemplo.
+  if (!kind || kind === 'none') {
+    return (
+      <span className={`food-image food-image-empty ${className}`} role="img" aria-label={label ? `${label} (sem foto)` : 'Sem foto'}>
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="9" cy="9" r="2" />
+          <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+        </svg>
+        <small>Sem foto</small>
+      </span>
+    );
+  }
   if (kind === 'drink') {
     return (
       <img

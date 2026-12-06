@@ -79,3 +79,26 @@
     display: none;
   }
 }
+
+/* Produto sem foto (padrão do produto novo). */
+.food-image-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: #f6eef4;
+  color: #b49ab0;
+}
+
+.food-image-empty small {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html[data-theme='dark'] .food-image-empty {
+  background: #2a1f29;
+  color: #8f7a8c;
+}

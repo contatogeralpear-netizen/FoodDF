@@ -946,6 +946,7 @@ export function ProductEditor({
             </p>
             <Field label="Imagem de exemplo">
               <select value={p.image} onChange={e => update('image', e.target.value)}>
+                <option value="none">Sem imagem</option>
                 <option value="burger">Hambúrguer</option>
                 <option value="meal">Refeição</option>
                 <option value="fries">Batatas</option>
