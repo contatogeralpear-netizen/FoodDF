@@ -1352,77 +1352,6 @@
   align-self: flex-end
 }
 
-.admin-product-preview {
-  padding: 15px;
-  border: 1px solid #e5d8eb;
-  border-radius: 13px
-}
-
-.admin-product-preview>div:first-child>.food-image,
-.admin-product-preview>div:first-child>.drink-image {
-  width: 100%;
-  height: 205px;
-  object-fit: cover;
-  border-radius: 10px;
-  display: block
-}
-
-.admin-product-preview>h3 {
-  font-size: 24px;
-  margin: 15px 0 8px
-}
-
-.admin-product-preview>p {
-  font-size: 12px;
-  line-height: 1.7;
-  color: #96749e;
-  overflow-wrap: anywhere
-}
-
-.admin-product-preview>strong {
-  font-size: 26px;
-  color: var(--orange);
-  display: block;
-  font-weight: 900;
-  margin: 12px 0
-}
-
-.admin-product-preview del {
-  color: #b899b8;
-  font-size: 12px
-}
-
-.admin-product-preview>.button {
-  margin-top: 18px
-}
-
-.admin-preview-extras {
-  border-top: 1px solid #e6d6ec;
-  padding: 13px 0
-}
-
-.admin-preview-extras>label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  margin-bottom: 9px
-}
-
-.admin-preview-extras span {
-  margin-left: auto
-}
-
-.admin-preview-caption {
-  font-size: 10px;
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  align-items: center;
-  color: #a083a8;
-  margin-top: 20px
-}
-
 .admin-counts {
   display: flex;
   gap: 13px;
@@ -2845,14 +2774,6 @@
 
   .admin-extras input {
     font-size: 12px
-  }
-
-  .admin-product-preview>div:first-child>.food-image {
-    height: 190px
-  }
-
-  .admin-preview-caption {
-    font-size: 9px
   }
 
   .admin-counts {
@@ -6444,15 +6365,8 @@ html[data-theme='dark'] .admin-tutorial-modal .admin-modal-close {
 }
 
 /* ---- Ingredientes do produto ---- */
-.admin-product-side {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.admin-ingredients {
   min-width: 0
-}
-
-.admin-product-side .admin-preview {
-  position: static
 }
 
 .admin-ingredients-help {
@@ -6566,19 +6480,6 @@ html[data-theme='dark'] .admin-tutorial-modal .admin-modal-close {
 .admin-ingredient-required small {
   font-weight: 600;
   color: #8a6f93
-}
-
-.admin-preview-ingredients-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 10px 0 2px;
-  padding: 7px 12px;
-  border: 1.5px solid #ff5900;
-  border-radius: 999px;
-  color: #ff5900;
-  font-size: 12px;
-  font-weight: 850
 }
 
 @media (max-width: 1280px) {
@@ -6722,22 +6623,6 @@ html[data-theme='dark'] .order-item-details { color: #ff9a57; }
   color: #8a7488;
 }
 
-.admin-preview-pizza {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.admin-preview-pizza span {
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: #fff1e8;
-  color: #c24700;
-  font-size: 12px;
-  font-weight: 700;
-}
-
 @media (max-width: 720px) {
   .admin-pizza-size {
     grid-template-columns: 1fr 1fr;
@@ -6755,9 +6640,4 @@ html[data-theme='dark'] .admin-pizza {
 html[data-theme='dark'] .admin-pizza-size {
   background: #1d151c;
   border-color: #3a2a39;
-}
-
-html[data-theme='dark'] .admin-preview-pizza span {
-  background: rgba(242, 92, 5, 0.14);
-  color: #ff8a3d;
 }

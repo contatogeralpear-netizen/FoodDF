@@ -11,7 +11,6 @@ import {
   EyeOff,
   Flame,
   Info,
-  ListPlus,
   Lock,
   Link2,
   LoaderCircle,
@@ -39,6 +38,7 @@ import { FoodImage } from '../food-image';
 import { PromoHeroBanner } from '../promo-banner';
 import { Field, ImageUpload, IngredientImageUpload, MoneyField, Toggle } from './controls';
 import { INGREDIENT_LIMITS, newIngredient, type ProductIngredient } from '@/lib/ingredients';
+import { ingredientCatalog, ingredientNameKey } from '@/lib/ingredient-catalog';
 import { newPizza, PIZZA_LIMITS, PIZZA_SIZES, pizzaFromPrice, wholePrice, type PizzaConfig, type PizzaSizeId } from '@/lib/pizza';
 
 export function BannerEditor({
@@ -861,6 +861,7 @@ export function RestaurantEditor({
 
 export function ProductEditor({
   value: p,
+  products,
   restaurantSlug = '',
   onChange,
   categories,
@@ -868,6 +869,7 @@ export function ProductEditor({
   busy,
 }: {
   value: AdminProduct;
+  products: AdminProduct[];
   restaurantSlug?: string;
   onChange: React.Dispatch<React.SetStateAction<AdminProduct | null>>;
   categories: Category[];
@@ -883,8 +885,10 @@ export function ProductEditor({
       ? `${typeof window !== 'undefined' ? window.location.origin : 'https://fooddf.vercel.app'}/restaurantes/${encodeURIComponent(restaurantSlug)}#refeicao-${p.id}`
       : '';
 
-  const isPromoActive = Boolean(p.is_promo || p.promo_price);
   const ingredients = p.ingredients || [];
+  const catalog = useMemo(() => ingredientCatalog(products, p.restaurant_id), [products, p.restaurant_id]);
+  const selectedNames = new Set(ingredients.map(item => ingredientNameKey(item.name)));
+  const availableIngredients = catalog.filter(item => !selectedNames.has(ingredientNameKey(item.name)));
   const setIngredient = (index: number, patch: Partial<ProductIngredient>) =>
     update(
       'ingredients',
@@ -1173,58 +1177,6 @@ export function ProductEditor({
           Salvar produto
         </button>
       </section>
-      <div className="admin-product-side">
-      <aside className="admin-card admin-preview">
-        <h2>
-          <Smartphone size={21} />
-          Prévia no aplicativo
-        </h2>
-        <div className="admin-product-preview" style={{ position: 'relative' }}>
-          <div style={{ position: 'relative' }}>
-            <FoodImage kind={p.image_url || p.image} label={p.name || 'Produto'} />
-            {isPromoActive && <span className="promo-corner-badge">Promoção</span>}
-          </div>
-          <h3>{p.name || 'Nome do produto'}</h3>
-          <p>{p.description || 'A descrição aparece aqui.'}</p>
-          {p.promo_price && <del>De {money(p.price)}</del>}
-          <strong>{pizza ? `A partir de ${money(p.price)}` : p.promo_price ? `Por ${money(p.promo_price)}` : money(p.price)}</strong>
-          {pizza && (
-            <div className="admin-preview-pizza">
-              {pizza.sizes.map(s => (
-                <span key={s.id}>
-                  {s.id} · {s.slices} pedaços · {money(wholePrice(s))}
-                </span>
-              ))}
-              {pizza.allowHalf && <span>Inteira ou meio a meio</span>}
-            </div>
-          )}
-          {p.extras.length > 0 && (
-            <div className="admin-preview-extras">
-              {p.extras.map(x => (
-                <label key={x.id}>
-                  <input type="checkbox" disabled />
-                  {x.name || 'Adicional'}
-                  <span>{money(x.price)}</span>
-                </label>
-              ))}
-            </div>
-          )}
-          {ingredients.length > 0 && (
-            <div className="admin-preview-ingredients-btn" aria-hidden="true">
-              <ListPlus size={15} />
-              Adicionar Ingredientes
-            </div>
-          )}
-          <div className="button primary wide" aria-hidden="true">
-            Adicionar ao pedido
-          </div>
-        </div>
-        <p className="admin-preview-caption">
-          <Info size={16} />
-          Prévia das informações exibidas ao cliente
-        </p>
-      </aside>
-
       <section className="admin-card admin-ingredients" aria-labelledby="admin-ingredients-title">
         <div className="admin-section-title">
           <h2 id="admin-ingredients-title">Ingredientes</h2>
@@ -1235,7 +1187,7 @@ export function ProductEditor({
             onClick={() => update('ingredients', [...ingredients, newIngredient()])}
           >
             <Plus size={16} />
-            Adicionar ingrediente
+            Criar ingrediente
           </button>
         </div>
         <p className="admin-muted admin-ingredients-help">
@@ -1244,6 +1196,19 @@ export function ProductEditor({
           quadrada (1:1), salva em WebP.
         </p>
         <div className="admin-ingredient-list">
+          <Field label="Adicionar ingrediente do catálogo">
+            <select
+              value=""
+              disabled={!availableIngredients.length || ingredients.length >= INGREDIENT_LIMITS.maxIngredients}
+              onChange={event => {
+                const option = availableIngredients.find(item => item.name === event.target.value);
+                if (option) update('ingredients', [...ingredients, { ...newIngredient(), ...option }]);
+              }}
+            >
+              <option value="">Selecione um ingrediente</option>
+              {availableIngredients.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
+            </select>
+          </Field>
           {ingredients.map((ing, i) => (
             <div className="admin-ingredient" key={ing.id}>
               <IngredientImageUpload
@@ -1320,7 +1285,6 @@ export function ProductEditor({
           </p>
         )}
       </section>
-      </div>
     </form>
   );
 }
