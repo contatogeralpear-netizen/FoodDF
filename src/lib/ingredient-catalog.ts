@@ -35,6 +35,10 @@ export function ingredientNameKey(name: string) {
   return name.trim().replace(/\s+/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
 }
 
+const excludedSuggestions = new Set(
+  ['Bife na brasa', 'Brasa Bacon', 'Batata frita', 'Refrigerante em lata'].map(ingredientNameKey),
+);
+
 export function ingredientCatalog(products: { restaurant_id: string; ingredients?: ProductIngredient[] }[], restaurantId: string) {
   const options = new Map<string, IngredientOption>();
   for (const [name, photo] of Object.entries(standardPhotos)) {
@@ -50,5 +54,6 @@ export function ingredientCatalog(products: { restaurant_id: string; ingredients
       });
     }
   }
+  for (const key of excludedSuggestions) options.delete(key);
   return [...options.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 }
