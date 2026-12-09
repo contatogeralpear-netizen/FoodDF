@@ -515,12 +515,12 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                   title={`Destaque ${restaurant.name} nos seus favoritos do Google e peça em 1 clique!`}
                 >
                   <Star size={15} fill="currentColor" strokeWidth={2.2} />
-                  <span>Favoritar {restaurant.name}</span>
+                  <span>Favoritar<span className="store-btn-long"> {restaurant.name}</span></span>
                 </a>
                 {restaurant.premium && restaurant.reservationsEnabled && (
                   <button type="button" className="store-reserve-btn" onClick={() => setReservationOpen(true)} aria-haspopup="dialog">
                     <CalendarCheck size={15} strokeWidth={2.2} />
-                    <span>Realizar reserva</span>
+                    <span><span className="store-btn-long">Realizar reserva</span><span className="store-btn-short">Reservar</span></span>
                   </button>
                 )}
               </div>

@@ -4395,16 +4395,25 @@ html[data-theme='dark'] .store-reserve-btn:focus-visible { background: #5e2155; 
 
 html[data-theme='dark'] .reservation-error { background: #3b1717; color: #ffb4ab; }
 
-/* Celular: ordem do cabeçalho da loja — status, avaliação, Favoritar, Reserva, Compartilhar, endereço */
+/* Celular: cabeçalho da loja — status, avaliação + Compartilhar, Favoritar + Reservar, endereço */
+.store-btn-short { display: none; }
 @media (max-width: 640px) {
-  .store-top-meta { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .store-top-meta { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 8px; }
   .store-top-meta .store-header-cta-group { display: contents; }
-  .store-top-meta .store-kind-pill { order: 1; }
-  .store-top-meta .store-open-pill { order: 0; }
-  .store-top-meta .store-service-rating { order: 2; }
-  .store-top-meta .store-favorite-btn { order: 3; }
-  .store-top-meta .store-reserve-btn { order: 4; }
-  .store-top-meta .store-share-btn-new { order: 5; }
-  .store-top-meta .store-city-inline { order: 6; }
+  .store-top-meta > .store-open-pill { order: 0; margin-right: 100%; }
+  .store-top-meta > .store-kind-pill { order: 1; margin-right: 100%; white-space: nowrap; }
+  .store-top-meta .store-service-rating { order: 2; padding: 6px 8px; gap: 4px; font-size: 12px; white-space: nowrap; }
+  .store-top-meta .store-service-rating small { display: none; }
+  .store-top-meta .store-share-btn-new { order: 3; padding: 6px 9px; gap: 5px; font-size: 12px; white-space: nowrap; }
+  .store-top-meta .store-favorite-btn { order: 4; }
+  .store-top-meta .store-reserve-btn { order: 5; }
+  .store-top-meta .store-favorite-btn,
+  .store-top-meta .store-reserve-btn { flex: 1 1 40%; justify-content: center; min-width: 0; padding: 8px 10px; }
+  .store-top-meta > .store-city-inline { order: 6; white-space: nowrap; flex-basis: 100%; }
+  .store-btn-long { display: none; }
+  .store-btn-short { display: inline; }
   .store-favorite-hint { display: none; }
+}
+@media (max-width: 380px) {
+  .store-top-meta .store-service-rating > span { display: none; }
 }
