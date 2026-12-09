@@ -4388,6 +4388,23 @@ html[data-theme='dark'] .reservation-done-card,
 html[data-theme='dark'] .reservation-steps li { background: #2c2029; border-color: #3a2c37; }
 html[data-theme='dark'] .reservation-people button { background: #3a2c37; color: #f4e9f1; }
 html[data-theme='dark'] .reservation-info { background: #3a2617; color: #ffd9bd; }
-html[data-theme='dark'] .store-reserve-btn { background: #fff; color: var(--plum); border-color: #fff; }
+html[data-theme='dark'] .store-reserve-btn { background: #4a1a43; color: #fff !important; border-color: #ff7a2f; box-shadow: 0 4px 14px rgba(255, 122, 47, .22); }
+html[data-theme='dark'] .store-reserve-btn svg { color: #ffb07a !important; }
+html[data-theme='dark'] .store-reserve-btn:hover,
+html[data-theme='dark'] .store-reserve-btn:focus-visible { background: #5e2155; }
 
 html[data-theme='dark'] .reservation-error { background: #3b1717; color: #ffb4ab; }
+
+/* Celular: ordem do cabeçalho da loja — status, avaliação, Favoritar, Reserva, Compartilhar, endereço */
+@media (max-width: 640px) {
+  .store-top-meta { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .store-top-meta .store-header-cta-group { display: contents; }
+  .store-top-meta .store-kind-pill { order: 1; }
+  .store-top-meta .store-open-pill { order: 0; }
+  .store-top-meta .store-service-rating { order: 2; }
+  .store-top-meta .store-favorite-btn { order: 3; }
+  .store-top-meta .store-reserve-btn { order: 4; }
+  .store-top-meta .store-share-btn-new { order: 5; }
+  .store-top-meta .store-city-inline { order: 6; }
+  .store-favorite-hint { display: none; }
+}
