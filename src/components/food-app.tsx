@@ -11,7 +11,7 @@ import { cartItems, trackCatalog } from '@/lib/cart';
 import { IngredientsModal } from './ingredients-modal';
 import { PizzaModal } from './pizza-modal';
 import { ReservationModal } from './reservation-modal';
-import { SocialCard } from './social-card';
+import { SocialCard, SocialInline } from './social-card';
 import { describeIngredient } from '@/lib/ingredients';
 import { FoodImage } from './food-image';
 import { PromoHeroBanner } from './promo-banner';
@@ -523,6 +523,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                     <span><span className="store-btn-long">Realizar reserva</span><span className="store-btn-short">Reservar</span></span>
                   </button>
                 )}
+                {restaurant.premium && restaurant.social && <SocialInline links={restaurant.social} restaurantName={restaurant.name} />}
               </div>
             </div>
             <p className="store-favorite-hint">

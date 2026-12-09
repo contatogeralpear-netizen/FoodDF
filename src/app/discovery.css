@@ -4417,3 +4417,9 @@ html[data-theme='dark'] .reservation-error { background: #3b1717; color: #ffb4ab
 @media (max-width: 380px) {
   .store-top-meta .store-service-rating > span { display: none; }
 }
+.store-social-inline { display: none; }
+@media (max-width: 640px) {
+  .store-top-meta .store-social-inline { order: 5; flex-basis: 100%; display: flex; gap: 8px; }
+  .store-social-inline .social-btn { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 7px 8px; font-size: 12.5px; border-radius: 10px; }
+  .store-aside .social-card { display: none; }
+}

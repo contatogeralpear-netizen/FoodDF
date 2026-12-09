@@ -52,3 +52,23 @@ export function SocialCard({ links, restaurantName }: { links: Links; restaurant
     </section>
   );
 }
+
+/** Versão compacta para o cabeçalho da loja no celular. */
+export function SocialInline({ links, restaurantName }: { links: Links; restaurantName: string }) {
+  const items = [
+    { key: 'instagram', url: links.instagram, label: 'Instagram', Icon: InstagramIcon },
+    { key: 'tiktok', url: links.tiktok, label: 'TikTok', Icon: TikTokIcon },
+    { key: 'facebook', url: links.facebook, label: 'Facebook', Icon: FacebookIcon },
+  ].filter(i => i.url);
+  if (!items.length) return null;
+  return (
+    <div className="store-social-inline" aria-label={`Redes sociais de ${restaurantName}`}>
+      {items.map(({ key, url, label, Icon }) => (
+        <a key={key} href={url} target="_blank" rel="noopener noreferrer" className={`social-btn is-${key}`} aria-label={`${label} de ${restaurantName}`}>
+          <Icon size={16} />
+          <span>{label}</span>
+        </a>
+      ))}
+    </div>
+  );
+}
