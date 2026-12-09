@@ -6,6 +6,7 @@ import {
   Check,
   Clock3,
   Copy,
+  Crown,
   CreditCard,
   Eye,
   EyeOff,
@@ -35,6 +36,9 @@ import { formatContactPhone, type AdminProduct, type AdminRestaurant, type Categ
 import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, states } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
 import { FoodImage } from '../food-image';
+import { FacebookIcon, InstagramIcon, TikTokIcon } from '../social-card';
+import { PremiumLock, SOCIAL_LOCK } from './premium-lock';
+import { socialUrl } from '@/lib/reservations';
 import { PromoHeroBanner } from '../promo-banner';
 import { Field, ImageUpload, IngredientImageUpload, MoneyField, Toggle } from './controls';
 import { INGREDIENT_LIMITS, newIngredient, type ProductIngredient } from '@/lib/ingredients';
@@ -266,6 +270,8 @@ export function RestaurantEditor({
   isNew,
   onDelete,
   deleting = false,
+  unlimited = false,
+  onUpgrade = () => {},
 }: {
   value: AdminRestaurant;
   products?: AdminProduct[];
@@ -275,6 +281,8 @@ export function RestaurantEditor({
   isNew: boolean;
   onDelete?: () => Promise<void> | void;
   deleting?: boolean;
+  unlimited?: boolean;
+  onUpgrade?: () => void;
 }) {
   const [tab, setTab] = useState('Dados da loja');
   const [cepBusy, setCepBusy] = useState(false);
@@ -327,14 +335,21 @@ export function RestaurantEditor({
   return (
     <>
       <div className="admin-tabs">
-        {['Dados da loja', 'Banner promocional', 'Endereço', 'Horários'].map(t => (
+        {['Dados da loja', 'Banner promocional', 'Endereço', 'Horários', 'Redes sociais'].map(t => (
           <button key={t} type="button" className={t === tab ? 'active' : ''} onClick={() => setTab(t)}>
             {t}
+            {t === 'Redes sociais' && !unlimited && <Crown size={13} className="admin-tab-crown" aria-label="Plano Ilimitado" />}
           </button>
         ))}
       </div>
 
-      {tab === 'Banner promocional' ? (
+      {tab === 'Redes sociais' ? (
+        unlimited ? (
+          <SocialEditor value={r} onChange={onChange} save={save} busy={busy} isNew={isNew} />
+        ) : (
+          <PremiumLock {...SOCIAL_LOCK} onUpgrade={onUpgrade} />
+        )
+      ) : tab === 'Banner promocional' ? (
         <BannerEditor
           value={r}
           products={products}
@@ -1575,6 +1590,66 @@ export function PaymentsEditor({
       <button type="submit" disabled={busy} className="button primary admin-mobile-save">
         Salvar configurações
       </button>
+    </form>
+  );
+}
+
+function SocialEditor({
+  value: r,
+  onChange,
+  save,
+  busy,
+  isNew,
+}: {
+  value: AdminRestaurant;
+  onChange: React.Dispatch<React.SetStateAction<AdminRestaurant | null>>;
+  save: () => void;
+  busy: boolean;
+  isNew: boolean;
+}) {
+  const nets = [
+    { key: 'social_instagram', label: 'Instagram', Icon: InstagramIcon, cls: 'is-instagram', ph: '@seurestaurante ou link do perfil', url: socialUrl.instagram },
+    { key: 'social_tiktok', label: 'TikTok', Icon: TikTokIcon, cls: 'is-tiktok', ph: '@seurestaurante ou link do perfil', url: socialUrl.tiktok },
+    { key: 'social_facebook', label: 'Facebook', Icon: FacebookIcon, cls: 'is-facebook', ph: 'nome da página ou link', url: socialUrl.facebook },
+  ] as const;
+  return (
+    <form
+      onSubmit={e => {
+        e.preventDefault();
+        save();
+      }}
+      className="admin-card admin-social-editor"
+    >
+      <h2>Redes sociais</h2>
+      <p className="admin-muted">
+        Aparecem no card &quot;Acesse nossas redes sociais&quot;, logo acima do pedido do cliente no seu cardápio. Deixe em branco a rede que não usa.
+      </p>
+      {nets.map(({ key, label, Icon, cls, ph, url }) => {
+        const v = (r[key] as string | undefined) || '';
+        const link = url(v);
+        return (
+          <label key={key} className="admin-social-row">
+            <span className={`social-btn ${cls} admin-social-icon`} aria-hidden="true">
+              <Icon size={18} />
+            </span>
+            <span className="admin-social-field">
+              <b>{label}</b>
+              <input
+                value={v}
+                maxLength={200}
+                placeholder={ph}
+                onChange={e => onChange(c => (c?.id === r.id ? { ...c, [key]: e.target.value } : c))}
+              />
+              {v.trim() && <small className={link ? 'is-ok' : 'is-bad'}>{link ? `Link: ${link}` : `Não parece um perfil do ${label}.`}</small>}
+            </span>
+          </label>
+        );
+      })}
+      <div className="admin-form-actions">
+        <button className="button primary" disabled={busy || isNew}>
+          {busy ? 'Salvando…' : 'Salvar redes sociais'}
+        </button>
+      </div>
     </form>
   );
 }

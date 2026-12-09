@@ -167,6 +167,8 @@ const MONTHLY_PLANS: OfferItem[] = [
     advantages: [
       'Destaque nas buscas com maior avaliação',
       'Cadastro ilimitado de itens e categorias sem restrições',
+      'Reservas online: botão "Realizar reserva" no cardápio e menu Reservas no painel',
+      'Redes sociais em destaque no cardápio (Instagram, TikTok e Facebook)',
       'Ideal para restaurantes com grande variedade no almoço e jantar',
       'Máxima escala de faturamento com 0% de taxa sobre pedidos',
     ],

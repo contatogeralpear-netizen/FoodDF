@@ -5,11 +5,13 @@ import SiteFooter from './footer';
 import { PublicTopbar } from './public-topbar';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowLeft, ArrowRight, Bike, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Copy, CreditCard, Eye, EyeOff, Flame, Info, LoaderCircle, MapPin, MessageCircle, Minus, Banknote, Pencil, Plus, QrCode, Search, ShieldCheck, ShoppingBag, Sparkles, Star, Store, Trash2, Truck, UserRound, UtensilsCrossed, X, CheckCircle2, Share2, ListPlus } from 'lucide-react';
+import { AlertTriangle, CalendarCheck, ArrowLeft, ArrowRight, Bike, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Copy, CreditCard, Eye, EyeOff, Flame, Info, LoaderCircle, MapPin, MessageCircle, Minus, Banknote, Pencil, Plus, QrCode, Search, ShieldCheck, ShoppingBag, Sparkles, Star, Store, Trash2, Truck, UserRound, UtensilsCrossed, X, CheckCircle2, Share2, ListPlus } from 'lucide-react';
 import QRCode from 'qrcode';
 import { cartItems, trackCatalog } from '@/lib/cart';
 import { IngredientsModal } from './ingredients-modal';
 import { PizzaModal } from './pizza-modal';
+import { ReservationModal } from './reservation-modal';
+import { SocialCard } from './social-card';
 import { describeIngredient } from '@/lib/ingredients';
 import { FoodImage } from './food-image';
 import { PromoHeroBanner } from './promo-banner';
@@ -136,7 +138,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
   const fileInput = useRef<HTMLInputElement>(null); const heading = useRef<HTMLHeadingElement>(null);
   const catalogRequest = useRef(0);
   const orderRequest = useRef<{ requestId: string; accessToken: string } | null>(null);
-  const [customProduct, setCustomProduct] = useState<Product | null>(null); const [selectedExtras, setSelectedExtras] = useState<string[]>([]); const [highlightedMealId, setHighlightedMealId] = useState(''); const [ingredientProduct, setIngredientProduct] = useState<Product | null>(null); const [pizzaProduct, setPizzaProduct] = useState<Product | null>(null);
+  const [customProduct, setCustomProduct] = useState<Product | null>(null); const [selectedExtras, setSelectedExtras] = useState<string[]>([]); const [highlightedMealId, setHighlightedMealId] = useState(''); const [ingredientProduct, setIngredientProduct] = useState<Product | null>(null); const [pizzaProduct, setPizzaProduct] = useState<Product | null>(null); const [reservationOpen, setReservationOpen] = useState(false);
   const categories = ['Todos', 'Promoção', ...new Set(products.map(p => p.category).filter(c => c !== 'Promoção'))];
   const list = cartItems(products, cart);
   const count = list.reduce((sum, p) => sum + cart[p.id], 0);
@@ -515,6 +517,12 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                   <Star size={15} fill="currentColor" strokeWidth={2.2} />
                   <span>Favoritar {restaurant.name}</span>
                 </a>
+                {restaurant.premium && restaurant.reservationsEnabled && (
+                  <button type="button" className="store-reserve-btn" onClick={() => setReservationOpen(true)} aria-haspopup="dialog">
+                    <CalendarCheck size={15} strokeWidth={2.2} />
+                    <span>Realizar reserva</span>
+                  </button>
+                )}
               </div>
             </div>
             <p className="store-favorite-hint">
@@ -701,6 +709,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
           </div>
 
           <div className="store-aside store-aside-aligned">
+            {restaurant.premium && restaurant.social && <SocialCard links={restaurant.social} restaurantName={restaurant.name} />}
             {CartPanel()}
             <div className="delivery-card delivery-card-clean">
               <div className="delivery-card-top">
@@ -753,6 +762,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
     {help && <div className="modal-backdrop" onClick={() => setHelp(false)}><section className="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" onClick={e => e.stopPropagation()}><button autoFocus className="modal-close icon-button" onClick={() => setHelp(false)} aria-label="Fechar ajuda"><X /></button><span className="icon-tile"><CircleHelp size={28} /></span><h2 id="help-title">Como funciona o FOODDF?</h2><p>Escolha seu estado e cidade, encontre um restaurante e monte sua sacola.</p><div className="help-step"><ShoppingBag /><div><strong>Seu pedido, do seu jeito</strong><p>Informe entrega ou retirada, seus dados e a forma de pagamento.</p></div></div><div className="help-step"><MessageCircle /><div><strong>Confirme pelo WhatsApp</strong><p>Revise o resumo e envie ao restaurante. A confirmação do pedido, prazo e pagamento é feita por ele.</p></div></div><div className="notice"><Info size={20} />O Brasa Burger é fictício. Use-o para testar e não efetue pagamentos.</div><button className="button primary wide" onClick={() => setHelp(false)}>Entendi, vamos pedir<ArrowRight size={18} /></button></section></div>}
     {location && <div className="modal-backdrop modal-backdrop-top" onClick={() => setLocation(false)}><section className="modal location-modal" role="dialog" aria-modal="true" aria-labelledby="location-title" onClick={e => e.stopPropagation()}><button autoFocus className="modal-close icon-button" onClick={() => setLocation(false)} aria-label="Fechar localização"><X /></button><span className="icon-tile"><MapPin size={28} /></span><h2 id="location-title">Por onde vamos começar?</h2><p>Encontre os restaurantes da sua região.</p><label className="field"><span>Estado</span><select value={state} onChange={e => { const nextUf = e.target.value; setState(nextUf); setCity(nextUf === 'DF' ? 'Brasília' : '') }}>{states.map(([uf, name]) => <option key={uf} value={uf}>{name} ({uf})</option>)}</select></label><label className="field"><span>Cidade</span><select value={city} onChange={e => setCity(e.target.value)}><option value="">{cities.length ? 'Todas as cidades' : 'Nenhuma cidade disponível'}</option>{cities.map(c => <option key={c} value={c}>{c}</option>)}</select></label><button className="button primary wide" onClick={() => { setLocation(false); window.location.href = `/buscas?uf=${state}&cidade=${encodeURIComponent(city || '')}` }}>Ver restaurantes<ArrowRight size={18} /></button></section></div>}
     {customProduct && <div className="modal-backdrop" onClick={() => setCustomProduct(null)}><section className="modal extras-modal" role="dialog" aria-modal="true" aria-label={customProduct.name} onClick={e => e.stopPropagation()}><button className="modal-close icon-button" autoFocus aria-label="Fechar adicionais" onClick={() => setCustomProduct(null)}><X /></button><FoodImage kind={customProduct.image} label={customProduct.name} /><h2>{customProduct.name}</h2><p>{customProduct.description}</p><h3>Deixe do seu jeito</h3>{customProduct.extras?.map(extra => <label className="extra-choice" key={extra.id}><input type="checkbox" checked={selectedExtras.includes(extra.id)} onChange={e => setSelectedExtras(old => e.target.checked ? [...old, extra.id] : old.filter(id => id !== extra.id))} /><span>{extra.name}</span><strong>+ {money(extra.price)}</strong></label>)}<button className="button primary wide" onClick={() => { quantity([customProduct.id, ...selectedExtras.sort()].join('::'), 1); setCustomProduct(null); setToast('Produto adicionado à sacola.') }}>Adicionar ao pedido · {money(customProduct.price + (customProduct.extras || []).filter(e => selectedExtras.includes(e.id)).reduce((s, e) => s + e.price, 0))}</button></section></div>}
+    {reservationOpen && restaurant && <ReservationModal restaurant={restaurant} onClose={() => setReservationOpen(false)} />}
     {pizzaProduct && <PizzaModal key={pizzaProduct.id} product={pizzaProduct} products={products} onClose={() => setPizzaProduct(null)} onAdd={key => { quantity(key, 1); setPizzaProduct(null); setToast('Pizza adicionada à sacola.') }} />}
     {ingredientProduct && <IngredientsModal key={ingredientProduct.id} product={ingredientProduct} onClose={() => setIngredientProduct(null)} onAdd={key => { quantity(key, 1); setIngredientProduct(null); setToast('Produto adicionado à sacola.') }} />}
     {tracking && <TrackOrder initialReference={orderReference} onClose={() => setTracking(false)} onReviewed={() => { if (restaurant?.slug) fetch(`/api/catalog?restaurant=${encodeURIComponent(restaurant.slug)}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d?.restaurant && Array.isArray(d.products)) { setRestaurant(d.restaurant); setProducts(d.products); } }).catch(() => {}); }} />}
