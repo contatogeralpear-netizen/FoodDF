@@ -469,6 +469,7 @@ export default function RestaurantsLanding() {
                 <li>Calculadora pronta de energia, gás e hora de trabalho</li>
                 <li>Margem real de cada produto em verde, amarelo ou vermelho</li>
                 <li>Custos privados: só você vê, o cliente nunca</li>
+                <li>Exclusivo do plano Ilimitado</li>
               </ul>
             </article>
             <article>
@@ -482,6 +483,7 @@ export default function RestaurantsLanding() {
                 <li>Indicadores de faturamento, ticket médio e margem</li>
                 <li>Gráficos diários e ranking por produto e categoria</li>
                 <li>Aviso automático de produto sem custo cadastrado</li>
+                <li>Exclusivo do plano Ilimitado</li>
               </ul>
             </article>
             <article>

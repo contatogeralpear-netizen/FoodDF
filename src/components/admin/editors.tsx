@@ -6,6 +6,7 @@ import {
   Check,
   Clock3,
   Copy,
+  ArrowRight,
   Crown,
   CreditCard,
   Eye,
@@ -38,7 +39,7 @@ import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, states
 import { getCitiesForState } from '@/lib/locations';
 import { FoodImage } from '../food-image';
 import { FacebookIcon, InstagramIcon, TikTokIcon } from '../social-card';
-import { PremiumLock, SOCIAL_LOCK } from './premium-lock';
+import { COSTS_LOCK, PremiumLock, SOCIAL_LOCK } from './premium-lock';
 import { socialUrl } from '@/lib/reservations';
 import {
   clampMoney,
@@ -899,6 +900,8 @@ export function ProductEditor({
   onCostingChange = () => {},
   ingCosts = {},
   onIngCostChange = () => {},
+  unlimited = false,
+  onUpgrade = () => {},
 }: {
   value: AdminProduct;
   products: AdminProduct[];
@@ -911,6 +914,8 @@ export function ProductEditor({
   onCostingChange?: (c: ProductCosting) => void;
   ingCosts?: IngredientCosts;
   onIngCostChange?: (nameKey: string, cost: number) => void;
+  unlimited?: boolean;
+  onUpgrade?: () => void;
 }) {
   const [linkCopied, setLinkCopied] = useState(false);
   const update = (key: keyof AdminProduct, value: unknown) =>
@@ -1170,6 +1175,8 @@ export function ProductEditor({
           onCostingChange={onCostingChange}
           ingCosts={ingCosts}
           onPrice={v => update('price', v)}
+          locked={!unlimited}
+          onUpgrade={onUpgrade}
         />
 
         <div className="admin-divider" />
@@ -1316,7 +1323,7 @@ export function ProductEditor({
                     </select>
                   </Field>
                 </div>
-                <div className="admin-ingredient-cost">
+                {unlimited && <div className="admin-ingredient-cost">
                   <MoneyField
                     label="Seu custo por unidade (R$)"
                     value={ingredientCost(ingCosts, ing.name) || null}
@@ -1328,7 +1335,7 @@ export function ProductEditor({
                       ? 'Quanto você paga por 1 unidade. Vale para todos os produtos com este ingrediente. Opcional.'
                       : 'Dê um nome ao ingrediente para informar o custo.'}
                   </small>
-                </div>
+                </div>}
                 <label className="admin-ingredient-required">
                   <Toggle
                     label={`Ingrediente obrigatório: ${ing.name || i + 1}`}
@@ -1701,13 +1708,46 @@ function CostCard({
   onCostingChange,
   ingCosts,
   onPrice,
+  locked,
+  onUpgrade,
 }: {
   product: AdminProduct;
   costing: ProductCosting;
   onCostingChange: (c: ProductCosting) => void;
   ingCosts: IngredientCosts;
   onPrice: (v: number) => void;
+  locked: boolean;
+  onUpgrade: () => void;
 }) {
+  if (locked) {
+    const isPizzaLocked = Boolean(p.pizza);
+    return (
+      <section className="admin-cost-card is-locked" aria-labelledby="cost-card-title">
+        {!isPizzaLocked && (
+          <div className="admin-cost-price-only">
+            <MoneyField label="Valor de venda (R$)" value={p.price} onChange={v => onPrice(v || 0)} />
+          </div>
+        )}
+        <div className="admin-section-title">
+          <h2 id="cost-card-title">{COSTS_LOCK.title}</h2>
+          <span className="premium-lock-badge">
+            <Crown size={14} /> Exclusivo do plano Ilimitado
+          </span>
+        </div>
+        <p className="admin-muted">{COSTS_LOCK.lead}</p>
+        <ul className="admin-cost-lock-list">
+          {COSTS_LOCK.benefits.map(b => (
+            <li key={b}>
+              <Lock size={13} /> {b}
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="button primary small" onClick={onUpgrade}>
+          Quero o plano Ilimitado <ArrowRight size={15} />
+        </button>
+      </section>
+    );
+  }
   const set = (patch: Partial<ProductCosting>) => onCostingChange({ ...c, ...patch });
   const cost = productCost(p.ingredients || [], c, ingCosts);
   const price = p.promo_price ?? p.price;

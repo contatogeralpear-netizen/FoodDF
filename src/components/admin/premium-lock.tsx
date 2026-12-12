@@ -30,7 +30,7 @@ export function PremiumLock({
         <button type="button" className="button primary" onClick={onUpgrade}>
           Quero o plano Ilimitado <ArrowRight size={16} />
         </button>
-        <small>Cadastro ilimitado de itens, destaque nas buscas, Reservas e Redes sociais por R$ 119,90/mês.</small>
+        <small>Cadastro ilimitado de itens, destaque nas buscas, Reservas, Redes sociais, Custos e margem de lucro e Financeiro por R$ 119,90/mês.</small>
       </div>
     </section>
   );
@@ -54,5 +54,26 @@ export const SOCIAL_LOCK = {
     'Card "Acesse nossas redes sociais" em destaque no cardápio',
     'Mais seguidores a cada pedido, sem pagar anúncio',
     'Clientes acompanham suas promoções e voltam a pedir',
+  ],
+};
+
+export const FINANCE_LOCK = {
+  title: 'Descubra quanto você realmente lucra',
+  lead: 'Veja faturamento, custo e lucro líquido de cada venda, por dia, produto e categoria, com gráficos e filtros. Disponível somente no plano Ilimitado.',
+  benefits: [
+    'Lucro líquido real, já com custos de ingredientes, embalagem, energia, gás e mão de obra',
+    'Gráfico diário de vendas e lucro, com filtros por período, categoria e produto',
+    'Ranking dos produtos e categorias que mais dão lucro (e dos que dão prejuízo)',
+    'Margem média e ticket médio para decidir promoções e preços com segurança',
+  ],
+};
+
+export const COSTS_LOCK = {
+  title: 'Custos e margem de lucro',
+  lead: 'Informe quanto paga em ingredientes, embalagem, energia, gás e mão de obra, e o FOODDF calcula o custo real, sugere o preço ideal e mostra sua margem. Disponível somente no plano Ilimitado.',
+  benefits: [
+    'Custo real por unidade de cada produto',
+    'Preço sugerido pela margem de lucro que você deseja',
+    'Calculadoras de energia, gás e hora de trabalho',
   ],
 };
