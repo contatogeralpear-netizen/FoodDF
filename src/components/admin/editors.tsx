@@ -1179,9 +1179,10 @@ export function ProductEditor({
           onUpgrade={onUpgrade}
         />
 
+        {Boolean(p.pizza) && (<>
         <div className="admin-divider" />
         <div className="admin-section-title">
-          <h2>Adicionais</h2>
+          <h2>Bordas recheadas</h2>
           <button
             type="button"
             className="button outline small"
@@ -1189,17 +1190,17 @@ export function ProductEditor({
             onClick={() => update('extras', [...p.extras, { id: crypto.randomUUID(), name: '', price: 0 }])}
           >
             <Plus size={16} />
-            Adicionar opção
+            Adicionar borda
           </button>
         </div>
         <div className="admin-extras">
           {p.extras.map((x, i) => (
             <div key={x.id}>
               <input
-                aria-label={`Nome adicional ${i + 1}`}
+                aria-label={`Nome da borda ${i + 1}`}
                 value={x.name}
                 maxLength={80}
-                placeholder="Ex.: Bacon extra"
+                placeholder="Ex.: Borda recheada de Catupiry"
                 onChange={e =>
                   update(
                     'extras',
@@ -1208,7 +1209,7 @@ export function ProductEditor({
                 }
               />
               <MoneyField
-                label={`Valor adicional ${i + 1}`}
+                label={`Valor da borda ${i + 1}`}
                 value={x.price}
                 onChange={v =>
                   update(
@@ -1220,7 +1221,7 @@ export function ProductEditor({
               <button
                 type="button"
                 className="icon-button"
-                aria-label={`Remover adicional ${i + 1}`}
+                aria-label={`Remover borda ${i + 1}`}
                 onClick={() => update('extras', p.extras.filter((_, j) => i !== j))}
               >
                 <Trash2 size={17} />
@@ -1229,8 +1230,9 @@ export function ProductEditor({
           ))}
         </div>
         {!p.extras.length && (
-          <p className="admin-empty-small">Nenhum adicional. Você pode incluir acompanhamentos e extras aqui.</p>
+          <p className="admin-empty-small">Nenhuma borda cadastrada. Inclua as bordas recheadas que o cliente pode escolher na pizza.</p>
         )}
+        </>)}
         <button className="button primary admin-mobile-save" disabled={busy} type="submit">
           Salvar produto
         </button>

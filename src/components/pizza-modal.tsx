@@ -167,7 +167,7 @@ export function PizzaModal({
 
         {(product.extras || []).length > 0 && (
           <>
-            <h3>Adicionais</h3>
+            <h3>Bordas recheadas</h3>
             {product.extras!.map(extra => (
               <label className="extra-choice" key={extra.id}>
                 <input
