@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { ArrowRight, ChevronRight, Menu, Plus, Search, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Calculator, CalendarCheck, ChevronRight, Menu, Plus, Search, Share2, ShoppingBag, TrendingUp } from 'lucide-react';
 import SiteFooter from '@/components/footer';
 import { RestaurantLandingTopbar } from '@/components/public-topbar';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
@@ -447,6 +447,78 @@ export default function RestaurantsLanding() {
                 </div>
               </li>
             </ol>
+          </div>
+        </section>
+
+        <section id="lucro" className="rest-profit rest-container" aria-labelledby="lucro-heading">
+          <span className="rest-profit-kicker">Novo no painel</span>
+          <h2 id="lucro-heading">Pare de vender no escuro: saiba quanto cada pedido realmente coloca no seu bolso</h2>
+          <p className="rest-profit-lead">
+            Muito restaurante fatura bem e mesmo assim fecha o mês no aperto, porque não sabe o custo real de cada prato. No FOODDF, você
+            descobre o lucro de verdade, ajusta o preço com segurança e ainda recebe reservas e seguidores, tudo no mesmo painel.
+          </p>
+          <div className="rest-profit-grid">
+            <article>
+              <span aria-hidden="true"><Calculator size={24} /></span>
+              <h3>Custo e preço sugerido em segundos</h3>
+              <p>
+                Informe quanto paga em cada ingrediente, embalagem, energia, gás e mão de obra. O painel soma tudo, mostra o custo por unidade e
+                sugere o preço ideal para a margem que você quer.
+              </p>
+              <ul>
+                <li>Calculadora pronta de energia, gás e hora de trabalho</li>
+                <li>Margem real de cada produto em verde, amarelo ou vermelho</li>
+                <li>Custos privados: só você vê, o cliente nunca</li>
+              </ul>
+            </article>
+            <article>
+              <span aria-hidden="true"><TrendingUp size={24} /></span>
+              <h3>Financeiro com o lucro líquido de verdade</h3>
+              <p>
+                Veja todas as vendas com faturamento, custo, lucro líquido e margem. Filtre por período, categoria ou produto e descubra o que dá
+                mais dinheiro e o que está te dando prejuízo.
+              </p>
+              <ul>
+                <li>Indicadores de faturamento, ticket médio e margem</li>
+                <li>Gráficos diários e ranking por produto e categoria</li>
+                <li>Aviso automático de produto sem custo cadastrado</li>
+              </ul>
+            </article>
+            <article>
+              <span aria-hidden="true"><CalendarCheck size={24} /></span>
+              <h3>Reservas online direto do cardápio</h3>
+              <p>
+                O cliente escolhe dia, horário e quantidade de pessoas sem precisar ligar. Você confirma pelo painel e envia a confirmação pelo
+                WhatsApp com um clique: menos mesas vazias e menos furos.
+              </p>
+              <ul>
+                <li>Horários gerados a partir do seu funcionamento</li>
+                <li>Mensagem de confirmação personalizada</li>
+                <li>Exclusivo do plano Ilimitado</li>
+              </ul>
+            </article>
+            <article>
+              <span aria-hidden="true"><Share2 size={24} /></span>
+              <h3>Suas redes sociais no cardápio</h3>
+              <p>
+                Instagram, Facebook e TikTok aparecem em destaque para quem abre o seu cardápio. Cada visita vira uma chance de ganhar um seguidor
+                que volta a pedir.
+              </p>
+              <ul>
+                <li>Links com os ícones oficiais, no celular e no computador</li>
+                <li>Mais seguidores sem pagar anúncio</li>
+                <li>Exclusivo do plano Ilimitado</li>
+              </ul>
+            </article>
+          </div>
+          <div className="rest-profit-proof">
+            <div>
+              <strong>Exemplo real do painel</strong>
+              <p>Hambúrguer com custo de R$ 16,40 vendido a R$ 34,90 deixa R$ 18,50 de lucro, com 53% de margem. Você vê isso antes de vender.</p>
+            </div>
+            <a className="rest-primary-pill" href="/painel">
+              Quero saber meu lucro real <ArrowRight size={18} />
+            </a>
           </div>
         </section>
 

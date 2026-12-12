@@ -31,6 +31,7 @@ import {
   Truck,
   X,
   Pizza,
+  Calculator,
 } from 'lucide-react';
 import { formatContactPhone, type AdminProduct, type AdminRestaurant, type Category, type Hours } from '@/lib/admin';
 import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, states } from '@/lib/domain';
@@ -1089,14 +1090,12 @@ export function ProductEditor({
             </label>
           </div>
         )}
-        <div className="admin-fields three">
-          {pizza ? (
+        <div className={`admin-fields ${pizza ? 'three' : 'two'}`}>
+          {pizza && (
             <div className="admin-pizza-from">
               <small>Preço exibido</small>
               <strong>A partir de {money(p.price)}</strong>
             </div>
-          ) : (
-            <MoneyField label="Preço (R$)" value={p.price} onChange={v => update('price', v || 0)} />
           )}
           {!pizza && <MoneyField
             label="Preço promocional (R$)"
@@ -1754,6 +1753,12 @@ function CostCard({
         </Field>
       </div>
 
+      <CostCalculators
+        onEnergy={v => set({ energy: clampMoney(v) })}
+        onGas={v => set({ gas: clampMoney(v) })}
+        onLabor={v => set({ labor_hour: clampMoney(v) })}
+      />
+
       <div className="admin-cost-summary">
         <div>
           <span>Ingredientes</span>
@@ -1805,5 +1810,107 @@ function CostCard({
         </div>
       </div>
     </section>
+  );
+}
+
+/** Campo numérico simples da calculadora (aceita vírgula). */
+function CalcInput({ label, value, onChange, suffix }: { label: string; value: string; onChange: (v: string) => void; suffix?: string }) {
+  return (
+    <label className="cost-calc-input">
+      <span>{label}</span>
+      <div>
+        <input inputMode="decimal" value={value} onChange={e => onChange(e.target.value.replace(/[^\d,.]/g, ''))} />
+        {suffix && <em>{suffix}</em>}
+      </div>
+    </label>
+  );
+}
+const num = (v: string) => Number(v.replace(/\./g, '').replace(',', '.')) || 0;
+const numDec = (v: string) => Number(v.replace(',', '.')) || 0;
+
+/** Calculadoras de energia, gás e hora de trabalho, com instruções. */
+function CostCalculators({ onEnergy, onGas, onLabor }: { onEnergy: (v: number) => void; onGas: (v: number) => void; onLabor: (v: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const [e, setE] = useState({ watts: '2000', minutes: '10', tariff: '0,85', units: '1' });
+  const [g, setG] = useState({ price: '120', kg: '13', burner: '0,225', minutes: '10', burners: '1', units: '1' });
+  const [l, setL] = useState({ salary: '1800', charges: '70', hours: '220', people: '1' });
+
+  // Energia: potência (kW) × horas de uso × tarifa ÷ unidades feitas de uma vez.
+  const energy = Math.round(((numDec(e.watts) / 1000) * (numDec(e.minutes) / 60) * numDec(e.tariff) * 100) / Math.max(1, numDec(e.units)));
+  // Gás: preço do kg × consumo por hora de cada boca × horas × bocas ÷ unidades.
+  const gas = Math.round(
+    ((numDec(g.price) / Math.max(0.1, numDec(g.kg))) * numDec(g.burner) * (numDec(g.minutes) / 60) * Math.max(1, numDec(g.burners)) * 100) /
+      Math.max(1, numDec(g.units))
+  );
+  // Hora de trabalho: (salário + encargos) ÷ horas trabalhadas no mês, por pessoa que prepara.
+  const labor = Math.round(((num(l.salary) * (1 + numDec(l.charges) / 100)) / Math.max(1, numDec(l.hours))) * Math.max(1, numDec(l.people)) * 100);
+
+  return (
+    <div className="cost-calc">
+      <button type="button" className="cost-calc-toggle" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <Calculator size={17} />
+        {open ? 'Fechar calculadora' : 'Não sabe esses valores? Use a calculadora de energia, gás e hora de trabalho'}
+      </button>
+      {open && (
+        <div className="cost-calc-grid">
+          <section>
+            <h3>Energia por unidade</h3>
+            <p>
+              Veja a potência do equipamento na etiqueta (em watts), quanto tempo ele fica ligado para preparar o produto e a tarifa da sua conta de luz
+              (valor do kWh). Se prepara vários de uma vez, informe quantos.
+            </p>
+            <CalcInput label="Potência do equipamento" suffix="W" value={e.watts} onChange={v => setE({ ...e, watts: v })} />
+            <CalcInput label="Tempo ligado" suffix="min" value={e.minutes} onChange={v => setE({ ...e, minutes: v })} />
+            <CalcInput label="Tarifa da luz (R$ por kWh)" value={e.tariff} onChange={v => setE({ ...e, tariff: v })} />
+            <CalcInput label="Unidades feitas de uma vez" value={e.units} onChange={v => setE({ ...e, units: v })} />
+            <small>Fórmula: watts ÷ 1000 × horas ligado × tarifa ÷ unidades</small>
+            <div className="cost-calc-result">
+              <strong>{money(energy)}</strong>
+              <button type="button" onClick={() => onEnergy(energy)}>
+                Usar este valor
+              </button>
+            </div>
+          </section>
+          <section>
+            <h3>Gás por unidade</h3>
+            <p>
+              Informe o preço e o peso do botijão, o consumo da boca do fogão (boca média gasta cerca de 0,225 kg por hora; boca grande, cerca de 0,35 kg), o
+              tempo de preparo e quantas bocas usa.
+            </p>
+            <CalcInput label="Preço do botijão" suffix="R$" value={g.price} onChange={v => setG({ ...g, price: v })} />
+            <CalcInput label="Peso do botijão" suffix="kg" value={g.kg} onChange={v => setG({ ...g, kg: v })} />
+            <CalcInput label="Consumo de cada boca" suffix="kg/h" value={g.burner} onChange={v => setG({ ...g, burner: v })} />
+            <CalcInput label="Tempo no fogo" suffix="min" value={g.minutes} onChange={v => setG({ ...g, minutes: v })} />
+            <CalcInput label="Bocas usadas" value={g.burners} onChange={v => setG({ ...g, burners: v })} />
+            <CalcInput label="Unidades feitas de uma vez" value={g.units} onChange={v => setG({ ...g, units: v })} />
+            <small>Fórmula: (preço ÷ kg) × consumo × horas × bocas ÷ unidades</small>
+            <div className="cost-calc-result">
+              <strong>{money(gas)}</strong>
+              <button type="button" onClick={() => onGas(gas)}>
+                Usar este valor
+              </button>
+            </div>
+          </section>
+          <section>
+            <h3>Custo da hora de trabalho</h3>
+            <p>
+              Some o salário de quem prepara com os encargos (INSS, FGTS, férias, 13º e benefícios costumam somar de 60% a 80% do salário) e divida pelas horas
+              trabalhadas no mês (220 h numa jornada de 44 h por semana).
+            </p>
+            <CalcInput label="Salário mensal" suffix="R$" value={l.salary} onChange={v => setL({ ...l, salary: v })} />
+            <CalcInput label="Encargos e benefícios" suffix="%" value={l.charges} onChange={v => setL({ ...l, charges: v })} />
+            <CalcInput label="Horas trabalhadas no mês" suffix="h" value={l.hours} onChange={v => setL({ ...l, hours: v })} />
+            <CalcInput label="Pessoas no preparo" value={l.people} onChange={v => setL({ ...l, people: v })} />
+            <small>Fórmula: salário × (1 + encargos) ÷ horas × pessoas</small>
+            <div className="cost-calc-result">
+              <strong>{money(labor)}/h</strong>
+              <button type="button" onClick={() => onLabor(labor)}>
+                Usar este valor
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
   );
 }

@@ -922,3 +922,31 @@ html[data-theme='dark'] .rest-step-icon {
 html[data-theme='dark'] .rest-tour { color:#fff5ed; }
 html[data-theme='dark'] .rest-tour figure { background:#31202b; border-color:#57434d; color:#fff5ed; }
 @media (max-width:720px) { .rest-tour-grid { grid-template-columns:1fr; gap:18px; } }
+
+/* Novidades: custos, Financeiro, reservas e redes sociais */
+.rest-profit { width: 100%; padding-block: clamp(44px, 6vw, 88px); }
+.rest-profit-kicker { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #ffe6d4; color: #c2410c; font-size: 13px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+.rest-profit h2 { margin: 14px 0 0; font-size: clamp(28px, 3.8vw, 46px); line-height: 1.12; max-width: 26ch; }
+.rest-profit-lead { margin: 16px 0 30px; max-width: 70ch; font-size: 17px; line-height: 1.6; }
+.rest-profit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.rest-profit-grid article { display: grid; gap: 10px; align-content: start; padding: 26px; border-radius: 20px; background: #fff; border: 1px solid #eadbd1; box-shadow: 0 14px 32px rgba(63, 18, 41, 0.06); }
+.rest-profit-grid article > span { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, #f25c05, #ff9a3d); color: #fff; }
+.rest-profit-grid h3 { margin: 4px 0 0; font-size: 21px; }
+.rest-profit-grid p { margin: 0; line-height: 1.6; }
+.rest-profit-grid ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.rest-profit-grid li { position: relative; padding-left: 26px; font-weight: 700; font-size: 14.5px; }
+.rest-profit-grid li::before { content: '✓'; position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #e8f7ee; color: #17803d; font-size: 11px; font-weight: 900; }
+.rest-profit-proof { display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-top: 26px; padding: 24px 28px; border-radius: 20px; background: #3f1229; color: #fff5ed; }
+.rest-profit-proof strong { display: block; font-size: 18px; color: #ffb07a; }
+.rest-profit-proof p { margin: 6px 0 0; line-height: 1.55; max-width: 62ch; }
+.rest-profit-proof .rest-primary-pill { flex-shrink: 0; }
+html[data-theme='dark'] .rest-profit { color: #fff5ed; }
+html[data-theme='dark'] .rest-profit-grid article { background: #31202b; border-color: #57434d; box-shadow: none; }
+html[data-theme='dark'] .rest-profit-kicker { background: rgba(242, 92, 5, 0.2); color: #ffb07a; }
+html[data-theme='dark'] .rest-profit-grid li::before { background: rgba(22, 163, 74, 0.22); color: #6ee79c; }
+html[data-theme='dark'] .rest-profit-proof { background: #24131d; border: 1px solid #57434d; }
+@media (max-width: 760px) {
+  .rest-profit-grid { grid-template-columns: 1fr; gap: 16px; }
+  .rest-profit-grid article { padding: 20px; }
+  .rest-profit-proof { flex-direction: column; align-items: stretch; padding: 20px; }
+}
