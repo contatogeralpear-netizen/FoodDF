@@ -6725,3 +6725,163 @@ html[data-theme='dark'] .admin-pizza-size {
 .reservation-message-modal h2, .reservation-edit-modal h2 { margin: 0; padding-right: 40px; }
 .reservation-message-modal textarea { width: 100%; border: 1px solid var(--line, #e9dce5); border-radius: 12px; padding: 12px; font: inherit; line-height: 1.5; resize: vertical; }
 .reservation-message-modal .button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; text-decoration: none; }
+
+/* ===== Custos do ingrediente e do produto ===== */
+.admin-ingredient-cost { display: grid; gap: 4px; margin-top: 8px; }
+.admin-ingredient-cost small { color: var(--muted, #856b80); font-size: 11.5px; line-height: 1.35; }
+.admin-cost-card { display: grid; gap: 14px; margin-top: 22px; padding: 18px; border-radius: 16px; border: 1px solid #f0dccd; background: #fffaf5; }
+.admin-cost-card .admin-section-title { margin: 0; }
+.admin-cost-card > p { margin: -6px 0 0; }
+.admin-cost-private { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: #f2e8f7; color: #553754; font-size: 12px; font-weight: 800; }
+.admin-cost-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.admin-cost-summary > div, .admin-cost-result > div { display: grid; gap: 3px; align-content: start; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line, #e9dce5); }
+.admin-cost-summary span, .admin-cost-result span { color: var(--muted, #856b80); font-size: 12.5px; font-weight: 700; }
+.admin-cost-summary strong, .admin-cost-result strong { font-size: 19px; color: var(--plum, #38102f); }
+.admin-cost-summary small, .admin-cost-result small { color: var(--muted, #856b80); font-size: 11.5px; }
+.admin-cost-summary .is-total { background: #38102f; border-color: #38102f; }
+.admin-cost-summary .is-total span { color: #e9d6e5; }
+.admin-cost-summary .is-total strong { color: #fff; }
+.admin-cost-card small.is-warn { color: #b45309; font-weight: 700; }
+.admin-cost-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.admin-cost-result .text-button { justify-self: start; border: 0; background: none; padding: 0; color: #ff5900; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.admin-cost-result .is-good strong { color: #17803d; }
+.admin-cost-result .is-warn strong { color: #b45309; }
+.admin-cost-result .is-bad strong { color: #c81e1e; }
+
+/* ===== Financeiro ===== */
+.finance-panel { display: grid; gap: 16px; }
+.finance-filters { display: grid; gap: 12px; }
+.finance-filters-head { display: flex; align-items: center; justify-content: space-between; }
+.finance-filters-head h2, .finance-panel .admin-section-title h2 { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.finance-filter-fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.finance-filter-fields .field { display: grid; gap: 5px; min-width: 190px; font-size: 13px; font-weight: 700; }
+.finance-filter-fields .field input, .finance-filter-fields .field select { padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line, #e9dce5); background: #fff; color: inherit; font: inherit; font-weight: 600; }
+.finance-check { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 10px; font-weight: 700; cursor: pointer; }
+.finance-check input { width: 17px; height: 17px; accent-color: #ff5900; }
+.finance-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.finance-kpi { display: flex; gap: 12px; padding: 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line, #e9dce5); }
+.finance-kpi > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #fff1e6; color: #ff5900; flex-shrink: 0; }
+.finance-kpi p { margin: 0; color: var(--muted, #856b80); font-size: 13px; font-weight: 700; }
+.finance-kpi strong { display: block; font-size: 22px; color: var(--plum, #38102f); line-height: 1.25; }
+.finance-kpi small { color: var(--muted, #856b80); font-size: 11.5px; }
+.finance-kpi.is-good > span { background: #e8f7ee; color: #17803d; }
+.finance-kpi.is-good strong { color: #17803d; }
+.finance-kpi.is-warn > span { background: #fff3d6; color: #b45309; }
+.finance-kpi.is-bad > span { background: #fdecec; color: #c81e1e; }
+.finance-kpi.is-bad strong { color: #c81e1e; }
+.finance-warning { display: flex; gap: 10px; padding: 12px 16px; border-radius: 14px; background: #fff6ee; border: 1px solid #ffd9b8; color: #6b3a1c; }
+.finance-warning svg { flex-shrink: 0; color: #ff5900; margin-top: 2px; }
+.finance-warning p { margin: 0; line-height: 1.5; }
+.finance-warning .text-button { border: 0; background: none; padding: 0; color: #ff5900; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.finance-charts { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 1100px) { .finance-charts { grid-template-columns: 1fr; } }
+.finance-chart { position: relative; }
+.finance-chart svg { width: 100%; height: auto; display: block; }
+.finance-grid { stroke: #eee3ea; stroke-width: 1; }
+.finance-axis { fill: #8d7689; font-size: 11px; font-family: inherit; }
+.finance-bar-revenue { fill: #ff7a2f; }
+.finance-bar-cost { fill: #c7a9c0; }
+.finance-profit-line { fill: none; stroke: #17803d; stroke-width: 2.5; stroke-linejoin: round; }
+.finance-profit-dot { fill: #17803d; }
+.finance-tooltip { position: absolute; top: 6px; right: 6px; display: grid; gap: 1px; padding: 8px 12px; border-radius: 10px; background: #38102f; color: #fff; font-size: 12.5px; pointer-events: none; }
+.finance-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted, #856b80); }
+.finance-legend span::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.finance-legend .is-revenue::before { background: #ff7a2f; }
+.finance-legend .is-cost::before { background: #c7a9c0; }
+.finance-legend .is-profit::before { background: #17803d; height: 3px; vertical-align: 3px; }
+.finance-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.finance-bars li { display: grid; gap: 4px; }
+.finance-bars li > div { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.finance-bars i { display: block; height: 9px; border-radius: 99px; background: linear-gradient(90deg, #ff5900, #ffb800); }
+.finance-bars small { color: var(--muted, #856b80); font-size: 11.5px; }
+.finance-table-head { flex-wrap: wrap; gap: 10px; }
+.finance-table-wrap { overflow-x: auto; }
+.finance-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+.finance-table th, .finance-table td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--line, #e9dce5); white-space: nowrap; }
+.finance-table th:first-child { text-align: left; white-space: normal; }
+.finance-table thead th { color: var(--muted, #856b80); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+.finance-table tbody th { font-weight: 800; }
+.finance-table tfoot th, .finance-table tfoot td { font-weight: 900; border-bottom: 0; }
+.finance-table td.is-good { color: #17803d; font-weight: 800; }
+.finance-table td.is-bad { color: #c81e1e; font-weight: 800; }
+.finance-nocost { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 999px; background: #fff3d6; color: #9a6400; font-size: 11px; font-weight: 800; }
+.finance-margin { padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12.5px; }
+.finance-margin.is-good { background: #e8f7ee; color: #17803d; }
+.finance-margin.is-warn { background: #fff3d6; color: #9a6400; }
+.finance-margin.is-bad { background: #fdecec; color: #c81e1e; }
+.finance-note { margin: 10px 0 0; font-size: 12.5px; }
+
+/* ===== Modo escuro: Reservas, Redes sociais, plano Ilimitado, custos e Financeiro ===== */
+html[data-theme='dark'] .reservations-stats span,
+html[data-theme='dark'] .reservation-item,
+html[data-theme='dark'] .finance-kpi,
+html[data-theme='dark'] .admin-cost-summary > div,
+html[data-theme='dark'] .admin-cost-result > div { background: #1b131a; border-color: #342533; color: #cdb9c8; }
+html[data-theme='dark'] .reservations-stats b,
+html[data-theme='dark'] .reservation-item-title strong,
+html[data-theme='dark'] .finance-kpi strong,
+html[data-theme='dark'] .admin-cost-summary strong,
+html[data-theme='dark'] .admin-cost-result strong,
+html[data-theme='dark'] .premium-lock li,
+html[data-theme='dark'] .premium-lock h2 { color: #f6edf4; }
+html[data-theme='dark'] .reservations-stats .is-alert { background: linear-gradient(145deg, rgba(255, 105, 20, 0.16) 0%, #1b131a 100%); border-color: rgba(255, 138, 61, 0.42); }
+html[data-theme='dark'] .reservation-item-info p,
+html[data-theme='dark'] .reservation-item-info small,
+html[data-theme='dark'] .reservations-toggle small,
+html[data-theme='dark'] .admin-ingredient-cost small,
+html[data-theme='dark'] .admin-cost-summary span,
+html[data-theme='dark'] .admin-cost-result span,
+html[data-theme='dark'] .admin-cost-summary small,
+html[data-theme='dark'] .admin-cost-result small,
+html[data-theme='dark'] .finance-kpi p,
+html[data-theme='dark'] .finance-kpi small,
+html[data-theme='dark'] .finance-bars small,
+html[data-theme='dark'] .finance-legend { color: #b8a3b6; }
+html[data-theme='dark'] .reservation-item-when { background: rgba(255, 105, 20, 0.16); color: #ff9c66; }
+html[data-theme='dark'] .reservation-status.is-pending { background: rgba(255, 184, 0, 0.16); color: #ffc94d; }
+html[data-theme='dark'] .reservation-status.is-confirmed { background: rgba(22, 163, 74, 0.2); color: #6ee79c; }
+html[data-theme='dark'] .reservation-status.is-cancelled { background: #2e202d; color: #b8a3b6; }
+html[data-theme='dark'] .reservation-deadline.is-now { color: #ff9c66 !important; }
+html[data-theme='dark'] .reservations-tip,
+html[data-theme='dark'] .finance-warning { background: rgba(255, 105, 20, 0.1); border-color: rgba(255, 138, 61, 0.35); color: #ffd9bd; }
+html[data-theme='dark'] .reservations-notice { background: rgba(22, 163, 74, 0.18); color: #6ee79c; }
+html[data-theme='dark'] .reservations-search,
+html[data-theme='dark'] .finance-filter-fields .field input,
+html[data-theme='dark'] .finance-filter-fields .field select,
+html[data-theme='dark'] .reservations-settings .field input,
+html[data-theme='dark'] .reservations-settings .field textarea,
+html[data-theme='dark'] .reservation-edit-modal input,
+html[data-theme='dark'] .reservation-edit-modal select,
+html[data-theme='dark'] .reservation-edit-modal textarea,
+html[data-theme='dark'] .reservation-message-modal textarea,
+html[data-theme='dark'] .admin-social-field input { background: #241923; border-color: #463244; color: #fff; }
+html[data-theme='dark'] .reservations-search input { color: #fff; }
+html[data-theme='dark'] .reservations-placeholders code { background: #2e202d; color: #ffb07a; }
+html[data-theme='dark'] .reservation-message-modal,
+html[data-theme='dark'] .reservation-edit-modal { background: #1b131a; color: #f6edf4; }
+html[data-theme='dark'] .premium-lock { background: linear-gradient(160deg, #1b131a 55%, rgba(255, 105, 20, 0.14)); border-color: rgba(255, 138, 61, 0.42); }
+html[data-theme='dark'] .premium-lock-lead,
+html[data-theme='dark'] .premium-lock-cta small { color: #b8a3b6; }
+html[data-theme='dark'] .admin-cost-card { background: #171016; border-color: #342533; }
+html[data-theme='dark'] .admin-cost-private { background: #2e202d; color: #e9d6e5; }
+html[data-theme='dark'] .admin-cost-summary .is-total { background: #ff5900; border-color: #ff5900; }
+html[data-theme='dark'] .admin-cost-summary .is-total span { color: #ffe6d6; }
+html[data-theme='dark'] .admin-cost-result .is-good strong,
+html[data-theme='dark'] .finance-kpi.is-good strong,
+html[data-theme='dark'] .finance-table td.is-good { color: #6ee79c; }
+html[data-theme='dark'] .finance-kpi > span { background: rgba(255, 105, 20, 0.18); color: #ff9c66; }
+html[data-theme='dark'] .finance-kpi.is-good > span { background: rgba(22, 163, 74, 0.2); color: #6ee79c; }
+html[data-theme='dark'] .finance-kpi.is-warn > span { background: rgba(255, 184, 0, 0.16); color: #ffc94d; }
+html[data-theme='dark'] .finance-grid { stroke: #342533; }
+html[data-theme='dark'] .finance-axis { fill: #9e879c; }
+html[data-theme='dark'] .finance-bar-cost { fill: #7d5f78; }
+html[data-theme='dark'] .finance-profit-line { stroke: #6ee79c; }
+html[data-theme='dark'] .finance-profit-dot { fill: #6ee79c; }
+html[data-theme='dark'] .finance-legend .is-cost::before { background: #7d5f78; }
+html[data-theme='dark'] .finance-legend .is-profit::before { background: #6ee79c; }
+html[data-theme='dark'] .finance-table th,
+html[data-theme='dark'] .finance-table td { border-color: #342533; }
+html[data-theme='dark'] .finance-margin.is-good { background: rgba(22, 163, 74, 0.2); color: #6ee79c; }
+html[data-theme='dark'] .finance-margin.is-warn,
+html[data-theme='dark'] .finance-nocost { background: rgba(255, 184, 0, 0.16); color: #ffc94d; }
+html[data-theme='dark'] .finance-margin.is-bad { background: rgba(200, 30, 30, 0.2); color: #ff9b9b; }

@@ -39,6 +39,18 @@ import { FoodImage } from '../food-image';
 import { FacebookIcon, InstagramIcon, TikTokIcon } from '../social-card';
 import { PremiumLock, SOCIAL_LOCK } from './premium-lock';
 import { socialUrl } from '@/lib/reservations';
+import {
+  clampMoney,
+  COST_LIMITS,
+  emptyCosting,
+  ingredientCost,
+  pct,
+  productCost,
+  realMargin,
+  suggestedPrice,
+  type IngredientCosts,
+  type ProductCosting,
+} from '@/lib/costing';
 import { PromoHeroBanner } from '../promo-banner';
 import { Field, ImageUpload, IngredientImageUpload, MoneyField, Toggle } from './controls';
 import { INGREDIENT_LIMITS, newIngredient, type ProductIngredient } from '@/lib/ingredients';
@@ -882,6 +894,10 @@ export function ProductEditor({
   categories,
   save,
   busy,
+  costing = emptyCosting(),
+  onCostingChange = () => {},
+  ingCosts = {},
+  onIngCostChange = () => {},
 }: {
   value: AdminProduct;
   products: AdminProduct[];
@@ -890,6 +906,10 @@ export function ProductEditor({
   categories: Category[];
   save: () => void;
   busy: boolean;
+  costing?: ProductCosting;
+  onCostingChange?: (c: ProductCosting) => void;
+  ingCosts?: IngredientCosts;
+  onIngCostChange?: (nameKey: string, cost: number) => void;
 }) {
   const [linkCopied, setLinkCopied] = useState(false);
   const update = (key: keyof AdminProduct, value: unknown) =>
@@ -1145,6 +1165,14 @@ export function ProductEditor({
           </div>
         )}
 
+        <CostCard
+          product={p}
+          costing={costing}
+          onCostingChange={onCostingChange}
+          ingCosts={ingCosts}
+          onPrice={v => update('price', v)}
+        />
+
         <div className="admin-divider" />
         <div className="admin-section-title">
           <h2>Adicionais</h2>
@@ -1288,6 +1316,19 @@ export function ProductEditor({
                         ))}
                     </select>
                   </Field>
+                </div>
+                <div className="admin-ingredient-cost">
+                  <MoneyField
+                    label="Seu custo por unidade (R$)"
+                    value={ingredientCost(ingCosts, ing.name) || null}
+                    optional
+                    onChange={v => ing.name.trim() && onIngCostChange(ingredientNameKey(ing.name), clampMoney(v || 0))}
+                  />
+                  <small>
+                    {ing.name.trim()
+                      ? 'Quanto você paga por 1 unidade. Vale para todos os produtos com este ingrediente. Opcional.'
+                      : 'Dê um nome ao ingrediente para informar o custo.'}
+                  </small>
                 </div>
                 <label className="admin-ingredient-required">
                   <Toggle
@@ -1651,5 +1692,118 @@ function SocialEditor({
         </button>
       </div>
     </form>
+  );
+}
+
+/** Quadro "Custos e margem de lucro" do produto (nada obrigatório). */
+function CostCard({
+  product: p,
+  costing: c,
+  onCostingChange,
+  ingCosts,
+  onPrice,
+}: {
+  product: AdminProduct;
+  costing: ProductCosting;
+  onCostingChange: (c: ProductCosting) => void;
+  ingCosts: IngredientCosts;
+  onPrice: (v: number) => void;
+}) {
+  const set = (patch: Partial<ProductCosting>) => onCostingChange({ ...c, ...patch });
+  const cost = productCost(p.ingredients || [], c, ingCosts);
+  const price = p.promo_price ?? p.price;
+  const real = realMargin(price, cost.total);
+  const suggested = suggestedPrice(cost.total, c.margin);
+  const isPizza = Boolean(p.pizza);
+  const tone = !cost.total || !price ? '' : real.margin < 0 ? 'is-bad' : real.margin < 20 ? 'is-warn' : 'is-good';
+  return (
+    <section className="admin-cost-card" aria-labelledby="cost-card-title">
+      <div className="admin-section-title">
+        <h2 id="cost-card-title">Custos e margem de lucro</h2>
+        <span className="admin-cost-private">
+          <Lock size={13} /> Só você vê
+        </span>
+      </div>
+      <p className="admin-muted">
+        Preencha o que souber: nenhum campo é obrigatório. O custo dos ingredientes vem do campo &quot;Seu custo por unidade&quot; de cada ingrediente.
+      </p>
+
+      <div className="admin-fields three">
+        <MoneyField label="Embalagem (R$)" optional value={c.packaging || null} onChange={v => set({ packaging: clampMoney(v || 0) })} />
+        <MoneyField label="Energia por unidade (R$)" optional value={c.energy || null} onChange={v => set({ energy: clampMoney(v || 0) })} />
+        <MoneyField label="Gás por unidade (R$)" optional value={c.gas || null} onChange={v => set({ gas: clampMoney(v || 0) })} />
+        <Field label="Tempo de preparo (min)">
+          <input
+            inputMode="numeric"
+            placeholder="Opcional"
+            value={c.prep_minutes || ''}
+            onChange={e => set({ prep_minutes: Math.min(Number(e.target.value.replace(/\D/g, '')) || 0, COST_LIMITS.maxMinutes) })}
+          />
+        </Field>
+        <MoneyField label="Custo da hora de trabalho (R$)" optional value={c.labor_hour || null} onChange={v => set({ labor_hour: clampMoney(v || 0) })} />
+        <Field label="Margem de lucro desejada (%)">
+          <input
+            inputMode="decimal"
+            placeholder="Ex.: 40"
+            value={c.margin ?? ''}
+            onChange={e => {
+              const raw = e.target.value.replace(',', '.').replace(/[^\d.]/g, '');
+              set({ margin: raw === '' ? null : Math.min(Number(raw) || 0, COST_LIMITS.maxMargin) });
+            }}
+          />
+        </Field>
+      </div>
+
+      <div className="admin-cost-summary">
+        <div>
+          <span>Ingredientes</span>
+          <strong>{money(cost.ingredients)}</strong>
+          {cost.missing > 0 && <small className="is-warn">{cost.missing} sem custo informado</small>}
+        </div>
+        <div>
+          <span>Embalagem, energia e gás</span>
+          <strong>{money(cost.packaging + cost.energy + cost.gas)}</strong>
+        </div>
+        <div>
+          <span>Mão de obra</span>
+          <strong>{money(cost.labor)}</strong>
+          {c.prep_minutes > 0 && <small>{c.prep_minutes} min de preparo</small>}
+        </div>
+        <div className="is-total">
+          <span>Custo total por unidade</span>
+          <strong>{money(cost.total)}</strong>
+        </div>
+      </div>
+
+      <div className="admin-cost-result">
+        <div>
+          <span>Preço sugerido</span>
+          <strong>{suggested ? money(suggested) : '—'}</strong>
+          <small>{c.margin === null ? 'Informe a margem desejada' : `Para ${pct(c.margin)} de margem`}</small>
+          {suggested > 0 && !isPizza && suggested !== p.price && (
+            <button type="button" className="text-button" onClick={() => onPrice(suggested)}>
+              Usar este preço
+            </button>
+          )}
+        </div>
+        <div>
+          {isPizza ? (
+            <>
+              <span>Valor de venda</span>
+              <strong>{money(price)}</strong>
+              <small>Na pizza, o preço vem dos pedaços (menor tamanho)</small>
+            </>
+          ) : (
+            <MoneyField label="Valor de venda (R$)" value={p.price} onChange={v => onPrice(v || 0)} />
+          )}
+          {p.promo_price !== null && !isPizza && <small>Em promoção por {money(p.promo_price)}</small>}
+        </div>
+        <div className={tone}>
+          <span>Margem que você recebe</span>
+          <strong>{cost.total && price ? pct(real.margin) : '—'}</strong>
+          <small>{cost.total && price ? `Lucro de ${money(real.profit)} por unidade` : 'Informe os custos para calcular'}</small>
+        </div>
+      </div>
+    </section>
   );
 }
