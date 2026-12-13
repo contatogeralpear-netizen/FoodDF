@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Fraunces, Nunito_Sans } from 'next/font/google';
 import { siteOrigin, indexableRobots, defaultOgImage, siteName, twitterDefaults } from '@/lib/seo';
 import CookieConsent from '@/components/cookie-consent';
+import BackToTop from '@/components/back-to-top';
 import AdSenseLoader from '@/components/ads/adsense-loader';
 import GoogleAnalytics from '@/components/analytics/google-analytics';
 import { adsenseClient } from '@/lib/ads';
@@ -102,6 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="page-transition">
           {children}
         </div>
+        <BackToTop />
         <CookieConsent />
         <AdSenseLoader />
         <GoogleAnalytics />
