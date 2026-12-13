@@ -45,15 +45,32 @@ export async function POST(request: Request) {
     const key = process.env.OPENROUTER_API_KEY;
     if (!key) return jsonError('A integração com a IA aguarda configuração.', 503);
     if (!await rateLimit(request, 'assistente-' + manager.user.id, 4)) return jsonError('Aguarde um minuto antes de gerar outra sugestão.', 429);
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(30000),
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: process.env.OPENROUTER_MODEL || 'openrouter/free', max_tokens: 700, temperature: tarefa === 'gestao' ? 0.3 : 0.8,
-        messages: [{ role: 'system', content: base + ' Restaurante: ' + manager.restaurant.name + '. ' + instructions[tarefa] }, { role: 'user', content: contexto }] }),
+    const payload = (withReasoning: boolean) => JSON.stringify({
+      model: process.env.OPENROUTER_MODEL || 'openrouter/free',
+      // Modelos com raciocínio gastam tokens antes do texto; orçamento folgado e raciocínio curto e oculto.
+      max_tokens: 3000, ...(withReasoning ? { reasoning: { effort: 'low', exclude: true } } : {}),
+      temperature: tarefa === 'gestao' ? 0.3 : 0.8,
+      messages: [{ role: 'system', content: base + ' Restaurante: ' + manager.restaurant.name + '. ' + instructions[tarefa] }, { role: 'user', content: contexto }],
     });
-    if (!response.ok) return jsonError('O provedor de IA está indisponível. Tente mais tarde.', 503);
-    const content = (await response.json()).choices?.[0]?.message?.content;
-    if (typeof content !== 'string' || !content.trim()) return jsonError('A IA não retornou texto. Tente novamente.', 502);
-    return Response.json({ texto: content.trim() }, { headers: { 'Cache-Control': 'no-store' } });
+    let content = '';
+    let lastStatus = 0;
+    // O roteador gratuito pode escolher outro modelo a cada chamada: uma segunda tentativa resolve respostas vazias.
+    for (let attempt = 0; attempt < 2 && !content; attempt++) {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(25000),
+        headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+        // Se a primeira chamada for recusada (4xx), a segunda vai sem o parâmetro de raciocínio.
+        body: payload(!(attempt > 0 && lastStatus >= 400 && lastStatus < 500)),
+      });
+      lastStatus = response.status;
+      if (!response.ok) { console.error('assistente: OpenRouter respondeu', response.status); continue; }
+      const data = await response.json();
+      const choice = data.choices?.[0];
+      const raw = choice?.message?.content;
+      content = (typeof raw === 'string' ? raw : Array.isArray(raw) ? raw.map((part: { text?: unknown }) => typeof part?.text === 'string' ? part.text : '').join('') : '').trim();
+      if (!content) console.error('assistente: resposta vazia', { model: data.model, finish: choice?.finish_reason });
+    }
+    if (!content) return jsonError(lastStatus && lastStatus !== 200 ? 'O provedor de IA está indisponível. Tente mais tarde.' : 'A IA não retornou texto. Tente novamente.', lastStatus && lastStatus !== 200 ? 503 : 502);
+    return Response.json({ texto: content }, { headers: { 'Cache-Control': 'no-store' } });
   } catch { return jsonError('Não foi possível gerar a sugestão neste momento.', 503); }
 }
