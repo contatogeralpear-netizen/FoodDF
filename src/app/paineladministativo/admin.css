@@ -7035,3 +7035,11 @@ html[data-theme='dark'] .wa-admin .wa-day { background: #182229; color: #8696a0;
 html[data-theme='dark'] .wa-admin-confirm { background: rgba(180, 35, 24, .16); border-color: rgba(252, 165, 165, .25); }
 html[data-theme='dark'] .wa-admin-confirm p { color: #fca5a5; }
 html[data-theme='dark'] .wa-admin-settings li { background: #1b131a; border-color: #342533; }
+
+/* Excluir minha conta: campo de confirmação "EXCLUIR" */
+.admin-account-delete { margin-top: 18px; }
+.admin-account-delete-word { display: grid; gap: 6px; margin: 4px 0 2px; }
+.admin-account-delete-word span { font-size: 13px; font-weight: 600; }
+.admin-account-delete-word input { width: 100%; min-height: 44px; border: 1.5px solid #f5c2c7; border-radius: 12px; padding: 0 14px; font: inherit; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: #fff; color: #4a1640; }
+.admin-account-delete-word input:focus { outline: none; border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, .15); }
+html[data-theme='dark'] .admin-account-delete-word input { background: #1c131b; color: #f5e9f3; border-color: #6b2a35; }

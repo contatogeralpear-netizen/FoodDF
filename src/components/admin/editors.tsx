@@ -29,6 +29,7 @@ import {
   Store,
   Sun,
   Trash2,
+  UserX,
   Truck,
   X,
   Pizza,
@@ -285,6 +286,8 @@ export function RestaurantEditor({
   isNew,
   onDelete,
   deleting = false,
+  onDeleteAccount,
+  accountEmail = '',
   unlimited = false,
   onUpgrade = () => {},
 }: {
@@ -296,6 +299,8 @@ export function RestaurantEditor({
   isNew: boolean;
   onDelete?: () => Promise<void> | void;
   deleting?: boolean;
+  onDeleteAccount?: () => Promise<boolean> | boolean;
+  accountEmail?: string;
   unlimited?: boolean;
   onUpgrade?: () => void;
 }) {
@@ -303,6 +308,10 @@ export function RestaurantEditor({
   const [cepBusy, setCepBusy] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [confirmDeleteChecked, setConfirmDeleteChecked] = useState(false);
+  const [accountDeleteOpen, setAccountDeleteOpen] = useState(false);
+  const [accountDeleteChecked, setAccountDeleteChecked] = useState(false);
+  const [accountDeleteWord, setAccountDeleteWord] = useState('');
+  const accountDeleteReady = accountDeleteChecked && accountDeleteWord.trim().toUpperCase() === 'EXCLUIR';
   const update = (key: keyof AdminRestaurant, value: unknown) =>
     onChange(current => (current?.id === r.id ? { ...current, [key]: value } : current));
   const editorCities = getCitiesForState(r.state);
@@ -812,6 +821,36 @@ export function RestaurantEditor({
                 </button>
               </section>
             )}
+
+            {onDeleteAccount && (
+              <section className="admin-card admin-danger-zone admin-account-delete" aria-labelledby="delete-account-heading">
+                <div className="admin-danger-head">
+                  <span className="admin-danger-icon" aria-hidden="true">
+                    <UserX size={19} />
+                  </span>
+                  <div>
+                    <h3 id="delete-account-heading">Excluir minha conta</h3>
+                    <p>
+                      Apaga definitivamente a sua conta{accountEmail ? <> (<strong>{accountEmail}</strong>)</> : null}
+                      {isNew ? '' : ', o seu restaurante e todos os dados dele'} do banco de dados. Depois disso, você volta para a tela de login.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="admin-danger-btn"
+                  disabled={busy || deleting}
+                  onClick={() => {
+                    setAccountDeleteChecked(false);
+                    setAccountDeleteWord('');
+                    setAccountDeleteOpen(true);
+                  }}
+                >
+                  <UserX size={16} />
+                  Excluir minha conta permanentemente
+                </button>
+              </section>
+            )}
           </div>
         </form>
       )}
@@ -880,6 +919,92 @@ export function RestaurantEditor({
               >
                 <Trash2 size={16} />
                 {deleting ? 'Excluindo…' : 'Sim, excluir permanentemente'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {accountDeleteOpen && (
+        <div
+          className="admin-modal-backdrop"
+          onClick={() => {
+            if (!busy && !deleting) setAccountDeleteOpen(false);
+          }}
+        >
+          <section
+            className="admin-modal admin-danger-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-account-delete-title"
+            onClick={e => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="admin-modal-close"
+              aria-label="Fechar janela"
+              disabled={busy || deleting}
+              onClick={() => setAccountDeleteOpen(false)}
+            >
+              <X size={21} />
+            </button>
+            <div className="admin-danger-modal-badge" aria-hidden="true">
+              <UserX size={30} />
+            </div>
+            <h2 id="confirm-account-delete-title">Excluir sua conta permanentemente?</h2>
+            <div className="admin-danger-warning" role="alert">
+              <strong>Atenção: a conta será apagada permanentemente e será impossível recuperar.</strong>
+              <p>
+                Serão removidos de forma definitiva do banco de dados: o seu login
+                {accountEmail ? <> (<strong>{accountEmail}</strong>)</> : null}
+                {isNew
+                  ? '.'
+                  : <>, o restaurante <strong>{r.name || 'cadastrado'}</strong> e tudo ligado a ele: cardápio, pedidos, reservas, avaliações, conversas do WhatsApp, imagens e mensagens de suporte.</>}
+                {' '}Para usar o FOODDF de novo, será preciso criar uma conta nova.
+              </p>
+            </div>
+            <label className="admin-danger-check">
+              <input
+                type="checkbox"
+                checked={accountDeleteChecked}
+                disabled={busy || deleting}
+                onChange={e => setAccountDeleteChecked(e.target.checked)}
+              />
+              <span>Confirmo que entendo que a conta e todos os dados serão apagados e que é impossível recuperar.</span>
+            </label>
+            <label className="field admin-account-delete-word">
+              <span>
+                Digite <strong>EXCLUIR</strong> para confirmar
+              </span>
+              <input
+                value={accountDeleteWord}
+                disabled={busy || deleting}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="EXCLUIR"
+                onChange={e => setAccountDeleteWord(e.target.value)}
+              />
+            </label>
+            <div className="admin-danger-modal-actions">
+              <button
+                type="button"
+                className="button outline"
+                disabled={busy || deleting}
+                onClick={() => setAccountDeleteOpen(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="admin-danger-btn"
+                disabled={!accountDeleteReady || busy || deleting}
+                onClick={async () => {
+                  if (!onDeleteAccount || !accountDeleteReady) return;
+                  const ok = await onDeleteAccount();
+                  if (!ok) setAccountDeleteOpen(false);
+                }}
+              >
+                <UserX size={16} />
+                {deleting ? 'Excluindo…' : 'Sim, excluir minha conta'}
               </button>
             </div>
           </section>
