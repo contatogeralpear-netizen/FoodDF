@@ -1,63 +1,101 @@
-# FOODDF
+<p align="center">
+  <img src="public/images/home/fooddf-logo-hd.webp" alt="FOODDF" width="360">
+</p>
 
-Plataforma de restaurantes com seleção por estado e cidade, cardápio, carrinho e finalização pelo WhatsApp. Inclui painel administrativo individual para cada restaurante, baseado nas telas fornecidas.
+<h3 align="center">Seu cardápio digital, seus clientes, seu lucro.<br>Pedidos direto no WhatsApp, com comissão zero.</h3>
 
-## Desenvolvimento
+<p align="center">
+  <a href="https://fooddf.com.br/para-restaurantes"><strong>Cadastrar meu restaurante grátis</strong></a> ·
+  <a href="https://fooddf.com.br">Ver a plataforma</a> ·
+  <a href="https://fooddf.com.br/restaurantes/brasa-burger">Ver um cardápio de exemplo</a>
+</p>
 
-Requer Node.js 22 ou superior. Execute `npm ci`, copie `.env.example` para `.env.local` e configure o projeto Supabase. Inicie com `npm run dev`.
+---
 
-Sem configuração de banco, o catálogo usa o restaurante modelo local. Com Supabase, os restaurantes publicados e seus produtos são carregados do banco, respeitando as políticas RLS.
+## O que o FOODDF propõe
 
-## Painel administrativo
+Vender pelo delivery não deveria significar entregar parte de cada pedido para um intermediário. O **FOODDF** coloca o seu restaurante na internet com um **cardápio digital profissional**, e o cliente fecha o pedido **direto com você, pelo WhatsApp**.
 
-Acesse `/paineladministativo` — a grafia da rota segue a solicitação original. O acesso usa e-mail e senha, com criação de conta e recuperação por e-mail. Cada conta autorizada acessa somente os dados do estabelecimento vinculado; a autorização é aplicada no banco. A gestão geral possui uma área separada em `/adminmaster`.
+Não há comissão sobre as vendas nem taxa de adesão, e o pagamento não passa por nós. O dinheiro do pedido vai para o seu Pix, o seu caixa ou a sua maquininha. **100% do valor do pedido fica com você.**
 
-O painel permite selecionar ou cadastrar restaurantes, editar endereço e horários, publicar ou manter a loja em rascunho, gerenciar categorias e produtos, fotos, promoções e adicionais. Também configura Pix, dinheiro, cartão, entrega, retirada, taxa, pedido mínimo, bairros e WhatsApp. As alterações salvas alimentam o cardápio público. Os horários são informativos; a chave “Restaurante aberto” controla manualmente a abertura para novos pedidos.
+<p align="center">
+  <img src="public/images/para-restaurantes/telas/cardapio.webp" alt="Cardápio digital do FOODDF no celular" width="720">
+</p>
 
-Visitas e cliques no WhatsApp são contados por sessão/dia. Cliques não equivalem a pedidos confirmados. Novos restaurantes podem se cadastrar e usar os recursos padrão da plataforma gratuitamente; planos e serviços opcionais são apresentados no painel, sem cobrança automática.
+## Por que restaurantes escolhem o FOODDF
 
-O endereço de retorno de confirmação e recuperação configurado pelo aplicativo é `https://fooddf.vercel.app/`; esse endereço deve estar permitido no Supabase. A entrega de e-mails depende da configuração do serviço de autenticação.
+| | |
+| --- | --- |
+| 💸 **Comissão zero** | Você não divide o lucro de nenhum pedido. Em nenhum plano. |
+| 🆓 **Comece grátis** | Cadastro gratuito e cardápio com até 10 itens sem pagar nada, sem prazo para acabar. |
+| 💬 **Pedido pronto no WhatsApp** | O cliente monta o carrinho e você recebe a mensagem organizada com itens, adicionais, endereço, forma de pagamento e troco. Assim você evita idas e vindas e erros de anotação. |
+| ⚡ **Pix direto para você** | O pagamento cai na sua conta, sem esperar repasse de plataforma. |
+| 🔎 **Encontrado no Google** | Cada restaurante ganha uma página própria (`fooddf.com.br/restaurantes/sua-loja`), feita para aparecer nas buscas da sua cidade. |
+| 🔗 **Um link para tudo** | Coloque o mesmo link na bio do Instagram, no status do WhatsApp, no Google Maps e no QR Code da mesa ou da embalagem. |
+| 🧑‍🍳 **Você no controle** | Abra e feche a loja com um toque e defina horários, taxa de entrega, bairros atendidos, pedido mínimo, retirada e formas de pagamento. |
+| 📱 **Feito para o celular** | O cardápio é rápido e bonito no celular, onde estão os seus clientes. Não há aplicativo para baixar. |
 
-## Páginas públicas e busca
+## Tudo o que o seu restaurante precisa em um só painel
 
-Cada restaurante publicado e ativo possui uma página em `/restaurantes/slug`, com nome e cardápio no HTML inicial. Os endereços antigos `/?restaurante=slug` continuam funcionando, com indicação de não indexação para evitar cópias. As páginas de pedidos, o restaurante de demonstração e os painéis também não devem ser indexados.
+<p align="center">
+  <img src="public/images/para-restaurantes/telas/gestao.webp" alt="Painel de gestão do restaurante" width="720">
+</p>
 
-`/para-restaurantes` apresenta o serviço e direciona ao cadastro. `/cidades` organiza os municípios brasileiros por estado; páginas de localidades sem restaurantes reais permanecem fora do índice. O sitemap inclui páginas públicas relevantes e restaurantes reais publicados e ativos; rascunhos, bloqueados e demonstrações não entram. O sitemap único comporta até 44.398 restaurantes, além dos municípios e demais páginas; acima disso será necessário dividi-lo. `robots.txt` declara a política de agentes, e `llms.txt` é apenas um guia opcional, sem garantia de resultados em mecanismos de busca.
+- **Cardápio completo:** categorias, fotos, promoções, destaques e adicionais.
+- **Pizzaria de verdade:** tamanhos, meio a meio com vários sabores e bordas recheadas com preço próprio.
+- **Pedidos organizados:** acompanhe cada pedido do recebimento à entrega e receba avaliações dos clientes.
+- **Custo e margem de cada produto:** saiba quanto sobra de cada prato vendido, com calculadoras para formar o preço.
+- **Visitas e cliques:** veja quantas pessoas abriram o seu cardápio e chamaram no WhatsApp.
+- **Assistente de IA:** gere descrições de pratos que dão água na boca, textos de promoção e análises de custos.
+- **No plano Ilimitado:**
+  - **gestão financeira** com lucro líquido real;
+  - **reservas de mesa**;
+  - **chat com o cliente** dentro da plataforma.
 
-## Demonstração
+<p align="center">
+  <img src="public/images/para-restaurantes/telas/pizzaria.webp" alt="Montagem de pizza com sabores e bordas" width="360">
+  <img src="public/images/para-restaurantes/telas/pedidos.webp" alt="Gestão de pedidos" width="360">
+</p>
 
-Brasa Burger é um restaurante fictício em Brasília/DF, com cinco produtos. O botão de envio abre o WhatsApp configurado com uma mensagem explicitamente identificada como pedido fictício. O usuário confirma o envio no WhatsApp. Não há pagamento real, confirmação automática nem gravação de pedidos fictícios.
+## Planos simples, sem surpresa
 
-Quando a persistência de pedidos não está habilitada, inclusive na demonstração, o fluxo prepara o resumo e abre o WhatsApp diretamente. O comprovante selecionado fica apenas na memória da página; é necessário anexá-lo manualmente na conversa. O usuário confirma o envio. O carrinho é guardado no navegador sem os dados pessoais do cliente; as estatísticas usam um identificador aleatório de sessão.
-
-## Verificação
-
-- `npm run typecheck`
-- `npm run build`
-- `npm run test:e2e` com o servidor local aberto (instale o navegador com `npx playwright install chromium`).
-- `node --test tests/catalog-seo.integration.mjs`, após `npm run build`, para verificar o catálogo e o sitemap com um banco simulado isolado.
-- `node --test src/lib/server/order-validation.test.mjs` para validação de pedidos, quando disponível.
-
-Os testes de navegador cobrem desktop e celular, filtros, busca, persistência do carrinho, entrega/retirada, troco, Pix demonstrativo, comprovante e conteúdo/destino do link WhatsApp. Não enviam mensagens.
-
-Os testes do painel em `tests/admin-flow.spec.ts` usam respostas de API isoladas para verificar formulários, imagens, adicionais, categorias, configurações, cadastro individual e ausência de seletor de outras lojas, planos e bloqueio de contas sem autorização. Não substituem o teste de autenticação por e-mail. `tests/admin-security.sql` verifica CRUD e políticas de acesso no Supabase dentro de uma transação integralmente revertida.
-
-## Implantação
-
-Next.js App Router + TypeScript, GitHub, Vercel e Supabase. As variáveis são descritas em `.env.example`. Chaves secretas nunca devem ser expostas em `NEXT_PUBLIC_*` nem versionadas.
-
-Consulte [docs/BACKEND.md](docs/BACKEND.md) para estrutura do banco, endpoints e requisitos para ativar a persistência de pedidos e comprovantes. Esta implantação mantém `FOODDF_ACCEPT_ORDERS=false` e não configura chave secreta de servidor; o encaminhamento direto pelo WhatsApp funciona independentemente dessa persistência.
-
-As imagens originais fornecidas foram reutilizadas com recortes por viewport SVG, preservando os arquivos de referência. Fotos enviadas no painel usam o bucket público `restaurant-images`, com JPG, PNG ou WebP de até 5 MB.
-
-## Assistente do restaurante e integração MCP
-
-No painel, o proprietário pode gerar descrições, campanhas e análises a partir das informações que digitar. Configure `OPENROUTER_API_KEY` nas variáveis privadas do servidor. `OPENROUTER_MODEL` permite escolher o modelo, com `openrouter/free` como padrão. A chave só é lida pela rota autenticada. Após atualizar as variáveis, reinicie o servidor ou gere um novo deployment.
-
-Clientes MCP podem usar Streamable HTTP com respostas JSON em `/mcp`, versão de protocolo `2025-06-18`. Para desenvolvimento, a URL é `http://localhost:3000/mcp`. As ferramentas públicas são independentes da OpenRouter.
-
-| Ferramenta | Argumentos | Resultado |
+| Plano | Itens no cardápio | Mensalidade |
 | --- | --- | --- |
-| buscar_restaurantes | uf e cidade | Até 25 estabelecimentos reais ativos e publicados |
-| consultar_cardapio | slug e offset opcional | Até 40 produtos, preços em BRL e link da loja |
-| consultar_planos | Nenhum | Limites e mensalidades do Food DF |
+| **Padrão** | até 10 | **Grátis** |
+| **Até 20 itens** | até 20 | R$ 19,90 |
+| **Até 50 itens** | até 50 | R$ 49,90 |
+| **Ilimitado** | sem limite, com financeiro, reservas e chat | R$ 119,90 |
+
+**Todos os planos têm comissão zero.** A assinatura é mensal no cartão pelo Mercado Pago, e você pode cancelar quando quiser direto no painel.
+
+**Quer ajuda para começar?** Contrate serviços avulsos, com pagamento único:
+
+| Serviço | Valor |
+| --- | --- |
+| Criação de imagens do cardápio | R$ 74,90 |
+| Configuração completa do restaurante | R$ 149,90 |
+| Destaque do restaurante na plataforma | R$ 49,90 |
+
+## Comece em três passos
+
+1. **Crie sua conta grátis** em [fooddf.com.br/para-restaurantes](https://fooddf.com.br/para-restaurantes).
+2. **Cadastre o restaurante e os pratos**: nome, endereço, WhatsApp, horários e cardápio.
+3. **Compartilhe o seu link** e comece a receber pedidos no WhatsApp ainda hoje.
+
+<p align="center">
+  <img src="public/images/para-restaurantes/telas/compartilhar.webp" alt="Compartilhando o link do cardápio" width="720">
+</p>
+
+## Para quem é
+
+O FOODDF é para hamburguerias, pizzarias, lanchonetes, marmitarias, açaíterias, confeitarias, padarias, cafeterias e qualquer negócio de comida que queira vender mais **sem depender de marketplace**. A plataforma começou em **Brasília e no Distrito Federal** e está aberta a restaurantes de todo o Brasil.
+
+## Fale com a gente
+
+- Site: [fooddf.com.br](https://fooddf.com.br)
+- Contato: [fooddf.com.br/contato](https://fooddf.com.br/contato)
+- E-mail: emcontatocomsuporte@gmail.com
+
+---
+
+<sub>Desenvolvedores: a documentação técnica (instalação, testes, implantação, banco de dados e integração MCP) está em [docs/DESENVOLVIMENTO.md](docs/DESENVOLVIMENTO.md) e [docs/BACKEND.md](docs/BACKEND.md).</sub>
