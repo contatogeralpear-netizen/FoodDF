@@ -18,7 +18,7 @@ import { FoodImage } from './food-image';
 import { PromoHeroBanner } from './promo-banner';
 import TrackOrder from './track-order';
 import { getCitiesForState } from '@/lib/locations';
-import { demoProducts, formatPhone, isOpenNowByHours, money, pixPayload, restaurantPath, states, type Customer, type Product, type PublicCatalog, type Restaurant } from '@/lib/domain';
+import { demoProducts, formatPhone, isOpenNowByHours, money, pixPayload, restaurantCoverKind, restaurantLogoKind, restaurantPath, states, type Customer, type Product, type PublicCatalog, type Restaurant } from '@/lib/domain';
 import { DEFAULT_CRAVINGS_CATEGORIES, DEFAULT_HOME_HERO_BANNER, FAVORITE_GOOGLE_URL, getRestaurantFavoriteGoogleUrl, type CravingCategoryItem, type SiteBannerItem } from '@/lib/vitrine';
 
 function SparkBurst() {
@@ -463,7 +463,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
       </div> : step === 'menu' ? <div key={`menu-${restaurant.id}`} className="step-transition store-redesign-page">
         <header className="store-top-header">
           <div className="store-top-logo">
-            <FoodImage kind={restaurant.logo || 'logo'} label={restaurant.name} />
+            <FoodImage kind={restaurantLogoKind(restaurant.logo, restaurant.id)} label={restaurant.name} />
           </div>
           <div className="store-top-info">
             <h1 ref={heading} tabIndex={-1}>{restaurant.name}</h1>
@@ -566,7 +566,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
               </h2>
               <p>{restaurant.description || 'Ingredientes de verdade. Sabor de sobra.'}</p>
             </div>
-            <FoodImage kind={restaurant.cover || 'hero'} label={restaurant.name} />
+            <FoodImage kind={restaurantCoverKind(restaurant.cover, restaurant.id)} label={restaurant.name} />
           </section>
         )}
 
@@ -769,7 +769,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
     {pizzaProduct && <PizzaModal key={pizzaProduct.id} product={pizzaProduct} products={products} onClose={() => setPizzaProduct(null)} onAdd={key => { quantity(key, 1); setPizzaProduct(null); setToast('Pizza adicionada à sacola.') }} />}
     {ingredientProduct && <IngredientsModal key={ingredientProduct.id} product={ingredientProduct} onClose={() => setIngredientProduct(null)} onAdd={key => { quantity(key, 1); setIngredientProduct(null); setToast('Produto adicionado à sacola.') }} />}
     {tracking && <TrackOrder initialReference={orderReference} onClose={() => setTracking(false)} onReviewed={() => { if (restaurant?.slug) fetch(`/api/catalog?restaurant=${encodeURIComponent(restaurant.slug)}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d?.restaurant && Array.isArray(d.products)) { setRestaurant(d.restaurant); setProducts(d.products); } }).catch(() => {}); }} />}
-    {shareOpen && restaurant && <div className="modal-backdrop" onClick={() => setShareOpen(false)}><section className="modal share-modal" role="dialog" aria-modal="true" aria-labelledby="share-title" onClick={e => e.stopPropagation()}><button autoFocus className="modal-close icon-button" onClick={() => setShareOpen(false)} aria-label="Fechar compartilhamento"><X /></button><div className="share-preview-card"><div className="share-logo-1x1-wrapper"><FoodImage kind={restaurant.logo || "logo"} label={restaurant.name} /></div><span className="share-badge-1x1">Imagem de divulgação (1:1)</span><h2 id="share-title">Compartilhar {restaurant.name}</h2><p>Envie o cardápio para amigos ou divulgue nas suas redes sociais.</p></div><div className="share-link-box"><input readOnly value={typeof window !== 'undefined' ? `${window.location.origin}${restaurantPath(restaurant.slug)}` : `https://fooddf.vercel.app${restaurantPath(restaurant.slug)}`} /><button type="button" className="button outline small" onClick={async () => { const u = typeof window !== 'undefined' ? `${window.location.origin}${restaurantPath(restaurant.slug)}` : `https://fooddf.vercel.app${restaurantPath(restaurant.slug)}`; try { await navigator.clipboard.writeText(u); setToast('Link copiado!'); } catch { } }}><Copy size={15} />Copiar</button></div><div className="share-actions-grid"><a href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Confira o cardápio de ${restaurant.name} no FOODDF:\n${typeof window !== 'undefined' ? window.location.origin : 'https://fooddf.vercel.app'}${restaurantPath(restaurant.slug)}`)}`} target="_blank" rel="noopener noreferrer" className="button whatsapp wide"><MessageCircle size={20} />Compartilhar no WhatsApp</a><a href={`/api/og/restaurant?slug=${encodeURIComponent(restaurant.slug)}`} target="_blank" rel="noopener noreferrer" className="button outline wide"><Share2 size={16} />Ver imagem 1:1 de divulgação</a></div></section></div>}
+    {shareOpen && restaurant && <div className="modal-backdrop" onClick={() => setShareOpen(false)}><section className="modal share-modal" role="dialog" aria-modal="true" aria-labelledby="share-title" onClick={e => e.stopPropagation()}><button autoFocus className="modal-close icon-button" onClick={() => setShareOpen(false)} aria-label="Fechar compartilhamento"><X /></button><div className="share-preview-card"><div className="share-logo-1x1-wrapper"><FoodImage kind={restaurantLogoKind(restaurant.logo, restaurant.id)} label={restaurant.name} /></div><span className="share-badge-1x1">Imagem de divulgação (1:1)</span><h2 id="share-title">Compartilhar {restaurant.name}</h2><p>Envie o cardápio para amigos ou divulgue nas suas redes sociais.</p></div><div className="share-link-box"><input readOnly value={typeof window !== 'undefined' ? `${window.location.origin}${restaurantPath(restaurant.slug)}` : `https://fooddf.vercel.app${restaurantPath(restaurant.slug)}`} /><button type="button" className="button outline small" onClick={async () => { const u = typeof window !== 'undefined' ? `${window.location.origin}${restaurantPath(restaurant.slug)}` : `https://fooddf.vercel.app${restaurantPath(restaurant.slug)}`; try { await navigator.clipboard.writeText(u); setToast('Link copiado!'); } catch { } }}><Copy size={15} />Copiar</button></div><div className="share-actions-grid"><a href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Confira o cardápio de ${restaurant.name} no FOODDF:\n${typeof window !== 'undefined' ? window.location.origin : 'https://fooddf.vercel.app'}${restaurantPath(restaurant.slug)}`)}`} target="_blank" rel="noopener noreferrer" className="button whatsapp wide"><MessageCircle size={20} />Compartilhar no WhatsApp</a><a href={`/api/og/restaurant?slug=${encodeURIComponent(restaurant.slug)}`} target="_blank" rel="noopener noreferrer" className="button outline wide"><Share2 size={16} />Ver imagem 1:1 de divulgação</a></div></section></div>}
     {toast && <div className="toast" role="status"><CheckCircle2 size={19} />{toast}</div>}
   </div>;
 }

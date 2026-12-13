@@ -35,7 +35,7 @@ import {
   Calculator,
 } from 'lucide-react';
 import { formatContactPhone, type AdminProduct, type AdminRestaurant, type Category, type Hours } from '@/lib/admin';
-import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, states } from '@/lib/domain';
+import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, restaurantCoverKind, restaurantLogoKind, states } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
 import { FoodImage } from '../food-image';
 import { FacebookIcon, InstagramIcon, TikTokIcon } from '../social-card';
@@ -679,7 +679,7 @@ export function RestaurantEditor({
                 <div className="admin-phone-screen-body">
                   <div className="admin-phone-store-top">
                     <div className="admin-phone-logo-box">
-                      <FoodImage kind={r.logo_url || 'logo'} label="Logo do restaurante" />
+                      <FoodImage kind={restaurantLogoKind(r.logo_url, r.id)} label="Logo do restaurante" />
                     </div>
                     <div className="admin-phone-store-info">
                       <h3>{r.name || 'Seu restaurante'}</h3>
@@ -750,7 +750,7 @@ export function RestaurantEditor({
                   ) : (
                     <div className="admin-phone-hero">
                       <div className="admin-phone-hero-photo">
-                        <FoodImage kind={r.cover_url || 'hero'} label="Capa do restaurante" />
+                        <FoodImage kind={restaurantCoverKind(r.cover_url, r.id)} label="Capa do restaurante" />
                       </div>
                       <div className="admin-phone-hero-copy">
                         <span>FOME DE COISA BOA?</span>

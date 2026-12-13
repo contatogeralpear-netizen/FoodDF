@@ -166,3 +166,10 @@ export function isOpenNowByHours(
  // Fechamento após a meia-noite (ex.: 18:00 até 02:00)
  return nowMinutes >= openMin;
 }
+
+/** Cardápio de exemplo: só ele usa a arte de exemplo quando não tem logo ou capa enviados. */
+export const DEMO_RESTAURANT_ID = 'brasa-burger';
+/** Logo a exibir: o enviado pelo restaurante ou a arte "Seu novo visual aqui". */
+export const restaurantLogoKind = (logo: string | null | undefined, id?: string | null) => logo || (id === DEMO_RESTAURANT_ID ? 'logo' : 'placeholder-logo');
+/** Capa a exibir: a enviada pelo restaurante ou a arte "Seu novo visual aqui". */
+export const restaurantCoverKind = (cover: string | null | undefined, id?: string | null) => cover || (id === DEMO_RESTAURANT_ID ? 'hero' : 'placeholder-cover');
