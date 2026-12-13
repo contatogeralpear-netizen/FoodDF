@@ -21,6 +21,13 @@ const products = [
   { id: 'item-one', restaurant_id: 'one', active: true, name: 'Pizza de teste', description: 'Pizza da loja ativa', price: 2000, category: 'Pizzas', image: 'burger', image_url: null, promo_price: null, featured: false, serves: 1, extras: [] },
 ];
 
+const marketIndex = {
+  gerado_em: '2026-12-13T12:00:00Z', minimo_restaurantes: 5, restaurantes_ativos: 12,
+  hamburguer: [{ uf: 'DF', restaurantes: 6, itens: 31, media: 3290, mediana: 3190, faixa_de: 2790, faixa_ate: 3690 }],
+  pizza_grande: [{ uf: 'DF', cidade: null, restaurantes: 5, media: 6490, mediana: 6290, faixa_de: 5590, faixa_ate: 6990 }],
+  categorias: { periodo_de: '2026-11-13', periodo_ate: '2026-12-12', itens: [] },
+};
+
 function listen(server) {
   return new Promise(resolveListen => server.listen(0, '127.0.0.1', () => resolveListen(server.address().port)));
 }
@@ -45,6 +52,10 @@ test('páginas e sitemap expõem apenas lojas públicas; falhas não viram loja 
       const limit = Number(url.searchParams.get('limit') || rows.length);
       rows = rows.slice(offset, offset + limit);
       response.end(JSON.stringify(rows));
+      return;
+    }
+    if (url.pathname === '/rest/v1/rpc/market_index') {
+      response.end(JSON.stringify(marketIndex));
       return;
     }
     if (url.pathname === '/rest/v1/products') {
@@ -84,7 +95,7 @@ test('páginas e sitemap expõem apenas lojas públicas; falhas não viram loja 
   });
   const rpc = async (method, params) => (await post('/mcp', { jsonrpc: '2.0', id: 1, method, params })).json();
   assert.equal((await rpc('initialize', {})).result.serverInfo.name, 'fooddf');
-  assert.equal((await rpc('tools/list', {})).result.tools.length, 3);
+  assert.equal((await rpc('tools/list', {})).result.tools.length, 4);
   const call = (name, args) => rpc('tools/call', { name, arguments: args });
   const plans = JSON.parse((await call('consultar_planos', {})).result.content[0].text);
   assert.deepEqual(plans.planos.map(p => p.mensalidade), [0, 19.9, 49.9, 119.9]);
@@ -94,6 +105,17 @@ test('páginas e sitemap expõem apenas lojas públicas; falhas não viram loja 
   assert.equal(menu.itens[0].preco, 20);
   assert.equal((await call('consultar_cardapio', { slug: 'loja-modelo' })).result.isError, true);
   assert.equal((await call('consultar_cardapio', { slug: 'loja-ativa', offset: -1 })).error.code, -32602);
+  const indexTool = JSON.parse((await call('consultar_indice', {})).result.content[0].text);
+  assert.equal(indexTool.hamburguer[0].mediana, 3190);
+
+  const indexPage = await (await fetch(`${base}/indice`)).text();
+  assert.match(indexPage, /R\$\s*31,90/);
+  assert.match(indexPage, /Em coleta/);
+  assert.doesNotMatch(indexPage, /noindex/);
+  const csv = await (await fetch(`${base}/indice/dados.csv`)).text();
+  assert.match(csv, /preco_hamburguer,DF,,,6,32\.90,31\.90,27\.90,36\.90/);
+  assert.equal((await (await fetch(`${base}/indice/dados.json`)).json()).pizza_grande[0].mediana, 6290);
+  assert.match(await (await fetch(`${base}/sitemap.xml`)).text(), /\/indice</);
   assert.equal((await post('/api/assistente', { restaurantId: '630cd918-a62a-4d68-9029-4f70795df1ba', tarefa: 'gestao', contexto: 'Dados de teste' })).status, 401);
 
   const home = await (await fetch(`${base}/`)).text();

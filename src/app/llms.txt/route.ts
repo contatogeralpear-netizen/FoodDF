@@ -15,6 +15,7 @@ export function GET() {
 
 ## Integrações
 
+- [Índice FOODDF](${siteOrigin}/indice): preço do hambúrguer, da pizza grande por região e categorias mais procuradas, agregados e anonimizados. Dados em ${siteOrigin}/indice/dados.csv e ${siteOrigin}/indice/dados.json.
 - Servidor MCP de consulta pública (Streamable HTTP): ${siteOrigin}/mcp
 - Gestão de custos, margem, reservas e atendimento: ${siteOrigin}/para-restaurantes
 

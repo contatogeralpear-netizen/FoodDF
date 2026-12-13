@@ -4,15 +4,18 @@ import { database, hasDatabase } from '@/lib/server/supabase';
 import { MASTER_PLAN_OPTIONS, restaurantPath } from '@/lib/domain';
 import { siteOrigin } from '@/lib/seo';
 import { checkOrigin } from '@/lib/server/http';
+import { getMarketIndex } from '@/lib/server/market-index';
 
 const version = '2025-06-18';
 const search = z.object({ uf: z.string().regex(/^[A-Za-z]{2}$/), cidade: z.string().trim().min(1).max(100) }).strict();
 const menu = z.object({ slug: z.string().regex(/^[a-z0-9-]{1,100}$/), offset: z.number().int().min(0).max(100000).optional() }).strict();
 const plans = z.object({}).strict();
+const marketIndex = z.object({}).strict();
 const tools = [
   { name: 'buscar_restaurantes', description: 'Lista até 25 restaurantes publicados em uma cidade e UF. Use o nome completo da cidade.', schema: search },
   { name: 'consultar_cardapio', description: 'Consulta até 40 itens públicos por vez, com preço em reais e link do restaurante. Para pizzas, o preço é inicial.', schema: menu },
   { name: 'consultar_planos', description: 'Consulta limites de itens e preços mensais em reais do Food DF.', schema: plans },
+  { name: 'consultar_indice', description: 'Índice FOODDF: preço mediano do hambúrguer por UF, da pizza grande por região e categorias mais procuradas. Dados agregados e anonimizados, com mínimo de restaurantes por número; preços em centavos de real.', schema: marketIndex },
 ];
 const rpc = z.object({ jsonrpc: z.literal('2.0'), id: z.union([z.string(), z.number().int()]).optional(), method: z.string(), params: z.record(z.string(), z.unknown()).optional() });
 const resultText = (data: unknown) => ({ content: [{ type: 'text', text: JSON.stringify(data) }] });
@@ -44,6 +47,11 @@ export async function POST(request: Request) {
   if (!tool || !tool.schema.safeParse(args).success) return failure(id, -32602, 'Ferramenta ou argumentos inválidos.');
   try {
     if (tool.name === 'consultar_planos') return reply(resultText({ moeda: 'BRL', planos: MASTER_PLAN_OPTIONS.map(p => ({ nome: p.shortLabel, mensalidade: p.monthlyPrice })), url: siteOrigin + '/para-restaurantes' }));
+    if (tool.name === 'consultar_indice') {
+      const index = await getMarketIndex();
+      if (!index) throw new Error('Índice indisponível');
+      return reply(resultText({ fonte: 'Índice FOODDF', url: siteOrigin + '/indice', unidade_precos: 'centavos de real (BRL)', ...index }));
+    }
     if (!hasDatabase()) throw new Error('Catálogo indisponível');
     if (tool.name === 'buscar_restaurantes') {
       const { uf, cidade } = search.parse(args);

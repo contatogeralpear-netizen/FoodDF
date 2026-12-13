@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { restaurantPath } from '@/lib/domain';
 import { getIndexableRestaurants } from '@/lib/server/catalog';
+import { getMarketIndex, indexIsPublic } from '@/lib/server/market-index';
 import { siteOrigin } from '@/lib/seo';
 import { GUIDES, guidePath } from '@/lib/guides';
 import { allMunicipalities, cityPath, getState, locationSlug, statePath } from '@/lib/locations';
@@ -8,7 +9,7 @@ import { allMunicipalities, cityPath, getState, locationSlug, statePath } from '
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const restaurants = await getIndexableRestaurants();
+  const [restaurants, marketIndex] = await Promise.all([getIndexableRestaurants(), getMarketIndex()]);
   const locations = new Set(restaurants.map(r => `${r.state.toUpperCase()}:${locationSlug(r.city)}`));
   const cities = allMunicipalities.filter(c => locations.has(`${c.state}:${locationSlug(c.name)}`));
   const states = new Set(cities.map(c => c.state));
@@ -109,5 +110,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...restaurantRoutes, ...stateRoutes, ...cityRoutes];
+  // O Índice FOODDF só entra quando a maior parte dos indicadores já tem dados reais.
+  const indexRoutes: MetadataRoute.Sitemap = indexIsPublic(marketIndex)
+    ? [{ url: `${siteOrigin}/indice`, lastModified: new Date(marketIndex.gerado_em), changeFrequency: 'weekly', priority: 0.8 }]
+    : [];
+
+  return [...staticRoutes, ...indexRoutes, ...restaurantRoutes, ...stateRoutes, ...cityRoutes];
 }

@@ -61,3 +61,10 @@ Clientes MCP podem usar Streamable HTTP com respostas JSON em `/mcp`, versão de
 | buscar_restaurantes | uf e cidade | Até 25 estabelecimentos reais ativos e publicados |
 | consultar_cardapio | slug e offset opcional | Até 40 produtos, preços em BRL e link da loja |
 | consultar_planos | Nenhum | Limites e mensalidades do Food DF |
+| consultar_indice | Nenhum | Índice FOODDF agregado (preços em centavos) |
+
+## Índice FOODDF
+
+`/indice` mostra indicadores agregados e anonimizados, calculados pela função `public.market_index()` (migração `20261213180000_market_index.sql`): preço do hambúrguer por UF, preço da pizza grande (tamanho G) por UF e cidade e participação das categorias nas visitas dos últimos 30 dias. Cada número exige pelo menos 5 restaurantes reais publicados; cada restaurante pesa igual (mediana da loja, depois estatística entre lojas); nas categorias, nenhuma loja pode ter mais da metade das visitas. A função guarda um retrato por mês em `fooddf_private.market_snapshots`, e o gatilho em `ingredient_costs` grava `fooddf_private.ingredient_cost_history` para a futura série de custos.
+
+A página fica com `noindex` e fora do sitemap até que 2 dos 3 indicadores tenham dados. Downloads: `/indice/dados.csv` e `/indice/dados.json`.
