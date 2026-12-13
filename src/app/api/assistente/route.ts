@@ -3,7 +3,7 @@ import { checkOrigin, jsonError, rateLimit } from '@/lib/server/http';
 import { restaurantManagerFromRequest } from '@/lib/server/restaurant-auth';
 import { readJson } from '@/lib/server/billing';
 
-const input = z.object({ restaurantId: z.string().uuid(), tarefa: z.enum(['descricao', 'promocao', 'gestao']), contexto: z.string().trim().min(5).max(1600) });
+const input = z.object({ restaurantId: z.string().regex(/^[a-z0-9-]{1,80}$/), tarefa: z.enum(['descricao', 'promocao', 'gestao']), contexto: z.string().trim().min(5).max(1600) });
 const instructions = {
   descricao: 'Redija uma descrição curta de cardápio. Use apenas os ingredientes e características informados.',
   promocao: 'Crie uma campanha curta para WhatsApp com chamada para ação. Use somente preços e condições fornecidos.',
