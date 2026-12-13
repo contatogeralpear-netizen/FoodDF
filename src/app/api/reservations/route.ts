@@ -53,10 +53,25 @@ export async function POST(request: Request) {
       p_notes: r.notes,
     });
     if (error || !data) throw new Error('Reservation insert failed');
-    const result = data as { id?: string; error?: string; status_code?: number };
-    if (result.error) return jsonError(result.error, result.status_code || 409);
+    const result = data as { id?: string; error?: string; status_code?: number; code?: string };
+    if (result.error)
+      return Response.json({ error: result.error, code: result.code }, { status: result.status_code || 409, headers: { 'Cache-Control': 'no-store' } });
     return Response.json({ id: result.id }, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
     return jsonError('Não foi possível registrar a reserva. Tente novamente.', 503);
+  }
+}
+
+/** Vagas ocupadas e trava das reservas, para o popup do cardápio. */
+export async function GET(request: Request) {
+  const id = new URL(request.url).searchParams.get('restaurantId') || '';
+  if (!/^[a-z0-9-]{1,80}$/.test(id)) return jsonError('Restaurante inválido.');
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  try {
+    const { data, error } = await database().rpc('fooddf_reservation_availability', { rid: id, p_from: today, p_days: 31 });
+    if (error || !data) throw new Error('Availability failed');
+    return Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
+  } catch {
+    return jsonError('Não foi possível consultar as vagas. Tente novamente.', 503);
   }
 }

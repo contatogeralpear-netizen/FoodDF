@@ -1,9 +1,19 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, CalendarCheck, CalendarDays, CheckCircle2, Clock, Info, Minus, PartyPopper, Phone, Plus, Users, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, CalendarCheck, CalendarDays, CalendarX2, CheckCircle2, Clock, Info, Lock, Minus, PartyPopper, Phone, Plus, Users, X } from 'lucide-react';
 import type { Restaurant } from '@/lib/domain';
-import { formatReservationDate, OCCASIONS, partyLabel, reservationDays, reservationTimes } from '@/lib/reservations';
+import {
+  formatReservationDate,
+  OCCASIONS,
+  partyLabel,
+  remainingSpots,
+  reservationDays,
+  reservationTimes,
+  RESERVATIONS_FULL_MESSAGE,
+  RESERVATIONS_PAUSED_MESSAGE,
+  type ReservationAvailability,
+} from '@/lib/reservations';
 
 type Step = 'when' | 'details' | 'done';
 
@@ -23,6 +33,49 @@ export function ReservationModal({ restaurant, onClose }: { restaurant: Restaura
   const [error, setError] = useState('');
   const requestId = useRef<string | null>(null);
   const times = useMemo(() => reservationTimes(restaurant.openingHours, date), [restaurant.openingHours, date]);
+  const [av, setAv] = useState<ReservationAvailability | null>(null);
+  const [fullNotice, setFullNotice] = useState('');
+  const paused = av ? av.paused || !av.enabled : Boolean(restaurant.reservationsPaused);
+
+  const loadAvailability = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/reservations?restaurantId=${encodeURIComponent(restaurant.id)}`, { cache: 'no-store' });
+      if (res.ok) setAv((await res.json()) as ReservationAvailability);
+    } catch {}
+  }, [restaurant.id]);
+
+  useEffect(() => {
+    void loadAvailability();
+  }, [loadAvailability]);
+
+  // Dia lotado (limite por dia) ou sem nenhum horário com vaga.
+  const dayFull = useCallback(
+    (d: string) => {
+      if (!av) return false;
+      const { day } = remainingSpots(av, d);
+      if (day === 0) return true;
+      if (av.slotLimit > 0) {
+        const list = reservationTimes(restaurant.openingHours, d);
+        return list.length > 0 && list.every(t => remainingSpots(av, d, t).slot === 0);
+      }
+      return false;
+    },
+    [av, restaurant.openingHours]
+  );
+
+  // Quando as vagas chegam, sai de um dia lotado para o próximo com vaga.
+  useEffect(() => {
+    if (!av || !dayFull(date)) return;
+    const next = days.find(d => d.open && !dayFull(d.date) && reservationTimes(restaurant.openingHours, d.date).length);
+    if (next) {
+      setDate(next.date);
+      setTime('');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [av]);
+
+  const spots = remainingSpots(av, date, time || undefined);
+  const selectedDayFull = dayFull(date);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -55,6 +108,14 @@ export function ReservationModal({ restaurant, onClose }: { restaurant: Restaura
         body: JSON.stringify({ requestId: requestId.current, restaurantId: restaurant.id, name: name.trim(), phone, email: email.trim(), partySize: people, date, time, occasion, notes: notes.trim() }),
       });
       const data = await res.json().catch(() => ({}));
+      if (!res.ok && (data.code === 'full' || data.code === 'paused')) {
+        // Alguém pegou a última vaga (ou as reservas foram travadas) enquanto o cliente preenchia.
+        setFullNotice(data.code === 'full' ? data.error || RESERVATIONS_FULL_MESSAGE : '');
+        setTime('');
+        setStep('when');
+        void loadAvailability();
+        return;
+      }
       if (!res.ok) throw new Error(data.error || 'Não foi possível registrar a reserva. Tente novamente.');
       try {
         localStorage.setItem('fooddf-reservation-contact', JSON.stringify({ name: name.trim(), phone }));
@@ -86,15 +147,38 @@ export function ReservationModal({ restaurant, onClose }: { restaurant: Restaura
           </header>
         )}
 
-        {step !== 'done' && (
+        {paused && step !== 'done' && (
+          <div className="reservation-closed" role="status">
+            <span className="reservation-closed-icon" aria-hidden="true">
+              <Lock size={30} />
+            </span>
+            <h3>{RESERVATIONS_PAUSED_MESSAGE}</h3>
+            <p>Tente novamente mais tarde.{restaurant.reservationContact ? ' Se preferir, fale com o restaurante:' : ''}</p>
+            {restaurant.reservationContact && (
+              <p>
+                <Phone size={13} /> <strong>{restaurant.reservationContact}</strong>
+              </p>
+            )}
+            <button className="button primary wide" onClick={onClose}>
+              Voltar ao cardápio
+            </button>
+          </div>
+        )}
+
+        {!paused && step !== 'done' && (
           <ol className="reservation-steps" aria-label="Etapas da reserva">
             <li className={step === 'when' ? 'active' : 'done'}>1. Quando</li>
             <li className={step === 'details' ? 'active' : ''}>2. Seus dados</li>
           </ol>
         )}
 
-        {step === 'when' && (
+        {!paused && step === 'when' && (
           <>
+            {fullNotice && (
+              <p className="reservation-error" role="alert">
+                {fullNotice}
+              </p>
+            )}
             <div className="reservation-block">
               <h3>
                 <Users size={16} /> Quantas pessoas?
@@ -115,39 +199,69 @@ export function ReservationModal({ restaurant, onClose }: { restaurant: Restaura
                 <CalendarDays size={16} /> Escolha o dia
               </h3>
               <div className="reservation-days" role="radiogroup" aria-label="Dia da reserva">
-                {days.map(d => (
+                {days.map(d => {
+                  const full = d.open && dayFull(d.date);
+                  return (
                   <button
                     key={d.date}
                     type="button"
                     role="radio"
                     aria-checked={date === d.date}
-                    disabled={!d.open}
-                    className={date === d.date ? 'selected' : ''}
-                    title={d.open ? undefined : 'Fechado neste dia'}
+                    disabled={!d.open || full}
+                    className={`${date === d.date ? 'selected' : ''} ${full ? 'is-full' : ''}`}
+                    title={!d.open ? 'Fechado neste dia' : full ? 'Sem vagas neste dia' : undefined}
                     onClick={() => {
                       setDate(d.date);
                       setTime('');
+                      setFullNotice('');
                     }}
                   >
                     <small>{d.weekday}</small>
                     <b>{d.day}</b>
-                    <small>{d.open ? d.month : 'Fechado'}</small>
+                    <small>{!d.open ? 'Fechado' : full ? 'Lotado' : d.month}</small>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
             <div className="reservation-block">
               <h3>
                 <Clock size={16} /> Horário
+                {spots.day !== null && !selectedDayFull && (
+                  <span className="reservation-spots">
+                    {spots.day === 1 ? 'Resta 1 vaga neste dia' : `Restam ${spots.day} vagas neste dia`}
+                  </span>
+                )}
               </h3>
-              {times.length ? (
+              {times.length && selectedDayFull ? (
+                <div className="reservation-full">
+                  <CalendarX2 size={20} />
+                  <p>{RESERVATIONS_FULL_MESSAGE}</p>
+                </div>
+              ) : times.length ? (
                 <div className="reservation-times" role="radiogroup" aria-label="Horário da reserva">
-                  {times.map(t => (
-                    <button key={t} type="button" role="radio" aria-checked={time === t} className={time === t ? 'selected' : ''} onClick={() => setTime(t)}>
-                      {t}
-                    </button>
-                  ))}
+                  {times.map(t => {
+                    const left = remainingSpots(av, date, t).slot;
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        role="radio"
+                        aria-checked={time === t}
+                        disabled={left === 0}
+                        className={`${time === t ? 'selected' : ''} ${left === 0 ? 'is-full' : ''}`}
+                        title={left === 0 ? 'Sem vagas neste horário' : left !== null ? `${left} ${left === 1 ? 'vaga' : 'vagas'}` : undefined}
+                        onClick={() => {
+                          setTime(t);
+                          setFullNotice('');
+                        }}
+                      >
+                        {t}
+                        {left === 0 ? <small>Esgotado</small> : left !== null && left <= 3 ? <small>{left === 1 ? '1 vaga' : `${left} vagas`}</small> : null}
+                      </button>
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="reservation-empty">Não há horários disponíveis neste dia. Escolha outra data.</p>
@@ -174,7 +288,7 @@ export function ReservationModal({ restaurant, onClose }: { restaurant: Restaura
           </>
         )}
 
-        {step === 'details' && (
+        {!paused && step === 'details' && (
           <>
             <div className="reservation-summary">
               <button type="button" className="text-button" onClick={() => setStep('when')}>

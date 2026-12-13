@@ -7,6 +7,8 @@ import {
   CalendarDays,
   Check,
   Clock,
+  Lock,
+  LockOpen,
   MessageCircle,
   Pencil,
   PartyPopper,
@@ -15,6 +17,7 @@ import {
   RotateCcw,
   Save,
   Search,
+  Ticket,
   Trash2,
   Users,
   X,
@@ -76,8 +79,12 @@ export function ReservationsPanel({
     reservation_info: restaurant.reservation_info || '',
     reservation_contact: restaurant.reservation_contact || '',
     reservation_message: restaurant.reservation_message || DEFAULT_RESERVATION_MESSAGE,
+    reservation_daily_limit: restaurant.reservation_daily_limit || 0,
+    reservation_slot_limit: restaurant.reservation_slot_limit || 0,
   });
   const [savingSettings, setSavingSettings] = useState(false);
+  const [paused, setPaused] = useState(restaurant.reservations_paused === true);
+  const [savingPause, setSavingPause] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -157,11 +164,26 @@ export function ReservationsPanel({
     flash('Reserva excluída.');
   }
 
+  async function togglePause() {
+    setSavingPause(true);
+    setError('');
+    const next = !paused;
+    const { data, error } = await adminClient().from('restaurants').update({ reservations_paused: next }).eq('id', restaurant.id).select().single();
+    setSavingPause(false);
+    if (error) return setError('Não foi possível alterar a trava das reservas. Tente novamente.');
+    setPaused(next);
+    onRestaurantSaved(data as AdminRestaurant);
+    flash(next ? 'Reservas travadas. O cardápio não aceita novas reservas.' : 'Reservas liberadas novamente.');
+  }
+
   async function saveSettings() {
     setSavingSettings(true);
     setError('');
+    const limit = (n: number) => (Number.isFinite(n) ? Math.min(1000, Math.max(0, Math.floor(n))) : 0);
     const payload = {
       ...settings,
+      reservation_daily_limit: limit(settings.reservation_daily_limit),
+      reservation_slot_limit: limit(settings.reservation_slot_limit),
       reservation_info: settings.reservation_info.trim(),
       reservation_contact: settings.reservation_contact.trim(),
       reservation_message: settings.reservation_message.trim(),
@@ -189,10 +211,26 @@ export function ReservationsPanel({
         </div>
       )}
 
+      {paused && (
+        <div className="reservations-paused-banner" role="status">
+          <Lock size={20} />
+          <p>
+            <strong>Reservas travadas.</strong> Quem clicar em &quot;Realizar reserva&quot; vê a mensagem &quot;No momento as reservas estão
+            indisponíveis&quot;.
+          </p>
+          <button type="button" className="button outline small" disabled={savingPause} onClick={() => void togglePause()}>
+            <LockOpen size={15} /> Destravar
+          </button>
+        </div>
+      )}
+
       <div className="reservations-stats">
         <span>
           <CalendarCheck size={20} />
-          <b>{counts.today}</b> reservas hoje
+          <b>{counts.today}</b>
+          {settings.reservation_daily_limit > 0
+            ? ` de ${settings.reservation_daily_limit} ${settings.reservation_daily_limit === 1 ? 'reserva' : 'reservas'} hoje`
+            : ' reservas hoje'}
         </span>
         <span>
           <Users size={20} />
@@ -202,6 +240,12 @@ export function ReservationsPanel({
           <AlarmClock size={20} />
           <b>{counts.pending}</b> aguardando confirmação
         </span>
+        {settings.reservation_daily_limit > 0 && (
+          <span className={counts.today >= settings.reservation_daily_limit ? 'is-alert' : ''}>
+            <Ticket size={20} />
+            <b>{Math.max(0, settings.reservation_daily_limit - counts.today)}</b> vagas livres hoje
+          </span>
+        )}
       </div>
 
       <div className="reservations-tip">
@@ -315,6 +359,30 @@ export function ReservationsPanel({
 
         <aside className="admin-card reservations-settings">
           <h2>Configurações de reserva</h2>
+          <div className={`reservations-lock ${paused ? 'is-paused' : ''}`}>
+            <span>
+              {paused ? <Lock size={18} /> : <LockOpen size={18} />}
+              <span>
+                <strong>{paused ? 'Reservas travadas' : 'Reservas liberadas'}</strong>
+                <small>
+                  {paused
+                    ? 'Ninguém consegue reservar até você destravar.'
+                    : 'Trave para parar de receber reservas na hora, sem esconder o botão.'}
+                </small>
+              </span>
+            </span>
+            <button type="button" className={`button small ${paused ? 'primary' : 'outline'}`} disabled={savingPause} onClick={() => void togglePause()}>
+              {paused ? (
+                <>
+                  <LockOpen size={15} /> Destravar
+                </>
+              ) : (
+                <>
+                  <Lock size={15} /> Travar reservas
+                </>
+              )}
+            </button>
+          </div>
           <label className="reservations-toggle">
             <input
               type="checkbox"
@@ -326,6 +394,41 @@ export function ReservationsPanel({
               <small>Mostra o botão &quot;Realizar reserva&quot; ao lado de &quot;Favoritar&quot;.</small>
             </span>
           </label>
+          <div className="reservations-limits">
+            <h3>
+              <Ticket size={16} /> Limite de vagas
+            </h3>
+            <p className="admin-muted">
+              Conforme os clientes reservam, as vagas diminuem. Quando acabam, o cliente vê: &quot;Não temos vagas disponíveis. Volte mais tarde
+              ou escolha outro dia ou outro horário&quot;. Deixe 0 para não limitar. Reservas canceladas liberam a vaga.
+            </p>
+            <div className="admin-fields two">
+              <label className="field">
+                <span>Reservas por dia</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={1000}
+                  inputMode="numeric"
+                  value={settings.reservation_daily_limit || ''}
+                  placeholder="Sem limite"
+                  onChange={e => setSettings(s => ({ ...s, reservation_daily_limit: Number(e.target.value) || 0 }))}
+                />
+              </label>
+              <label className="field">
+                <span>Reservas por horário</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={1000}
+                  inputMode="numeric"
+                  value={settings.reservation_slot_limit || ''}
+                  placeholder="Sem limite"
+                  onChange={e => setSettings(s => ({ ...s, reservation_slot_limit: Number(e.target.value) || 0 }))}
+                />
+              </label>
+            </div>
+          </div>
           <label className="field">
             <span>Informações exibidas ao cliente</span>
             <textarea

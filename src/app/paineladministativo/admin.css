@@ -6922,3 +6922,24 @@ html[data-theme='dark'] .cost-calc-result strong { color: #ffb07a; }
 .admin-cost-lock-list svg { color: #ff9f00; flex: none; }
 html[data-theme='dark'] .admin-cost-price-only { border-bottom-color: #463244; }
 html[data-theme='dark'] .admin-cost-lock-list li { color: #f6edf4; }
+
+/* Reservas: trava e limite de vagas */
+.reservations-paused-banner { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 16px; background: #fdecec; border: 1px solid #f5b5b0; color: #b42318; }
+.reservations-paused-banner p { margin: 0; flex: 1; font-size: 14px; }
+.reservations-paused-banner svg { flex: 0 0 auto; }
+.reservations-lock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line, #e9dce5); background: #f4fbf6; }
+.reservations-lock > span { display: flex; gap: 9px; align-items: flex-start; flex: 1 1 200px; color: #15803d; }
+.reservations-lock > span svg { flex: 0 0 auto; margin-top: 2px; }
+.reservations-lock strong { display: block; color: var(--plum, #38102f); }
+.reservations-lock small { display: block; color: var(--muted, #856b80); font-size: 12.5px; }
+.reservations-lock.is-paused { background: #fdecec; border-color: #f5b5b0; }
+.reservations-lock.is-paused > span { color: #b42318; }
+.reservations-limits { display: grid; gap: 8px; padding-top: 4px; }
+.reservations-limits h3 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 15px; color: var(--plum, #38102f); }
+.reservations-limits h3 svg { color: #ff5900; }
+.reservations-limits p { margin: 0; font-size: 12.5px; line-height: 1.45; }
+html[data-theme='dark'] .reservations-paused-banner, html[data-theme='dark'] .reservations-lock.is-paused { background: rgba(180, 35, 24, .16); border-color: rgba(252, 165, 165, .35); color: #fca5a5; }
+html[data-theme='dark'] .reservations-lock { background: rgba(21, 128, 61, .12); border-color: rgba(134, 239, 172, .25); }
+html[data-theme='dark'] .reservations-lock > span { color: #86efac; }
+html[data-theme='dark'] .reservations-lock.is-paused > span { color: #fca5a5; }
+html[data-theme='dark'] .reservations-lock strong, html[data-theme='dark'] .reservations-limits h3 { color: #fff; }

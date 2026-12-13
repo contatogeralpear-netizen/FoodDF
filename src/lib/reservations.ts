@@ -111,6 +111,28 @@ export function reservationTimes(hours: ScheduleHour[] | undefined, date: string
   return slots;
 }
 
+/* ---- Vagas e trava ---- */
+
+export type ReservationAvailability = {
+  enabled: boolean;
+  paused: boolean;
+  dailyLimit: number; // 0 = sem limite
+  slotLimit: number; // 0 = sem limite
+  taken: Record<string, { total: number; slots: Record<string, number> }>;
+};
+
+export const RESERVATIONS_PAUSED_MESSAGE = 'No momento as reservas estão indisponíveis.';
+export const RESERVATIONS_FULL_MESSAGE = 'Não temos vagas disponíveis. Volte mais tarde ou escolha outro dia ou outro horário.';
+
+/** Vagas que ainda restam no dia e em um horário (null = sem limite). */
+export function remainingSpots(av: ReservationAvailability | null, date: string, time?: string) {
+  if (!av) return { day: null as number | null, slot: null as number | null };
+  const t = av.taken[date];
+  const day = av.dailyLimit > 0 ? Math.max(0, av.dailyLimit - (t?.total || 0)) : null;
+  const slot = time && av.slotLimit > 0 ? Math.max(0, av.slotLimit - (t?.slots[time] || 0)) : null;
+  return { day, slot };
+}
+
 /* ---- Redes sociais ---- */
 
 export type SocialLinks = { instagram?: string; facebook?: string; tiktok?: string };

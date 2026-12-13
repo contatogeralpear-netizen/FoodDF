@@ -4423,3 +4423,22 @@ html[data-theme='dark'] .reservation-error { background: #3b1717; color: #ffb4ab
   .store-social-inline .social-btn { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 7px 8px; font-size: 12.5px; border-radius: 10px; }
   .store-aside .social-card { display: none; }
 }
+
+/* Reservas: vagas e trava */
+.reservation-block h3 .reservation-spots { margin-left: auto; padding: 3px 9px; border-radius: 999px; background: #fff3e8; color: #c2410c; font-size: 12px; font-weight: 800; }
+.reservation-times button { display: grid; justify-items: center; gap: 1px; }
+.reservation-times button small { font-size: 10.5px; font-weight: 700; opacity: .8; }
+.reservation-times button:disabled, .reservation-times button.is-full { opacity: .45; cursor: not-allowed; background: #faf6f9; text-decoration: line-through; }
+.reservation-times button.is-full small { text-decoration: none; }
+.reservation-days button.is-full small:last-child { color: #b42318; }
+.reservation-full { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 13px; background: #fdecec; color: #b42318; }
+.reservation-full p { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.reservation-full svg { flex: 0 0 auto; margin-top: 1px; }
+.reservation-closed { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 18px 6px 4px; }
+.reservation-closed-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fdecec; color: #b42318; }
+.reservation-closed h3 { margin: 4px 0 0; font-size: 19px; color: var(--plum); }
+.reservation-closed p { margin: 0; color: var(--muted); font-size: 14px; display: flex; gap: 6px; align-items: center; }
+.reservation-closed .button { margin-top: 10px; }
+html[data-theme='dark'] .reservation-times button:disabled, html[data-theme='dark'] .reservation-times button.is-full { background: transparent; }
+html[data-theme='dark'] .reservation-full, html[data-theme='dark'] .reservation-closed-icon { background: rgba(180, 35, 24, .18); color: #fca5a5; }
+html[data-theme='dark'] .reservation-block h3 .reservation-spots { background: rgba(249, 115, 22, .18); color: #fdba74; }
