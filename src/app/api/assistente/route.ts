@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       content = (typeof raw === 'string' ? raw : Array.isArray(raw) ? raw.map((part: { text?: unknown }) => typeof part?.text === 'string' ? part.text : '').join('') : '').trim();
       if (!content) console.error('assistente: resposta vazia', { model: data.model, finish: choice?.finish_reason });
     }
-    if (!content) return jsonError(lastStatus && lastStatus !== 200 ? 'O provedor de IA está indisponível. Tente mais tarde.' : 'A IA não retornou texto. Tente novamente.', lastStatus && lastStatus !== 200 ? 503 : 502);
+    if (!content) return jsonError(lastStatus && lastStatus !== 200 ? 'O provedor de IA está indisponível. Tente mais tarde.' : 'Acho que a IA deu fome e saiu um pouco. Daqui a pouco ela volta! 🍔', lastStatus && lastStatus !== 200 ? 503 : 502);
     return Response.json({ texto: content }, { headers: { 'Cache-Control': 'no-store' } });
   } catch { return jsonError('Não foi possível gerar a sugestão neste momento.', 503); }
 }
