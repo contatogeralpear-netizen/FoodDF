@@ -30,7 +30,7 @@ export function PremiumLock({
         <button type="button" className="button primary" onClick={onUpgrade}>
           Quero o plano Ilimitado <ArrowRight size={16} />
         </button>
-        <small>Cadastro ilimitado de itens, destaque nas buscas, Reservas, Redes sociais, Custos e margem de lucro e Financeiro por R$ 119,90/mês.</small>
+        <small>Cadastro ilimitado de itens, destaque nas buscas, Reservas, WhatsApp no cardápio, Redes sociais, Custos e margem de lucro e Financeiro por R$ 119,90/mês.</small>
       </div>
     </section>
   );
@@ -44,6 +44,17 @@ export const RESERVATIONS_LOCK = {
     'Lista de reservas com nome, WhatsApp, pessoas e ocasião especial',
     'Mensagem de confirmação pronta para enviar no WhatsApp 1h antes',
     'Edite, confirme ou cancele reservas com um clique',
+  ],
+};
+
+export const WHATSAPP_LOCK = {
+  title: 'Converse com seus clientes pelo WhatsApp do cardápio',
+  lead: 'Um balão do WhatsApp fica no canto do seu cardápio. O cliente informa o número dele e conversa com você por aqui, em tempo real. Disponível somente no plano Ilimitado.',
+  benefits: [
+    'Balão do WhatsApp no canto do cardápio, no celular e no computador',
+    'Todas as conversas no menu WhatsApp do painel, com aviso de mensagem nova',
+    'Respostas rápidas prontas para horário, pagamento e entrega',
+    'Número do cliente salvo na conversa, para abrir no seu WhatsApp quando quiser',
   ],
 };
 

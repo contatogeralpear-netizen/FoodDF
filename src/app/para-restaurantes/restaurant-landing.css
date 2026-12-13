@@ -950,3 +950,5 @@ html[data-theme='dark'] .rest-profit-proof { background: #24131d; border: 1px so
   .rest-profit-grid article { padding: 20px; }
   .rest-profit-proof { flex-direction: column; align-items: stretch; padding: 20px; }
 }
+.rest-profit-grid article.is-wide { grid-column: 1 / -1; }
+.rest-profit-grid article.is-whatsapp > span { background: #25d366; }

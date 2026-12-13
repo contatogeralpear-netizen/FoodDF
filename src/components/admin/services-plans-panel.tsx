@@ -168,6 +168,7 @@ const MONTHLY_PLANS: OfferItem[] = [
       'Destaque nas buscas com maior avaliação',
       'Cadastro ilimitado de itens e categorias sem restrições',
       'Reservas online: botão "Realizar reserva" no cardápio e menu Reservas no painel',
+      'WhatsApp no cardápio: balão de conversa com o cliente e menu WhatsApp no painel',
       'Redes sociais em destaque no cardápio (Instagram, TikTok e Facebook)',
       'Custos e margem de lucro: custo real, preço sugerido e calculadoras de energia, gás e mão de obra',
       'Financeiro com lucro líquido real, gráficos e ranking por produto e categoria',

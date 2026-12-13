@@ -6943,3 +6943,95 @@ html[data-theme='dark'] .reservations-lock { background: rgba(21, 128, 61, .12);
 html[data-theme='dark'] .reservations-lock > span { color: #86efac; }
 html[data-theme='dark'] .reservations-lock.is-paused > span { color: #fca5a5; }
 html[data-theme='dark'] .reservations-lock strong, html[data-theme='dark'] .reservations-limits h3 { color: #fff; }
+
+/* ===== Menu WhatsApp: conversas com os clientes (plano Ilimitado) ===== */
+.wa-admin { --wa-green: #25d366; --wa-dark: #075e54; --wa-mid: #128c7e; display: grid; gap: 16px; }
+.wa-admin .spin { animation: wa-spin .8s linear infinite; }
+.admin-nav-badge.is-chat { background: #25d366; color: #fff; }
+.wa-admin-status { display: flex; align-items: center; gap: 13px; padding: 13px 16px; border-radius: 16px; border: 1px solid #bfe9d0; background: #ecfbf2; }
+.wa-admin-status.is-off { border-color: #eee3e5; background: #fff; }
+.wa-admin-status-icon { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--wa-green); color: #fff; }
+.wa-admin-status.is-off .wa-admin-status-icon { background: #c9bfc6; }
+.wa-admin-status p { margin: 0; flex: 1; display: grid; gap: 2px; }
+.wa-admin-status strong { color: var(--plum, #38102f); }
+.wa-admin-status small { color: var(--muted, #856b80); }
+.wa-admin-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; height: min(640px, calc(100vh - 230px)); min-height: 460px; }
+.wa-admin-list { padding: 12px; display: flex; flex-direction: column; min-height: 0; }
+.wa-admin-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--line, #e9dce5); border-radius: 12px; color: var(--muted, #856b80); margin-bottom: 8px; }
+.wa-admin-search input { flex: 1; border: 0; outline: 0; padding: 10px 0; background: transparent; font: inherit; color: inherit; }
+.wa-admin-list ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; flex: 1; min-width: 0; }
+.wa-admin-list li button { width: 100%; display: flex; align-items: center; gap: 11px; padding: 10px 8px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.wa-admin-list li button:hover { background: #f7f1f5; }
+.wa-admin-list li button.is-active { background: #e9f7ef; }
+.wa-admin-avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #dff3ee; color: var(--wa-dark); font-weight: 800; font-size: 14px; }
+.wa-admin-row { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.wa-admin-row > span { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wa-admin-row strong { color: var(--plum, #38102f); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-admin-row time { flex: none; font-size: 11.5px; color: var(--muted, #856b80); }
+.wa-admin-row small { min-width: 0; display: flex; align-items: center; gap: 4px; color: var(--muted, #856b80); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-admin-row small svg { flex: none; color: #8696a0; }
+.wa-admin-row small svg.is-read { color: #53bdeb; }
+.wa-admin-row b { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--wa-green); color: #fff; font-size: 11.5px; display: grid; place-items: center; }
+.wa-admin-list .is-unread time { color: #1a9e57; font-weight: 800; }
+.wa-admin-list .is-unread small { color: var(--plum, #38102f); font-weight: 700; }
+.wa-admin-empty { display: grid; justify-items: center; gap: 6px; padding: 30px 14px; text-align: center; color: var(--muted, #856b80); }
+.wa-admin-empty svg { color: #c9bfc6; }
+.wa-admin-empty strong { color: var(--plum, #38102f); }
+p.wa-admin-empty { display: flex; justify-content: center; align-items: center; margin: 0; }
+.wa-admin-chat { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.wa-admin-placeholder { flex: 1; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 30px; text-align: center; color: var(--muted, #856b80); background: #f7f4f1; }
+.wa-admin-placeholder svg { color: var(--wa-green); }
+.wa-admin-placeholder strong { color: var(--plum, #38102f); font-size: 18px; }
+.wa-admin-placeholder small { max-width: 340px; }
+.wa-admin-chat-head { display: flex; align-items: center; gap: 11px; padding: 11px 14px; border-bottom: 1px solid #eee3e5; }
+.wa-admin-chat-head > div { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.wa-admin-chat-head strong { color: var(--plum, #38102f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wa-admin-chat-head small { color: var(--muted, #856b80); }
+.wa-admin-back { display: none; border: 0; background: transparent; color: inherit; width: 34px; height: 34px; border-radius: 50%; place-items: center; cursor: pointer; }
+.wa-admin-delete { color: #b42318 !important; }
+.wa-admin-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; background: #fdecec; border-bottom: 1px solid #f6c9c5; }
+.wa-admin-confirm p { margin: 0; flex: 1; min-width: 220px; color: #7a1d14; font-size: 13.5px; }
+.wa-admin-confirm div { display: flex; gap: 8px; }
+.wa-admin-delete-confirm { background: #d92d20 !important; color: #fff !important; border-color: #d92d20 !important; }
+.wa-admin-messages { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 5px; background-color: #efe7de; background-image: radial-gradient(rgba(7, 94, 84, .06) 1px, transparent 1px); background-size: 16px 16px; }
+.wa-admin-quick { display: flex; align-items: center; gap: 7px; padding: 8px 12px; overflow-x: auto; background: #f0f2f5; border-top: 1px solid #e3e6e8; scrollbar-width: thin; }
+.wa-admin-quick > svg { flex: none; color: #128c7e; }
+.wa-admin-quick button { flex: none; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 11px; border-radius: 16px; border: 1px solid #c9d6d3; background: #fff; color: #075e54; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.wa-admin-quick button:hover { background: #e9f7ef; }
+.wa-admin-settings h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 18px; }
+.wa-admin-settings > p { margin: 0 0 12px; color: var(--muted, #856b80); font-size: 13.5px; }
+.wa-admin-settings ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 7px; }
+.wa-admin-settings li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 11px; background: #f7f4f1; border: 1px solid #eee3e5; font-size: 14px; }
+.wa-admin-settings li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.wa-admin-settings li button { flex: none; border: 0; background: transparent; color: #b42318; cursor: pointer; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.wa-admin-add { display: flex; gap: 8px; margin-bottom: 12px; }
+.wa-admin-add input { flex: 1; min-width: 0; border: 1px solid var(--line, #e9dce5); border-radius: 11px; padding: 9px 12px; font: inherit; background: transparent; color: inherit; }
+@media (max-width: 900px) {
+  .wa-admin-layout { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .wa-admin-list { max-height: 70vh; }
+  .wa-admin-layout:not(.has-active) .wa-admin-chat { display: none; }
+  .wa-admin-layout.has-active .wa-admin-list { display: none; }
+  .wa-admin-chat { height: calc(100vh - 170px); min-height: 440px; }
+  .wa-admin-back { display: grid; }
+  .wa-admin-chat-head .button span { display: none; }
+}
+html[data-theme='dark'] .wa-admin-status { background: rgba(37, 211, 102, .08); border-color: rgba(37, 211, 102, .25); }
+html[data-theme='dark'] .wa-admin-status.is-off { background: #1b131a; border-color: #342533; }
+html[data-theme='dark'] .wa-admin-status strong, html[data-theme='dark'] .wa-admin-row strong, html[data-theme='dark'] .wa-admin-empty strong,
+html[data-theme='dark'] .wa-admin-placeholder strong, html[data-theme='dark'] .wa-admin-chat-head strong, html[data-theme='dark'] .wa-admin-list .is-unread small { color: #fff; }
+html[data-theme='dark'] .wa-admin-list li button:hover { background: #241a23; }
+html[data-theme='dark'] .wa-admin-list li button.is-active { background: rgba(37, 211, 102, .12); }
+html[data-theme='dark'] .wa-admin-avatar { background: #103529; color: #8ee0b8; }
+html[data-theme='dark'] .wa-admin-placeholder { background: #160f15; }
+html[data-theme='dark'] .wa-admin-chat-head { border-color: #342533; }
+html[data-theme='dark'] .wa-admin-messages { background-color: #0b141a; background-image: radial-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px); }
+html[data-theme='dark'] .wa-admin-quick, html[data-theme='dark'] .wa-admin .wa-compose { background: #202c33; border-color: #2a3942; }
+html[data-theme='dark'] .wa-admin-quick button { background: #2a3942; border-color: #2a3942; color: #8ee0b8; }
+html[data-theme='dark'] .wa-admin .wa-compose textarea { background: #2a3942; color: #e9edef; }
+html[data-theme='dark'] .wa-admin .wa-bubble { color: #e9edef; }
+html[data-theme='dark'] .wa-admin .wa-bubble.is-them { background: #202c33; }
+html[data-theme='dark'] .wa-admin .wa-bubble.is-me { background: #005c4b; }
+html[data-theme='dark'] .wa-admin .wa-day { background: #182229; color: #8696a0; }
+html[data-theme='dark'] .wa-admin-confirm { background: rgba(180, 35, 24, .16); border-color: rgba(252, 165, 165, .25); }
+html[data-theme='dark'] .wa-admin-confirm p { color: #fca5a5; }
+html[data-theme='dark'] .wa-admin-settings li { background: #1b131a; border-color: #342533; }

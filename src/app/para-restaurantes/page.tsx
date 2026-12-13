@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { WhatsAppLogo } from '@/components/whatsapp-logo';
 import { ArrowRight, Calculator, CalendarCheck, ChevronRight, Menu, Plus, Search, Share2, ShoppingBag, TrendingUp } from 'lucide-react';
 import SiteFooter from '@/components/footer';
 import { RestaurantLandingTopbar } from '@/components/public-topbar';
@@ -509,6 +510,20 @@ export default function RestaurantsLanding() {
               <ul>
                 <li>Links com os ícones oficiais, no celular e no computador</li>
                 <li>Mais seguidores sem pagar anúncio</li>
+                <li>Exclusivo do plano Ilimitado</li>
+              </ul>
+            </article>
+            <article className="is-wide is-whatsapp">
+              <span aria-hidden="true"><WhatsAppLogo size={26} /></span>
+              <h3>Converse com o cliente pelo WhatsApp do cardápio</h3>
+              <p>
+                Um balão do WhatsApp fica no canto do seu cardápio. O cliente informa o número dele e tira dúvidas na hora, e você responde
+                tudo pelo menu WhatsApp do painel, com aviso de mensagem nova e respostas rápidas.
+              </p>
+              <ul>
+                <li>Conversa em tempo real, só texto, no celular e no computador</li>
+                <li>Número do cliente salvo para abrir no seu WhatsApp quando quiser</li>
+                <li>Apague contatos quando a conversa terminar</li>
                 <li>Exclusivo do plano Ilimitado</li>
               </ul>
             </article>
