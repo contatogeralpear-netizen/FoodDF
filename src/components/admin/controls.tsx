@@ -187,7 +187,7 @@ export function ImageUpload({
         ? '1600 × 520 px · escala panorâmica (25:8 / 3:1)'
         : kind === 'hero'
           ? '1600 × 600 px · horizontal (8:3)'
-          : '1200 × 900 px · horizontal (4:3)';
+          : '1280 × 720 px · horizontal (16:9) · prato centralizado';
 
   return (
     <div className={`admin-upload ${kind === 'logo' ? 'logo-upload' : kind === 'banner' ? 'banner-upload' : ''}`}>

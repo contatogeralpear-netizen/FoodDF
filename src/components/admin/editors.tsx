@@ -988,7 +988,7 @@ export function ProductEditor({
           <div>
             <h3>Foto do produto</h3>
             <p className="admin-muted">
-              Prefira imagens em WebP ou PNG/JPG em HD (1200 × 900 px · 4:3) para exibir os alimentos alinhados e nítidos.
+              Prefira imagens em WebP ou PNG/JPG em HD (1280 × 720 px · 16:9), com o prato centralizado e uma pequena margem em volta, para não cortar nos cards do cardápio.
             </p>
             <Field label="Imagem de exemplo">
               <select value={p.image} onChange={e => update('image', e.target.value)}>
