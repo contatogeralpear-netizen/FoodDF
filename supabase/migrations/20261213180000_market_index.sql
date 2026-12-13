@@ -9,6 +9,7 @@ create table if not exists fooddf_private.market_snapshots (
   data jsonb not null,
   updated_at timestamptz not null default now()
 );
+alter table fooddf_private.market_snapshots enable row level security;
 revoke all on fooddf_private.market_snapshots from public, anon, authenticated;
 
 -- Histórico de custos de ingredientes (base da Fase 3: ingredientes que mais subiram).
@@ -21,6 +22,7 @@ create table if not exists fooddf_private.ingredient_cost_history (
 );
 create index if not exists ingredient_cost_history_key on fooddf_private.ingredient_cost_history (name_key, recorded_at);
 create index if not exists ingredient_cost_history_restaurant on fooddf_private.ingredient_cost_history (restaurant_id);
+alter table fooddf_private.ingredient_cost_history enable row level security;
 revoke all on fooddf_private.ingredient_cost_history from public, anon, authenticated;
 
 create or replace function fooddf_private.log_ingredient_cost()
