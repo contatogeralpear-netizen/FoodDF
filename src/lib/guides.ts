@@ -81,6 +81,8 @@ export function getGuide(slug: string): Guide {
 }
 
 /** Article (autoria e datas visíveis ajudam Google e mecanismos de IA a confiar no conteúdo). */
+export const guideImage = (slug: string) => siteOrigin + '/social/guias/' + slug;
+
 export function guideArticleSchema(guide: Guide) {
   const url = `${siteOrigin}${guidePath(guide.slug)}`;
   return {
@@ -94,7 +96,7 @@ export function guideArticleSchema(guide: Guide) {
     inLanguage: 'pt-BR',
     datePublished: guide.datePublished,
     dateModified: guide.dateModified,
-    image: [`${siteOrigin}/opengraph-image`],
+    image: [guideImage(guide.slug)],
     author: { '@type': 'Organization', name: 'Equipe FOODDF', url: `${siteOrigin}/sobre` },
     publisher: { '@id': `${siteOrigin}/#organization` },
   };

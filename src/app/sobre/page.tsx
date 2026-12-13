@@ -5,7 +5,7 @@ import SiteFooter from '@/components/footer';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
 import '@/app/institutional.css';
 
-const title = 'Sobre o FOODDF — Nossa Missão e Propósito';
+const title = 'Nossa missão e como funciona a plataforma';
 const description = 'Conheça o FOODDF, plataforma brasileira de cardápios digitais criada para aproximar clientes de restaurantes locais sem intermediários abusivos.';
 
 export const metadata: Metadata = {

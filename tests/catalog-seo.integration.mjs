@@ -79,6 +79,23 @@ test('páginas e sitemap expõem apenas lojas públicas; falhas não viram loja 
   }
   assert.ok(ready, `Application failed to start: ${log}`);
 
+  const post = (path, body) => fetch(base + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify(body),
+  });
+  const rpc = async (method, params) => (await post('/mcp', { jsonrpc: '2.0', id: 1, method, params })).json();
+  assert.equal((await rpc('initialize', {})).result.serverInfo.name, 'fooddf');
+  assert.equal((await rpc('tools/list', {})).result.tools.length, 3);
+  const call = (name, args) => rpc('tools/call', { name, arguments: args });
+  const plans = JSON.parse((await call('consultar_planos', {})).result.content[0].text);
+  assert.deepEqual(plans.planos.map(p => p.mensalidade), [0, 19.9, 49.9, 119.9]);
+  const stores = JSON.parse((await call('buscar_restaurantes', { uf: 'DF', cidade: 'Brasília' })).result.content[0].text);
+  assert.deepEqual(stores.map(s => s.slug), ['loja-ativa']);
+  const menu = JSON.parse((await call('consultar_cardapio', { slug: 'loja-ativa' })).result.content[0].text);
+  assert.equal(menu.itens[0].preco, 20);
+  assert.equal((await call('consultar_cardapio', { slug: 'loja-modelo' })).result.isError, true);
+  assert.equal((await call('consultar_cardapio', { slug: 'loja-ativa', offset: -1 })).error.code, -32602);
+  assert.equal((await post('/api/assistente', { restaurantId: '630cd918-a62a-4d68-9029-4f70795df1ba', tarefa: 'gestao', contexto: 'Dados de teste' })).status, 401);
+
   const home = await (await fetch(`${base}/`)).text();
   assert.match(home, /href="\/restaurantes\/loja-ativa"/);
   assert.doesNotMatch(home, /Loja Rascunho|Loja Bloqueada/);

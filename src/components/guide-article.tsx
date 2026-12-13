@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import SiteFooter from '@/components/footer';
-import { formatGuideDate, guideArticleSchema, guideBreadcrumbSchema, guidePath, type Guide } from '@/lib/guides';
+import { formatGuideDate, guideArticleSchema, guideBreadcrumbSchema, guideImage, guidePath, type Guide } from '@/lib/guides';
 import { ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
 import '@/app/institutional.css';
 
@@ -17,8 +17,8 @@ export function guideMetadata(guide: Guide, keywords: string[]): Metadata {
     keywords,
     alternates: { canonical: path },
     robots: indexableRobots,
-    openGraph: ogDefaults(path, guide.seoTitle, guide.description),
-    twitter: twitterDefaults,
+    openGraph: { ...ogDefaults(path, guide.seoTitle, guide.description), type: 'article', publishedTime: guide.datePublished, modifiedTime: guide.dateModified, images: [{ url: guideImage(guide.slug), width: 1200, height: 630, alt: guide.seoTitle }] },
+    twitter: { ...twitterDefaults, images: [guideImage(guide.slug)] },
   };
 }
 

@@ -1,3 +1,4 @@
+import { MASTER_PLAN_OPTIONS } from '@/lib/domain';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { WhatsAppLogo } from '@/components/whatsapp-logo';
@@ -10,7 +11,7 @@ import './restaurant-landing.css';
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata(): Metadata {
-  const title = 'Cardápio digital grátis para restaurantes com pedidos no WhatsApp';
+  const title = 'Cardápio digital grátis com WhatsApp';
   const description =
     'Veja o cardápio e o painel do FOODDF em ação. Cadastre até 10 itens grátis, ofereça pizzas e adicionais e receba pedidos pelo WhatsApp sem comissão.';
   const image = `${siteOrigin}/images/para-restaurantes/telas/compartilhar.webp`;
@@ -192,6 +193,12 @@ function LaptopStoreIllustration() {
 }
 
 export default function RestaurantsLanding() {
+  const softwareSchema = {
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+    name: 'Food DF', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
+    url: siteOrigin + '/para-restaurantes',
+    offers: MASTER_PLAN_OPTIONS.map(plan => ({ '@type': 'Offer', name: plan.shortLabel, priceCurrency: 'BRL', price: plan.monthlyPrice })),
+  };
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -215,7 +222,7 @@ export default function RestaurantsLanding() {
     <div className="rest-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema, softwareSchema]).replace(/</g, '\\u003c') }}
       />
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
@@ -246,8 +253,8 @@ export default function RestaurantsLanding() {
             <div className="rest-hero-copy">
               <p className="rest-hero-kicker">FOODDF para restaurantes</p>
               <h1 className="rest-hero-title">
-                Seu cardápio digital,
-                <span>pronto para o próximo pedido.</span>
+                Cardápio digital grátis
+                <span>para pedidos no WhatsApp.</span>
               </h1>
               <p className="rest-hero-subtitle">
                 Antes do próximo turno, coloque os pratos mais pedidos em um link. Comece com até 10 itens grátis e receba pedidos pelo WhatsApp, sem comissão.
@@ -557,6 +564,11 @@ export default function RestaurantsLanding() {
               </div>
             </section>
 
+            <section className="rest-faq-section" aria-labelledby="planos-heading">
+              <h2 id="planos-heading">Planos para restaurantes</h2>
+              <ul>{MASTER_PLAN_OPTIONS.map(plan => <li key={plan.id}><strong>{plan.shortLabel}</strong>{' · '}{plan.monthlyPrice === 0 ? 'Grátis' : plan.monthlyPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' por mês'}</li>)}</ul>
+              <p>Todos os planos têm comissão zero sobre pedidos. O Ilimitado inclui reservas, chat com clientes e gestão financeira. Para pizzarias, o cardápio permite configurar tamanhos, sabores e bordas.</p>
+            </section>
             <section className="rest-faq-section" aria-labelledby="faq-heading">
               <h2 id="faq-heading" className="rest-display-heading rest-faq-heading">
                 <span>Perguntas frequentes</span>

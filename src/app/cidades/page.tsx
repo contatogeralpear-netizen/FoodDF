@@ -50,7 +50,7 @@ export default function Cities() {
           {states.map(([uf, name]) => (
             <a className="location-card" key={uf} href={statePath(uf)}>
               <span>{name}</span>
-              <small>{allMunicipalities.filter(city => city.state === uf).length} municípios</small>
+              <small>{allMunicipalities.filter(city => city.state === uf).length} {uf === 'DF' ? 'localidades' : 'municípios'}</small>
             </a>
           ))}
         </div>

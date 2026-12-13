@@ -428,6 +428,16 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
           </div>
         </section>
 
+        <section className="home-section-inner" aria-labelledby="home-restaurantes-heading">
+          <h2 id="home-restaurantes-heading" className="home-section-heading">Tem um restaurante?</h2>
+          <p>Crie seu cardápio digital com até 10 itens grátis e receba pedidos pelo WhatsApp com comissão zero.</p>
+          <a className="button primary" href="/para-restaurantes">Conhecer o Food DF para restaurantes</a>
+          {restaurants.some(store => !store.isDemo) && <nav aria-label="Cardápios publicados"><ul>
+            {restaurants.filter(store => !store.isDemo).slice(0, 8).map(store =>
+              <li key={store.id}><a href={restaurantPath(store.slug)}>{store.name} · {store.city}</a></li>
+            )}
+          </ul></nav>}
+        </section>
         <section className="home-steps-section" aria-labelledby="steps-heading">
           <div className="home-section-inner">
             <h2 id="steps-heading" className="home-section-heading">

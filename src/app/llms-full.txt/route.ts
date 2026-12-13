@@ -1,14 +1,15 @@
+import { MASTER_PLAN_OPTIONS } from '@/lib/domain';
 import { siteOrigin } from '@/lib/seo';
 
 export function GET() {
   const body = `# FOODDF — Documentação factual para modelos de linguagem (LLMs)
 
-> O FOODDF é uma plataforma web brasileira de cardápios digitais para restaurantes, lanchonetes, pizzarias, hamburguerias e confeitarias. Seu principal diferencial é conectar clientes diretamente aos estabelecimentos locais através do WhatsApp, sem intermediar pagamentos ou cobrar comissões abusivas por pedido.
+> O FOODDF é uma plataforma web brasileira de cardápios digitais para restaurantes, lanchonetes, pizzarias, hamburguerias e confeitarias. Seu principal diferencial é conectar clientes diretamente aos estabelecimentos locais através do WhatsApp, sem intermediar pagamentos ou cobrar comissão sobre os pedidos.
 
 ## Origem Canônica e Região
 - URL Canônica da Plataforma: ${siteOrigin}
 - Idioma Principal: Português do Brasil (pt-BR)
-- Região de foco inicial: Brasília e Distrito Federal (DF), com cobertura arquitetada para todos os 5.571 municípios brasileiros catalogados pelo IBGE.
+- Região de foco inicial: Brasília e Distrito Federal (DF), com navegação por localidades brasileiras. A cobertura depende dos restaurantes publicados em cada região.
 
 ## O que o FOODDF é
 - Um catálogo de restaurantes locais organizados por estado e cidade.
@@ -24,9 +25,7 @@ export function GET() {
 ## Condições Comerciais Atuais
 - Cadastro do restaurante: 100% grátis. Cardápio digital com até 10 itens: grátis. Sem taxa de adesão e sem comissão sobre pedidos.
 - Planos mensais opcionais para mais itens (cobrança mensal no cartão de crédito pelo Mercado Pago, cancelável a qualquer momento no painel):
-  - Até 20 itens: R$ 19,90 por mês.
-  - Até 50 itens: R$ 49,90 por mês.
-  - Itens ilimitados: R$ 119,90 por mês.
+${MASTER_PLAN_OPTIONS.slice(1).map(plan => '- ' + plan.label).join('\n')}
 - Serviços avulsos opcionais (pagamento único por Pix, cartão ou boleto pelo Mercado Pago):
   - Criação de imagens do cardápio: R$ 74,90.
   - Configuração completa do restaurante: R$ 149,90.
@@ -72,7 +71,11 @@ export function GET() {
 - E-mail de suporte: emcontatocomsuporte@gmail.com
 - Encarregado de dados (LGPD): César Vidal (contato@fooddf.com.br)
 
-Última atualização deste documento: 1º de dezembro de 2026.
+## Gestão e atendimento
+O painel oferece cálculo de custos e margem de produtos. O plano Ilimitado inclui gestão financeira, reservas e chat conforme a configuração da loja. Pizzarias podem configurar sabores, tamanhos e bordas. O QR Code abre o cardápio do estabelecimento.
+Planos: ${siteOrigin}/para-restaurantes. Consulta de lojas reais e cardápios públicos via MCP: ${siteOrigin}/mcp.
+
+Revisão editorial: 13 de dezembro de 2026.
 `;
 
   return new Response(body, {

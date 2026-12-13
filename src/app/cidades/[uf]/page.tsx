@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const restaurants = await load();
   const knownCities = new Set(allMunicipalities.filter(c => c.state === state[0]).map(c => locationSlug(c.name)));
   const hasLocations = restaurants.some(r => r.state.toUpperCase() === state[0] && knownCities.has(locationSlug(r.city)));
-  const title = `Cidades de ${state[1]} com restaurantes`;
-  const description = `Consulte os municípios de ${state[1]} e encontre os restaurantes com cardápio digital e pedidos pelo WhatsApp no FOODDF.`;
+  const title = state[0] === 'DF' ? 'Localidades do Distrito Federal' : `Cidades de ${state[1]} com restaurantes`;
+  const description = `Consulte as localidades de ${state[1]} e encontre os restaurantes com cardápio digital e pedidos pelo WhatsApp no FOODDF.`;
   return {
     title,
     description,
@@ -62,11 +62,11 @@ export default async function StatePage({ params }: Props) {
       </nav>
       <section className="location-content">
         <a href="/cidades">← Todos os estados</a>
-        <h1>Cidades de {state[1]}</h1>
+        <h1>{state[0] === 'DF' ? 'Localidades do Distrito Federal' : `Cidades de ${state[1]}`}</h1>
         <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--muted)', marginTop: '6px', marginBottom: '16px' }}>
-          Municípios com cardápios e restaurantes disponíveis em {state[1]}
+          Localidades com cardápios e restaurantes disponíveis em {state[1]}
         </h2>
-        <p>Explore os municípios de {state[1]}. Escolha uma cidade para consultar os restaurantes disponíveis.</p>
+        <p>Explore as localidades de {state[1]}. Escolha uma cidade para consultar os restaurantes disponíveis.</p>
         <ul className="location-city-list">
           {cities.map(city => (
             <li key={city.id}>
@@ -77,7 +77,7 @@ export default async function StatePage({ params }: Props) {
           ))}
         </ul>
         <p style={{ marginTop: '24px', fontSize: '12px', color: '#7a6072' }}>
-          Municípios com base territorial do IBGE. A publicação de estabelecimentos é realizada mediante cadastro ativo do restaurante.
+          Localidades com base territorial do IBGE. A publicação de estabelecimentos é realizada mediante cadastro ativo do restaurante.
         </p>
       </section>
       <footer className="location-footer">

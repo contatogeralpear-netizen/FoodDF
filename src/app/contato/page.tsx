@@ -5,7 +5,7 @@ import SiteFooter from '@/components/footer';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
 import '@/app/institutional.css';
 
-const title = 'Contato e Suporte Oficial';
+const title = 'Contato e suporte para restaurantes';
 const description = 'Fale com a equipe do FOODDF. Dúvidas sobre cadastro de restaurantes, suporte técnico, parcerias e canal de atendimento aos usuários.';
 
 export const metadata: Metadata = {

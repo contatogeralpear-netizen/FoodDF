@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Fraunces, Nunito_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { siteOrigin, indexableRobots, defaultOgImage, siteName, twitterDefaults } from '@/lib/seo';
 import CookieConsent from '@/components/cookie-consent';
 import BackToTop from '@/components/back-to-top';
@@ -11,8 +11,8 @@ import './discovery.css';
 import './support.css';
 import './theme-dark.css';
 
-const nunito = Nunito_Sans({ subsets: ['latin'], display: 'swap', variable: '--font-nunito' });
-const fraunces = Fraunces({ subsets: ['latin'], display: 'swap', variable: '--font-fraunces', axes: ['SOFT', 'WONK', 'opsz'] });
+const nunito = localFont({ src: './fonts/nunito-sans.woff2', weight: '200 1000', display: 'swap', variable: '--font-nunito' });
+const fraunces = localFont({ src: './fonts/fraunces.woff2', weight: '100 900', display: 'swap', variable: '--font-fraunces' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   },
   // Verificação do site no AdSense (meta google-adsense-account) só quando o ID de editor existir.
   ...(adsenseClient ? { other: { 'google-adsense-account': adsenseClient } } : {}),
-  icons: { icon: '/icon.svg' },
+  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
   openGraph: {
     title: 'FOODDF — Restaurantes e cardápios por cidade',
     description: 'Encontre restaurantes por estado e cidade, conheça os cardápios digitais e combine seu pedido direto pelo WhatsApp.',
@@ -60,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     '@type': 'Organization',
     '@id': `${siteOrigin}/#organization`,
     name: 'FOODDF',
+    alternateName: 'Food DF',
     url: siteOrigin,
     logo: { '@type': 'ImageObject', url: `${siteOrigin}/images/home/fooddf-logo-hd.webp`, width: 1423, height: 381 },
     description: 'Plataforma brasileira de cardápios digitais para restaurantes locais, com pedidos direto pelo WhatsApp e sem comissão por pedido.',

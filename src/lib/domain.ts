@@ -68,10 +68,10 @@ export const RESTAURANT_CATEGORIES = [
 ] as const;
 
 export const MASTER_PLAN_OPTIONS = [
- { id: 'none', label: 'Plano Padrão / Gratuito (até 10 itens)', shortLabel: 'Padrão (até 10 itens)', itemLimit: 10 as number | null },
- { id: 'plano-20-itens', label: 'Até 20 itens — R$ 19,90/mês', shortLabel: 'Até 20 itens', itemLimit: 20 as number | null },
- { id: 'plano-50-itens', label: 'Até 50 itens — R$ 49,90/mês', shortLabel: 'Até 50 itens', itemLimit: 50 as number | null },
- { id: 'plano-ilimitado', label: 'Cadastro ilimitado — R$ 119,90/mês', shortLabel: 'Cadastro ilimitado', itemLimit: null as number | null },
+ { id: 'none', label: 'Plano Padrão / Gratuito (até 10 itens)', shortLabel: 'Padrão (até 10 itens)', itemLimit: 10 as number | null, monthlyPrice: 0 },
+ { id: 'plano-20-itens', label: 'Até 20 itens — R$ 19,90/mês', shortLabel: 'Até 20 itens', itemLimit: 20 as number | null, monthlyPrice: 19.9 },
+ { id: 'plano-50-itens', label: 'Até 50 itens — R$ 49,90/mês', shortLabel: 'Até 50 itens', itemLimit: 50 as number | null, monthlyPrice: 49.9 },
+ { id: 'plano-ilimitado', label: 'Cadastro ilimitado — R$ 119,90/mês', shortLabel: 'Cadastro ilimitado', itemLimit: null as number | null, monthlyPrice: 119.9 },
 ] as const;
 
 export const MASTER_SERVICE_OPTIONS = [

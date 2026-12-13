@@ -129,7 +129,7 @@ export function FoodImage({
       role="img"
       aria-label={label || kind}
     >
-      <image href="/images/fooddf-reference-menu.png" width="1672" height="941" />
+      <image href="/images/fooddf-reference-menu.webp" width="1672" height="941" />
     </svg>
   );
 }

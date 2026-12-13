@@ -247,6 +247,7 @@ export default function RestaurantCatalog({
       ? states.find(([code]) => code === selectedUf)?.[1] || selectedUf
       : 'destaque';
 
+  const realCount = displayedRestaurants.filter(restaurant => !restaurant.isDemo).length;
   const showingRestaurants = displayedRestaurants.length > 0;
   const heroTitle = heroBanner?.title || DEFAULT_BUSCAS_HERO_BANNER.title;
   const heroDesc1 = heroBanner?.description_1 ?? DEFAULT_BUSCAS_HERO_BANNER.description_1;
@@ -465,13 +466,7 @@ export default function RestaurantCatalog({
               </div>
             )}
             <p className="buscas-results-subtitle">
-              {showingRestaurants
-                ? pinnedFeaturedRestaurants.length > 0 && (!selectedUf || selectedUf === 'DF') && (!selectedCity || selectedCity === 'Brasília')
-                  ? 'Destaques selecionados na região'
-                  : `${displayedRestaurants.length} ${
-                      displayedRestaurants.length === 1 ? 'restaurante disponível' : 'restaurantes disponíveis'
-                    }`
-                : 'Exemplo de resultados'}
+              {realCount ? `${realCount} ${realCount === 1 ? 'restaurante disponível' : 'restaurantes disponíveis'}` : 'Nenhum restaurante real nesta seleção. Veja exemplos de cardápios.'}
             </p>
 
             {showingRestaurants ? (
@@ -499,7 +494,7 @@ export default function RestaurantCatalog({
                       <div className="buscas-store-body">
                         <div className="buscas-store-title-row">
                           <h3>{r.name}</h3>
-                          {r.reviewCount && r.reviewCount > 0 ? (
+                          {!r.isDemo && r.reviewCount && r.reviewCount > 0 ? (
                             <span className="buscas-store-rating" aria-label={`Nota ${r.rating?.toFixed(1)}`}>
                               <Star size={14} fill="#ffb800" color="#ffb800" />
                               {r.rating?.toFixed(1)}
@@ -510,7 +505,7 @@ export default function RestaurantCatalog({
                           <p className="buscas-store-meta">
                             {r.isDemo ? 'Cardápio demonstrativo · ' : ''}
                             {r.cuisine || 'Cardápio digital'} ·{' '}
-                            {r.deliveryFee > 0 ? `Entrega ${money(r.deliveryFee)}` : 'Frete Grátis'}
+                            {r.isDemo ? 'Exemplo' : r.deliveryFee > 0 ? `Entrega ${money(r.deliveryFee)}` : 'Frete Grátis'}
                           </p>
                         )}
                         <a href={restaurantPath(r.slug)} className="buscas-store-cta">

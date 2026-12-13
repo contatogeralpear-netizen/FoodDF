@@ -49,3 +49,15 @@ Next.js App Router + TypeScript, GitHub, Vercel e Supabase. As variáveis são d
 Consulte [docs/BACKEND.md](docs/BACKEND.md) para estrutura do banco, endpoints e requisitos para ativar a persistência de pedidos e comprovantes. Esta implantação mantém `FOODDF_ACCEPT_ORDERS=false` e não configura chave secreta de servidor; o encaminhamento direto pelo WhatsApp funciona independentemente dessa persistência.
 
 As imagens originais fornecidas foram reutilizadas com recortes por viewport SVG, preservando os arquivos de referência. Fotos enviadas no painel usam o bucket público `restaurant-images`, com JPG, PNG ou WebP de até 5 MB.
+
+## Assistente do restaurante e integração MCP
+
+No painel, o proprietário pode gerar descrições, campanhas e análises a partir das informações que digitar. Configure `OPENROUTER_API_KEY` nas variáveis privadas do servidor. `OPENROUTER_MODEL` permite escolher o modelo, com `openrouter/free` como padrão. A chave só é lida pela rota autenticada. Após atualizar as variáveis, reinicie o servidor ou gere um novo deployment.
+
+Clientes MCP podem usar Streamable HTTP com respostas JSON em `/mcp`, versão de protocolo `2025-06-18`. Para desenvolvimento, a URL é `http://localhost:3000/mcp`. As ferramentas públicas são independentes da OpenRouter.
+
+| Ferramenta | Argumentos | Resultado |
+| --- | --- | --- |
+| buscar_restaurantes | uf e cidade | Até 25 estabelecimentos reais ativos e publicados |
+| consultar_cardapio | slug e offset opcional | Até 40 produtos, preços em BRL e link da loja |
+| consultar_planos | Nenhum | Limites e mensalidades do Food DF |

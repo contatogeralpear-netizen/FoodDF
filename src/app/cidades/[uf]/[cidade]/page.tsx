@@ -40,8 +40,9 @@ export default async function CityPage({ params }: Props) {
   if (!city || !state) notFound();
 
   // Busca restaurantes cadastrados e ativos nesta cidade (com fallback gracioso de demonstração)
-  const { restaurants } = await getRestaurants(state[0], city.name).catch(() => ({ restaurants: [] }));
+  const { restaurants: catalog } = await getRestaurants(state[0], city.name).catch(() => ({ restaurants: [] }));
 
+  const restaurants = catalog.filter(store => !store.isDemo);
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -121,8 +122,8 @@ export default async function CityPage({ params }: Props) {
           <>
             <p>Ainda não há restaurantes publicados nesta cidade. Você pode explorar outras localidades ou cadastrar seu estabelecimento gratuitamente.</p>
             <div className="location-footer" style={{ marginTop: 24, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              <a href="/buscas?uf=DF&cidade=Brasília" className="button primary" style={{ padding: '10px 18px', textDecoration: 'none' }}>
-                Ver Restaurantes em Brasília (DF)
+              <a href="/restaurantes/brasa-burger" className="button primary" style={{ padding: '10px 18px', textDecoration: 'none' }}>
+                Ver cardápio de demonstração
               </a>
               <a href={statePath(state[0])}>Explorar outras cidades de {state[1]}</a>
               <a href="/para-restaurantes">Cadastrar meu restaurante</a>

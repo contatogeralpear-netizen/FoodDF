@@ -6,7 +6,7 @@ import { bearerToken } from './http';
  * Confere que o token é de um usuário que administra o restaurante: a leitura passa pelo RLS
  * (política owner_read → fooddf_private.can_manage), então só volta a linha para quem pode.
  */
-export async function restaurantManagerFromRequest(request: Request, restaurantId: string) {
+export async function restaurantManagerFromRequest(request: Request, restaurantId: string, ownerOnly = false) {
   const token = bearerToken(request);
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -17,7 +17,9 @@ export async function restaurantManagerFromRequest(request: Request, restaurantI
   });
   const { data: userData, error } = await client.auth.getUser(token);
   if (error || !userData.user || !userData.user.email_confirmed_at) return null;
-  const { data: row } = await client.from('restaurants').select('id,name').eq('id', restaurantId).maybeSingle();
+  let restaurantQuery = client.from('restaurants').select('id,name').eq('id', restaurantId);
+  if (ownerOnly) restaurantQuery = restaurantQuery.eq('owner_id', userData.user.id);
+  const { data: row } = await restaurantQuery.maybeSingle();
   if (!row) return null;
   return { user: userData.user, restaurant: row as { id: string; name: string } };
 }
