@@ -18,7 +18,7 @@ import { FoodImage } from './food-image';
 import { PromoHeroBanner } from './promo-banner';
 import TrackOrder from './track-order';
 import { getCitiesForState } from '@/lib/locations';
-import { demoProducts, formatPhone, isOpenNowByHours, money, pixPayload, restaurantCoverKind, restaurantLogoKind, restaurantPath, states, type Customer, type Product, type PublicCatalog, type Restaurant } from '@/lib/domain';
+import { demoProducts, formatPhone, isOpenNowByHours, money, pixPayload, restaurantCoverKind, restaurantLogoKind, restaurantMapsUrl, restaurantPath, states, type Customer, type Product, type PublicCatalog, type Restaurant } from '@/lib/domain';
 import { DEFAULT_CRAVINGS_CATEGORIES, DEFAULT_HOME_HERO_BANNER, FAVORITE_GOOGLE_URL, getRestaurantFavoriteGoogleUrl, type CravingCategoryItem, type SiteBannerItem } from '@/lib/vitrine';
 
 function SparkBurst() {
@@ -476,10 +476,17 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                 {storeIsOpen ? 'Aberto' : 'Fechado'}
               </span>
               <span className="store-meta-divider" aria-hidden="true" />
-              <span className="store-city-inline">
+              <a
+                className="store-city-inline is-map-link"
+                href={restaurantMapsUrl(restaurant)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={restaurant.address ? `Ver no mapa: ${restaurant.address}` : 'Ver no mapa'}
+                aria-label={`Ver localização de ${restaurant.name} no mapa${restaurant.address ? `: ${restaurant.address}, ${restaurant.city} - ${restaurant.state}` : ''}`}
+              >
                 <MapPin size={15} />
                 {restaurant.city} · {restaurant.state}
-              </span>
+              </a>
               <span className="store-meta-divider" aria-hidden="true" />
               <div className="store-header-cta-group">
                 <button
@@ -544,6 +551,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
             priceTo={restaurant.bannerPriceTo}
             image={restaurant.bannerImage}
             fallbackCover={restaurant.cover}
+            restaurantId={restaurant.id}
             link={restaurant.bannerLink}
             onActivateLink={handleBannerMealLink}
           />

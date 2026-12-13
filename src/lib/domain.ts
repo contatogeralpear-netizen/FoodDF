@@ -172,4 +172,13 @@ export const DEMO_RESTAURANT_ID = 'brasa-burger';
 /** Logo a exibir: o enviado pelo restaurante ou a arte "Seu novo visual aqui". */
 export const restaurantLogoKind = (logo: string | null | undefined, id?: string | null) => logo || (id === DEMO_RESTAURANT_ID ? 'logo' : 'placeholder-logo');
 /** Capa a exibir: a enviada pelo restaurante ou a arte "Seu novo visual aqui". */
+/** Imagem do banner promocional: a enviada, a capa ou a arte "Seu novo visual aqui". */
+export const restaurantBannerKind = (image: string | null | undefined, cover: string | null | undefined, id?: string | null) =>
+  image || cover || (id === DEMO_RESTAURANT_ID ? '/images/store/banner-prato-da-casa.webp' : 'placeholder-banner');
 export const restaurantCoverKind = (cover: string | null | undefined, id?: string | null) => cover || (id === DEMO_RESTAURANT_ID ? 'hero' : 'placeholder-cover');
+
+/** Link do Google Maps (abre o app no celular) para o endereço informado no cadastro do restaurante. */
+export function restaurantMapsUrl(r: Pick<Restaurant, 'name' | 'address' | 'city' | 'state'>) {
+  const place = [r.address?.trim() || r.name, r.city, r.state, 'Brasil'].filter(Boolean).join(', ');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+}

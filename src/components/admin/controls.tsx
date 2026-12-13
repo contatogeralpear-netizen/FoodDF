@@ -3,7 +3,7 @@ import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useSt
 import { Upload, X } from 'lucide-react';
 import { adminClient } from '@/lib/admin';
 import { FoodImage } from '../food-image';
-import { restaurantCoverKind, restaurantLogoKind } from '@/lib/domain';
+import { restaurantBannerKind, restaurantCoverKind, restaurantLogoKind } from '@/lib/domain';
 
 export function Toggle({
   checked,
@@ -192,7 +192,7 @@ export function ImageUpload({
   return (
     <div className={`admin-upload ${kind === 'logo' ? 'logo-upload' : kind === 'banner' ? 'banner-upload' : ''}`}>
       <div className="admin-upload-image">
-        <FoodImage kind={value || (kind === 'banner' ? '/images/store/banner-prato-da-casa.webp' : kind === 'logo' ? restaurantLogoKind(null, restaurantId) : kind === 'hero' ? restaurantCoverKind(null, restaurantId) : kind)} label={label} />
+        <FoodImage kind={value || (kind === 'banner' ? restaurantBannerKind(null, null, restaurantId) : kind === 'logo' ? restaurantLogoKind(null, restaurantId) : kind === 'hero' ? restaurantCoverKind(null, restaurantId) : kind)} label={label} />
       </div>
       <input
         ref={ref}

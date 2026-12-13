@@ -35,7 +35,7 @@ import {
   Calculator,
 } from 'lucide-react';
 import { formatContactPhone, type AdminProduct, type AdminRestaurant, type Category, type Hours } from '@/lib/admin';
-import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, restaurantCoverKind, restaurantLogoKind, states } from '@/lib/domain';
+import { hasEnabledHours, isOpenNowByHours, money, RESTAURANT_CATEGORIES, restaurantBannerKind, restaurantCoverKind, restaurantLogoKind, states } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
 import { FoodImage } from '../food-image';
 import { FacebookIcon, InstagramIcon, TikTokIcon } from '../social-card';
@@ -264,6 +264,7 @@ export function BannerEditor({
           priceTo={r.banner_price_to ?? 2490}
           image={r.banner_image_url}
           fallbackCover={r.cover_url}
+          restaurantId={r.id}
           link={r.banner_link}
           preview
         />
@@ -720,7 +721,7 @@ export function RestaurantEditor({
                     <div className="admin-phone-promo">
                       <div className="admin-phone-promo-photo">
                         <FoodImage
-                          kind={r.banner_image_url || r.cover_url || '/images/store/banner-prato-da-casa.webp'}
+                          kind={restaurantBannerKind(r.banner_image_url, r.cover_url, r.id)}
                           label={r.banner_title}
                         />
                       </div>

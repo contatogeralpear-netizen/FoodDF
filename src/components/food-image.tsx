@@ -49,6 +49,30 @@ export function FoodImage({
       </svg>
     );
   }
+  if (kind === 'placeholder-banner') {
+    return (
+      <svg className={`food-image food-image-placeholder ${className}`} viewBox="0 0 1600 520" preserveAspectRatio="xMaxYMid slice" role="img" aria-label={label ? `${label}: envie a imagem do banner` : 'Envie a imagem do banner'}>
+        <defs>
+          <linearGradient id="fd-ph-banner" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#38102f" />
+            <stop offset=".55" stopColor="#7a1f3d" />
+            <stop offset="1" stopColor="#f25c05" />
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="520" fill="url(#fd-ph-banner)" />
+        <circle cx="1480" cy="70" r="170" fill="#fff" fillOpacity=".06" />
+        <circle cx="620" cy="500" r="200" fill="#fff" fillOpacity=".05" />
+        <rect x="760" y="60" width="790" height="400" rx="36" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="6" strokeDasharray="22 16" />
+        <g fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" transform="translate(1090 112)">
+          <rect x="0" y="16" width="130" height="96" rx="18" />
+          <path d="M42 16l10-16h26l10 16" />
+          <circle cx="65" cy="64" r="24" />
+        </g>
+        <text x="1155" y="318" textAnchor="middle" fill="#fff" fontSize="68" fontWeight="800" fontFamily="inherit">Seu novo visual aqui</text>
+        <text x="1155" y="384" textAnchor="middle" fill="#fff" fillOpacity=".85" fontSize="32" fontWeight="600" fontFamily="inherit">Envie a imagem do banner no painel</text>
+      </svg>
+    );
+  }
   if (kind === 'placeholder-cover') {
     return (
       <svg className={`food-image food-image-placeholder ${className}`} viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label ? `${label}: envie sua capa` : 'Envie sua capa'}>

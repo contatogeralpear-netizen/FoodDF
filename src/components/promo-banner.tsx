@@ -1,6 +1,6 @@
 'use client';
 
-import { money } from '@/lib/domain';
+import { money, restaurantBannerKind } from '@/lib/domain';
 import { FoodImage } from './food-image';
 
 export interface PromoBannerProps {
@@ -10,6 +10,7 @@ export interface PromoBannerProps {
   priceTo?: number | null;
   image?: string | null;
   fallbackCover?: string | null;
+  restaurantId?: string | null;
   link?: string;
   onActivateLink?: (link: string) => void;
   preview?: boolean;
@@ -39,6 +40,7 @@ export function PromoHeroBanner({
   priceTo,
   image,
   fallbackCover,
+  restaurantId,
   link,
   onActivateLink,
   preview = false,
@@ -50,7 +52,7 @@ export function PromoHeroBanner({
     <>
       <div className="store-promo-photo">
         <FoodImage
-          kind={image || fallbackCover || '/images/store/banner-prato-da-casa.webp'}
+          kind={restaurantBannerKind(image, fallbackCover, restaurantId)}
           label={title || 'Promoção em destaque'}
         />
       </div>
