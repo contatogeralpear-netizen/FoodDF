@@ -4,10 +4,34 @@ import { restaurantManagerFromRequest } from '@/lib/server/restaurant-auth';
 import { readJson } from '@/lib/server/billing';
 
 const input = z.object({ restaurantId: z.string().regex(/^[a-z0-9-]{1,80}$/), tarefa: z.enum(['descricao', 'promocao', 'gestao']), contexto: z.string().trim().min(5).max(1600) });
+const base = [
+  'Você é redator e consultor de restaurantes brasileiros. Escreva em português do Brasil, com tom caloroso, direto e apetitoso.',
+  'Nunca invente ingredientes, preços, prazos, brindes, prêmios ou promessas que não estejam nas informações do restaurante.',
+  'Pode usar palavras de sabor, textura, aroma e ponto (suculento, crocante, cremoso, gratinado, na brasa) quando combinarem com o que foi informado.',
+  'Entregue somente o texto pronto para uso, sem título, sem aspas, sem markdown com # ou ** e sem comentários sobre a tarefa.',
+].join(' ');
 const instructions = {
-  descricao: 'Redija uma descrição curta de cardápio. Use apenas os ingredientes e características informados.',
-  promocao: 'Crie uma campanha curta para WhatsApp com chamada para ação. Use somente preços e condições fornecidos.',
-  gestao: 'Analise os dados agregados informados pelo gestor, explicite hipóteses, mostre as contas relevantes e proponha uma ação prática.',
+  descricao: [
+    'Tarefa: descrição de um item do cardápio digital.',
+    'Escreva de 2 a 3 frases, com até 280 caracteres no total, que deem vontade de pedir na hora.',
+    'Comece pelo que torna o prato especial, descreva a experiência de comer e cite todos os ingredientes informados de forma natural.',
+    'Não repita a lista de ingredientes na ordem em que foi digitada e não use o nome do prato como primeira palavra.',
+    'Exemplo de entrada: X-Bacon, pão brioche, hambúrguer artesanal 180 g, cheddar, bacon.',
+    'Exemplo de saída: Suculento e generoso: hambúrguer artesanal de 180 g selado na chapa, coberto com cheddar derretido e fatias de bacon crocante. Tudo no pão brioche macio, para matar a fome de verdade.',
+  ].join(' '),
+  promocao: [
+    'Tarefa: mensagem de promoção para enviar no WhatsApp e no status.',
+    'Estrutura: uma primeira linha que chame atenção, de 2 a 4 linhas curtas com o produto e a vantagem, e uma chamada final clara para pedir.',
+    'Use de 2 a 4 emojis combinando com o produto. Para destacar, use *asteriscos simples* no estilo do WhatsApp.',
+    'Use apenas os preços, datas e condições informados. Se não houver prazo, não crie urgência falsa.',
+    'Máximo de 600 caracteres.',
+  ].join(' '),
+  gestao: [
+    'Tarefa: análise de custos, preços ou vendas a partir dos números informados pelo dono.',
+    'Responda em até 4 blocos curtos: Resumo (1 frase), Contas (mostre os cálculos com R$ e %, como margem = (preço - custo) / preço), O que isso indica, e Próximo passo (1 ou 2 ações práticas e específicas).',
+    'Se faltar algum dado essencial, diga qual é e faça a conta com uma hipótese explícita.',
+    'Use linguagem simples, de quem toca o restaurante no dia a dia.',
+  ].join(' '),
 };
 
 export async function POST(request: Request) {
@@ -24,8 +48,8 @@ export async function POST(request: Request) {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(30000),
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: process.env.OPENROUTER_MODEL || 'openrouter/free', max_tokens: 650,
-        messages: [{ role: 'system', content: 'Você trabalha com restaurantes brasileiros. Responda em português do Brasil. ' + instructions[tarefa] }, { role: 'user', content: contexto }] }),
+      body: JSON.stringify({ model: process.env.OPENROUTER_MODEL || 'openrouter/free', max_tokens: 700, temperature: tarefa === 'gestao' ? 0.3 : 0.8,
+        messages: [{ role: 'system', content: base + ' Restaurante: ' + manager.restaurant.name + '. ' + instructions[tarefa] }, { role: 'user', content: contexto }] }),
     });
     if (!response.ok) return jsonError('O provedor de IA está indisponível. Tente mais tarde.', 503);
     const content = (await response.json()).choices?.[0]?.message?.content;
