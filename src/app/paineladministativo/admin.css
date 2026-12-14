@@ -7043,3 +7043,24 @@ html[data-theme='dark'] .wa-admin-settings li { background: #1b131a; border-colo
 .admin-account-delete-word input { width: 100%; min-height: 44px; border: 1.5px solid #f5c2c7; border-radius: 12px; padding: 0 14px; font: inherit; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: #fff; color: #4a1640; }
 .admin-account-delete-word input:focus { outline: none; border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, .15); }
 html[data-theme='dark'] .admin-account-delete-word input { background: #1c131b; color: #f5e9f3; border-color: #6b2a35; }
+
+/* Visão geral com 9 indicadores (inclui o ticket médio): 3 × 3 no computador. */
+.admin-stats.eight.nine {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1200px) {
+  .admin-stats.eight.nine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-stats.eight.nine > :last-child {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 640px) {
+  .admin-stats.eight.nine {
+    grid-template-columns: 1fr;
+  }
+  .admin-stats.eight.nine > :last-child {
+    grid-column: auto;
+  }
+}
