@@ -116,7 +116,6 @@ test('páginas e sitemap expõem apenas lojas públicas; falhas não viram loja 
   assert.match(csv, /preco_hamburguer,DF,,,6,32\.90,31\.90,27\.90,36\.90/);
   assert.equal((await (await fetch(`${base}/indice/dados.json`)).json()).pizza_grande[0].mediana, 6290);
   assert.match(await (await fetch(`${base}/sitemap.xml`)).text(), /\/indice</);
-  assert.equal((await post('/api/assistente', { restaurantId: '630cd918-a62a-4d68-9029-4f70795df1ba', tarefa: 'gestao', contexto: 'Dados de teste' })).status, 401);
 
   const home = await (await fetch(`${base}/`)).text();
   assert.match(home, /href="\/restaurantes\/loja-ativa"/);

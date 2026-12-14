@@ -48,8 +48,8 @@ export const RESERVATIONS_LOCK = {
 };
 
 export const WHATSAPP_LOCK = {
-  title: 'Converse com seus clientes pelo WhatsApp do cardápio',
-  lead: 'Um balão do WhatsApp fica no canto do seu cardápio. O cliente informa o número dele e conversa com você por aqui, em tempo real. Disponível somente no plano Ilimitado.',
+  title: 'Converse com seus clientes pelo WhatsApp interno do cardápio',
+  lead: 'Um balão do WhatsApp fica no canto do seu cardápio. O cliente informa o número dele e conversa com você em tempo real, dentro do site: as mensagens ficam no painel, não no aplicativo WhatsApp. Disponível somente no plano Ilimitado.',
   benefits: [
     'Balão do WhatsApp no canto do cardápio, no celular e no computador',
     'Todas as conversas no menu WhatsApp do painel, com aviso de mensagem nova',

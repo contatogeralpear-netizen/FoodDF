@@ -217,7 +217,7 @@ export function WhatsAppPanel({
           <small>
             {enabled
               ? `${threads.length} ${threads.length === 1 ? 'conversa' : 'conversas'} · ${unreadTotal} ${unreadTotal === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`
-              : 'Seus clientes não veem o balão. Ligue para receber mensagens.'}
+              : 'Seus clientes não veem o balão. Ligue para receber mensagens aqui no painel.'}
           </small>
         </p>
         <button
@@ -276,8 +276,8 @@ export function WhatsAppPanel({
           {!active ? (
             <div className="wa-admin-placeholder">
               <WhatsAppLogo size={46} />
-              <strong>WhatsApp do FOODDF</strong>
-              <small>Escolha uma conversa ao lado para responder. As mensagens chegam sozinhas, sem atualizar a página.</small>
+              <strong>WhatsApp interno do FOODDF</strong>
+              <small>As mensagens dos clientes chegam aqui no painel, não no seu aplicativo WhatsApp. Escolha uma conversa ao lado para responder; as mensagens novas aparecem sozinhas, sem atualizar a página.</small>
             </div>
           ) : (
             <>

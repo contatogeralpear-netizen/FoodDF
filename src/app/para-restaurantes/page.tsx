@@ -522,10 +522,10 @@ export default function RestaurantsLanding() {
             </article>
             <article className="is-wide is-whatsapp">
               <span aria-hidden="true"><WhatsAppLogo size={26} /></span>
-              <h3>Converse com o cliente pelo WhatsApp do cardápio</h3>
+              <h3>Converse com o cliente pelo WhatsApp interno do cardápio</h3>
               <p>
-                Um balão do WhatsApp fica no canto do seu cardápio. O cliente informa o número dele e tira dúvidas na hora, e você responde
-                tudo pelo menu WhatsApp do painel, com aviso de mensagem nova e respostas rápidas.
+                Um balão de chat fica no canto do seu cardápio. É um WhatsApp interno do site: o cliente tira dúvidas na hora e você responde
+                tudo pelo menu WhatsApp do painel, com aviso de mensagem nova e respostas rápidas, sem misturar com o seu aplicativo.
               </p>
               <ul>
                 <li>Conversa em tempo real, só texto, no celular e no computador</li>

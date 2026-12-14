@@ -205,7 +205,7 @@ export function WhatsAppChat({ restaurant, raised }: { restaurant: Restaurant; r
         type="button"
         className={`wa-fab ${raised ? 'is-raised' : ''} ${open ? 'is-open' : ''}`}
         onClick={() => setOpen(v => !v)}
-        aria-label={open ? 'Fechar conversa' : `Conversar com ${restaurant.name} pelo WhatsApp`}
+        aria-label={open ? 'Fechar conversa' : `Conversar com ${restaurant.name} pelo WhatsApp interno do site`}
         aria-expanded={open}
       >
         {open ? <X size={26} /> : <WhatsAppLogo size={30} />}
@@ -229,10 +229,10 @@ export function WhatsAppChat({ restaurant, raised }: { restaurant: Restaurant; r
 
           <div className="wa-body" ref={listRef}>
             <p className="wa-secure">
-              <Lock size={11} /> Conversa direta com o restaurante pelo FOODDF
+              <Lock size={11} /> WhatsApp interno do FOODDF: a conversa acontece só aqui no site, não no aplicativo WhatsApp
             </p>
             <div className="wa-bubble is-them">
-              Olá{saved?.name ? `, ${saved.name.split(' ')[0]}` : ''}! Bem-vindo ao {restaurant.name}. Envie sua mensagem que respondemos por aqui.
+              Olá{saved?.name ? `, ${saved.name.split(' ')[0]}` : ''}! Bem-vindo ao {restaurant.name}. Envie sua mensagem e acompanhe a resposta aqui mesmo, neste chat do cardápio.
             </div>
             {notice && <p className="wa-notice">{notice}</p>}
             {saved && !loaded && (
@@ -285,7 +285,7 @@ export function WhatsAppChat({ restaurant, raised }: { restaurant: Restaurant; r
             </form>
           ) : (
             <form className="wa-start" onSubmit={start}>
-              <p>Para conversar, informe seu nome e seu número de WhatsApp. Só o restaurante vê seu número.</p>
+              <p>Este é um WhatsApp interno do site: as respostas aparecem aqui no cardápio, não no seu aplicativo WhatsApp. Informe seu nome e seu número para o restaurante saber quem é você. Só o restaurante vê seu número.</p>
               <div className="wa-start-row">
                 <input value={name} onChange={e => setName(e.target.value)} placeholder="Seu nome" autoComplete="name" maxLength={100} aria-label="Seu nome" />
                 <input

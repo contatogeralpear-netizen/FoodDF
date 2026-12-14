@@ -46,7 +46,6 @@ Não há comissão sobre as vendas nem taxa de adesão, e o pagamento não passa
 - **Pedidos organizados:** acompanhe cada pedido do recebimento à entrega e receba avaliações dos clientes.
 - **Custo e margem de cada produto:** saiba quanto sobra de cada prato vendido, com calculadoras para formar o preço.
 - **Visitas e cliques:** veja quantas pessoas abriram o seu cardápio e chamaram no WhatsApp.
-- **Assistente de IA:** gere descrições de pratos que dão água na boca, textos de promoção e análises de custos.
 - **No plano Ilimitado:**
   - **gestão financeira** com lucro líquido real;
   - **reservas de mesa**;
