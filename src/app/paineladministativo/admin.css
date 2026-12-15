@@ -7286,3 +7286,32 @@ html[data-theme='dark'] .tables-delete-many { color: #fca5a5 !important; border-
 html[data-theme='dark'] .tables-pick { border-color: #463244; }
 html[data-theme='dark'] .tables-pick small { color: #b9a3b4; }
 html[data-theme='dark'] .tables-pick.is-picked { border-color: #f87171; background: rgba(220, 38, 38, .16); }
+
+/* Reservas: guia "Como configurar suas reservas" */
+.reservations-guide { margin-bottom: 18px; border: 1px solid #f1d9c8; border-radius: 16px; background: #fff8f2; overflow: hidden; }
+.reservations-guide-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 18px; text-align: left; color: #c2410c; }
+.reservations-guide-head > span:first-of-type { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.reservations-guide-head strong { font-size: 15.5px; color: #24101c; }
+.reservations-guide-head small { font-size: 12.5px; color: #7c6270; font-weight: 600; }
+.reservations-guide-bar { width: 120px; height: 6px; border-radius: 99px; background: #f3e1d4; overflow: hidden; flex-shrink: 0; }
+.reservations-guide-bar i { display: block; height: 100%; border-radius: inherit; background: #f97316; transition: width .3s ease; }
+.reservations-guide-steps { list-style: none; margin: 0; padding: 4px 18px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.reservations-guide-steps li { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #ffffff; border: 1px solid #f1e4ea; }
+.reservations-guide-steps li.is-next { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, .12); }
+.reservations-guide-steps li.is-done { opacity: .75; }
+.reservations-guide-steps strong { display: block; font-size: 14px; color: #24101c; margin-bottom: 3px; }
+.reservations-guide-steps p { font-size: 12.8px; line-height: 1.45; color: #5f4a56; }
+.reservations-guide-steps .text-button { margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; color: #c2410c; }
+.reservations-guide-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 900; background: #fde4d2; color: #c2410c; }
+.reservations-guide-steps li.is-done .reservations-guide-num { background: #16a34a; color: #fff; }
+@media (max-width: 640px) { .reservations-guide-bar { display: none; } }
+html[data-theme='dark'] .reservations-guide { background: #221520; border-color: #4a2f3a; }
+html[data-theme='dark'] .reservations-guide-head { color: #fb923c; }
+html[data-theme='dark'] .reservations-guide-head strong,
+html[data-theme='dark'] .reservations-guide-steps strong { color: #f6edf4; }
+html[data-theme='dark'] .reservations-guide-head small { color: #b9a3b4; }
+html[data-theme='dark'] .reservations-guide-bar { background: #3a2633; }
+html[data-theme='dark'] .reservations-guide-steps li { background: #1b1219; border-color: #3a2633; }
+html[data-theme='dark'] .reservations-guide-steps p { color: #c9b6c4; }
+html[data-theme='dark'] .reservations-guide-steps .text-button { color: #fb923c; }
+html[data-theme='dark'] .reservations-guide-num { background: rgba(249, 115, 22, .18); color: #fb923c; }

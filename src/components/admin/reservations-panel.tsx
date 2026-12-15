@@ -44,6 +44,7 @@ import { PremiumLock, RESERVATIONS_LOCK } from './premium-lock';
 import { tableConflict, tableOptions, type RestaurantTable } from '@/lib/tables';
 import { useTables } from './use-tables';
 import { SeatModal, TablesPanel } from './tables-panel';
+import { ReservationsGuide, type GuideStep } from './reservations-guide';
 
 const RESERVATION_DURATIONS = [60, 90, 120, 150, 180, 240];
 const durationLabel = (m: number) => (m % 60 ? `${Math.floor(m / 60)}h${m % 60}` : `${m / 60}h`) + (m === 120 ? ' (recomendado)' : '');
@@ -263,6 +264,47 @@ export function ReservationsPanel({
   const assignTable = (r: Reservation, tableId: string) =>
     void patch(r.id, { table_id: tableId || null }, tableId ? `Reserva ligada à ${tableLabel(tableId)}.` : 'Reserva sem mesa.');
 
+  // Abre as configurações (na aba Reservas) e rola até elas.
+  const goToSettings = () => {
+    setTab('list');
+    window.setTimeout(() => document.getElementById('reservation-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
+  const savedLimits =
+    (restaurant.reservation_auto_tables !== false && activeTables.length > 0) ||
+    (restaurant.reservation_daily_limit || 0) > 0 ||
+    (restaurant.reservation_slot_limit || 0) > 0;
+  const guideSteps: GuideStep[] = [
+    {
+      title: 'Ligue as reservas no cardápio',
+      text: 'Em Configurações de reserva, marque "Receber reservas pelo cardápio" e salve. O botão "Realizar reserva" aparece no seu cardápio.',
+      done: restaurant.reservations_enabled !== false,
+      action: { label: 'Ir para as configurações', onClick: goToSettings },
+    },
+    {
+      title: 'Cadastre suas mesas',
+      text: 'Na aba Mesas, use "Criar várias" para montar o salão de uma vez: quantidade, lugares de cada mesa e área (Salão, Varanda...).',
+      done: activeTables.length > 0,
+      action: { label: 'Abrir a aba Mesas', onClick: () => setTab('tables') },
+    },
+    {
+      title: 'Defina as vagas',
+      text: 'Com "Vagas automáticas pelas mesas", cada reserva ocupa uma mesa que caiba o grupo. Escolha quanto tempo cada reserva fica na mesa (2h é o comum) e salve.',
+      done: savedLimits,
+      action: { label: 'Ajustar as vagas', onClick: goToSettings },
+    },
+    {
+      title: 'Personalize o que o cliente vê',
+      text: 'Preencha "Informações exibidas ao cliente" (tolerância, regras) e o contato para dúvidas. Revise o modelo da mensagem de confirmação.',
+      done: Boolean((restaurant.reservation_info || '').trim() || (restaurant.reservation_contact || '').trim()),
+      action: { label: 'Preencher as informações', onClick: goToSettings },
+    },
+    {
+      title: 'No dia: confirme e receba o cliente',
+      text: 'Até 1h antes, clique em "Enviar mensagem" para confirmar pelo WhatsApp. Quando o cliente chegar, use "Chegou" ou "Sentar cliente" na mesa dele.',
+      done: items.some(r => r.status === 'confirmed' || r.status === 'seated'),
+    },
+  ];
+
   const tabsBar = (
     <div className="reservations-tabs" role="tablist" aria-label="Reservas e mesas">
       {TABS.map(({ id, label, Icon }) => (
@@ -303,6 +345,8 @@ export function ReservationsPanel({
           </button>
         </div>
       )}
+
+      <ReservationsGuide restaurantId={restaurant.id} steps={guideSteps} />
 
       {tabsBar}
 
@@ -478,7 +522,7 @@ export function ReservationsPanel({
           )}
         </section>
 
-        <aside className="admin-card reservations-settings">
+        <aside id="reservation-settings" className="admin-card reservations-settings">
           <h2>Configurações de reserva</h2>
           <div className={`reservations-lock ${paused ? 'is-paused' : ''}`}>
             <span>
