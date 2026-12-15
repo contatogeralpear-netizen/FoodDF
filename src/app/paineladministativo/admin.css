@@ -7211,3 +7211,11 @@ html[data-theme='dark'] .tables-delete-confirm { background: rgba(220, 38, 38, .
 html[data-theme='dark'] .tables-delete { color: #fca5a5 !important; }
 html[data-theme='dark'] .tables-heat td { color: #ffe3cf; background: rgba(255, 105, 20, calc(.08 + var(--heat, 0) * .8)); }
 html[data-theme='dark'] .tables-heat td:not(.has-value) { background: #241923; }
+
+/* Verificação de segurança (Cloudflare Turnstile) no login e cadastro */
+.auth-captcha {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 4px 0 12px;
+}

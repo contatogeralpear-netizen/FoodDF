@@ -7,10 +7,13 @@ import { adminClient, formatContactPhone } from '@/lib/admin';
 import { RESTAURANT_CATEGORIES, states } from '@/lib/domain';
 import { getCitiesForState } from '@/lib/locations';
 import ThemeToggle from '../theme-toggle';
+import { Turnstile, TURNSTILE_SITE_KEY } from '../turnstile';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'recovery';
 
 const CATEGORIES = RESTAURANT_CATEGORIES;
+const CAPTCHA_FAILED = 'A verificação de segurança não foi aceita. Confirme o quadro de verificação e tente de novo.';
+const isCaptchaError = (error: { message?: string }) => /captcha/i.test(error.message || '');
 
 export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; onRecoveryDone: () => void }) {
   const [mode, setMode] = useState<Mode>('login');
@@ -24,6 +27,8 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
   const [cepNote, setCepNote] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [captcha, setCaptcha] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
   const lastLookedUpCep = useRef('');
 
   const [company, setCompany] = useState({
@@ -123,18 +128,21 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
     setError('');
     setMessage('');
     setBusy(true);
+    const needsCaptcha = Boolean(TURNSTILE_SITE_KEY) && current !== 'recovery';
     try {
+      if (needsCaptcha && !captcha) throw Error('Aguarde a verificação de segurança logo acima do botão.');
       const db = adminClient();
       const redirectTo = window.location.origin + '/';
+      const captchaToken = captcha || undefined;
 
       if (current === 'login') {
-        const { error } = await db.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw Error('E-mail ou senha inválidos. Confira seus dados e se o e-mail foi confirmado.');
+        const { error } = await db.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } });
+        if (error) throw Error(isCaptchaError(error) ? CAPTCHA_FAILED : 'E-mail ou senha inválidos. Confira seus dados e se o e-mail foi confirmado.');
       }
 
       if (current === 'forgot') {
-        const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo });
-        if (error) throw error;
+        const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo, captchaToken });
+        if (error) throw isCaptchaError(error) ? Error(CAPTCHA_FAILED) : error;
         setMessage('Se houver uma conta para este e-mail, você receberá um link para alterar a senha.');
       }
 
@@ -146,9 +154,9 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
         const { error } = await db.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: redirectTo, data: { fooddf_signup: company } },
+          options: { emailRedirectTo: redirectTo, data: { fooddf_signup: company }, captchaToken },
         });
-        if (error) throw error;
+        if (error) throw isCaptchaError(error) ? Error(CAPTCHA_FAILED) : error;
         setMessage('Confira seu e-mail para confirmar a conta. Depois, entre para concluir o cadastro do estabelecimento.');
       }
 
@@ -164,6 +172,8 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
     } catch (err) {
       setError((err as Error).message || 'Não foi possível concluir. Tente novamente.');
     } finally {
+      // O token da verificação vale uma única vez: pede um novo para a próxima tentativa.
+      if (needsCaptcha) setCaptchaReset(n => n + 1);
       setBusy(false);
     }
   }
@@ -559,6 +569,8 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
                   )}
                 </>
               )}
+
+              {current !== 'recovery' && <Turnstile onToken={setCaptcha} resetKey={captchaReset} className="auth-captcha" />}
 
               <button className={`auth-submit-btn ${isSignup ? '' : 'is-lg'}`} disabled={busy} type="submit">
                 {busy
