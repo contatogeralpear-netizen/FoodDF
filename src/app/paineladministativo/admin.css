@@ -7219,3 +7219,51 @@ html[data-theme='dark'] .tables-heat td:not(.has-value) { background: #241923; }
   width: 100%;
   margin: 4px 0 12px;
 }
+
+/* Login em duas etapas: e-mail confirmado na etapa da senha */
+.auth-login-email {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 8px 0 16px;
+  border: 1px solid #d8d2d6;
+  border-radius: 8px;
+  background: #f7f3f6;
+}
+
+.auth-login-email-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15.5px;
+  color: #24101c;
+}
+
+.auth-login-email-change {
+  flex-shrink: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #c2410c;
+}
+
+.auth-login-email-change:hover {
+  background: rgba(194, 65, 12, 0.08);
+}
+
+html[data-theme='dark'] .auth-login-email {
+  background: #1b1219;
+  border-color: #463244;
+}
+
+html[data-theme='dark'] .auth-login-email-value {
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .auth-login-email-change {
+  color: #fb923c;
+}

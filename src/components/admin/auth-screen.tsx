@@ -22,6 +22,8 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  // Login em duas etapas: primeiro o e-mail, depois a senha (e a verificação de segurança).
+  const [loginStep, setLoginStep] = useState<'email' | 'password'>('email');
   const [busy, setBusy] = useState(false);
   const [cepLoading, setCepLoading] = useState(false);
   const [cepNote, setCepNote] = useState('');
@@ -52,9 +54,11 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
 
   const current = recovery ? 'recovery' : mode;
   const isSignup = current === 'signup';
+  const showPasswordStep = current === 'login' && loginStep === 'password';
 
   function change(next: Mode) {
     setMode(next);
+    setLoginStep('email');
     setMessage('');
     setError('');
     setCepNote('');
@@ -125,6 +129,13 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (current === 'login' && loginStep === 'email') {
+      setError('');
+      setMessage('');
+      setEmail(v => v.trim());
+      setLoginStep('password');
+      return;
+    }
     setError('');
     setMessage('');
     setBusy(true);
@@ -497,21 +508,44 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
                 </>
               ) : (
                 <>
-                  {current !== 'recovery' && (
+                  {current !== 'recovery' && !showPasswordStep && (
                     <label className="auth-field auth-field-lg">
                       <span className="auth-label">E-mail de acesso</span>
                       <input
                         required
                         type="email"
-                        autoComplete="email"
+                        autoComplete={current === 'login' ? 'username' : 'email'}
                         placeholder="Digite seu e-mail"
                         value={email}
+                        autoFocus={current === 'login'}
                         onChange={e => setEmail(e.target.value)}
                       />
                     </label>
                   )}
 
-                  {current !== 'forgot' && (
+                  {showPasswordStep && (
+                    <div className="auth-field auth-field-lg">
+                      <span className="auth-label">E-mail de acesso</span>
+                      <div className="auth-login-email">
+                        {/* Mantém o e-mail no formulário para o gerenciador de senhas associar a senha à conta. */}
+                        <input type="email" name="email" autoComplete="username" value={email} readOnly hidden />
+                        <span className="auth-login-email-value">{email}</span>
+                        <button
+                          type="button"
+                          className="auth-login-email-change"
+                          onClick={() => {
+                            setLoginStep('email');
+                            setPassword('');
+                            setError('');
+                          }}
+                        >
+                          Trocar
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {current !== 'forgot' && !(current === 'login' && loginStep === 'email') && (
                     <div className="auth-field auth-field-lg">
                       <label htmlFor="login-password" className="auth-label">
                         {current === 'recovery' ? 'Nova senha' : 'Senha'}
@@ -524,6 +558,7 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
                           minLength={current === 'login' ? 1 : 10}
                           autoComplete={current === 'login' ? 'current-password' : 'new-password'}
                           placeholder="Digite sua senha"
+                          autoFocus={showPasswordStep}
                           value={password}
                           onChange={e => setPassword(e.target.value)}
                         />
@@ -570,13 +605,17 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
                 </>
               )}
 
-              {current !== 'recovery' && <Turnstile onToken={setCaptcha} resetKey={captchaReset} className="auth-captcha" />}
+              {current !== 'recovery' && !(current === 'login' && loginStep === 'email') && (
+                <Turnstile onToken={setCaptcha} resetKey={captchaReset} className="auth-captcha" />
+              )}
 
               <button className={`auth-submit-btn ${isSignup ? '' : 'is-lg'}`} disabled={busy} type="submit">
                 {busy
                   ? 'Aguarde…'
                   : current === 'login'
-                    ? 'Entrar no painel'
+                    ? loginStep === 'email'
+                      ? 'Continuar'
+                      : 'Entrar no painel'
                     : current === 'signup'
                       ? 'Criar conta grátis'
                       : current === 'forgot'
