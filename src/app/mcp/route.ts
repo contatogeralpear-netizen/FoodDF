@@ -3,7 +3,7 @@ import { getCatalog, RestaurantNotFoundError } from '@/lib/server/catalog';
 import { database, hasDatabase } from '@/lib/server/supabase';
 import { MASTER_PLAN_OPTIONS, restaurantPath } from '@/lib/domain';
 import { siteOrigin } from '@/lib/seo';
-import { checkOrigin } from '@/lib/server/http';
+import { checkOrigin, rateLimit } from '@/lib/server/http';
 import { getMarketIndex } from '@/lib/server/market-index';
 
 const version = '2025-06-18';
@@ -25,6 +25,11 @@ export async function POST(request: Request) {
   if (!checkOrigin(request)) return new Response(null, { status: 403 });
   const negotiated = request.headers.get('MCP-Protocol-Version');
   if (negotiated && negotiated !== version) return failure(null, -32600, 'Versão incompatível.', 400);
+  // Recusa corpos grandes antes de lê-los e limita a frequência por IP (60 por minuto).
+  if (Number(request.headers.get('content-length') || 0) > 16000) return new Response(null, { status: 413 });
+  // Rota pública e só de leitura: se o limitador estiver indisponível, segue sem ele.
+  const allowed = await rateLimit(request, 'mcp', 60).catch(() => true);
+  if (!allowed) return failure(null, -32000, 'Muitas requisições. Aguarde um minuto.', 429);
   const text = await request.text();
   if (text.length > 16000) return new Response(null, { status: 413 });
   let value: unknown;

@@ -6,9 +6,10 @@ export const runtime = 'nodejs';
 // Só processa a fila preenchida pelo banco (fooddf_private.purge_restaurant), então chamar
 // esta rota fora do agendamento não apaga nada além do que já estava marcado para exclusão.
 export async function GET(request: Request) {
-  // Com CRON_SECRET definido na Vercel, só o agendador (que envia o Bearer) consegue disparar.
+  // Só o agendador da Vercel (que envia o Bearer com CRON_SECRET) consegue disparar.
+  // Sem CRON_SECRET configurado a rota fica fechada, em vez de aberta a qualquer pessoa.
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && request.headers.get('authorization') !== `Bearer ${cronSecret}`) return new Response(null, { status: 401 });
+  if (!cronSecret || request.headers.get('authorization') !== `Bearer ${cronSecret}`) return new Response(null, { status: 401 });
   if (!process.env.SUPABASE_SECRET_KEY) return new Response(null, { status: 204 });
   const db = database(true);
   const { data, error } = await db.rpc('fooddf_storage_cleanup_next', { p_limit: 20 });

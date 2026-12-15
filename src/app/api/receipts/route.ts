@@ -7,6 +7,8 @@ import { detectReceiptType } from '@/lib/server/order-validation';
 export const runtime = 'nodejs';
 const maxBytes = 4 * 1024 * 1024;
 const bucket = 'payment-receipts';
+// Link de leitura do comprovante: 1 hora basta para baixar; um novo link é gerado a cada consulta.
+const RECEIPT_URL_TTL = 3600;
 
 export async function POST(request: Request) {
   if (!checkOrigin(request)) return jsonError('Origem não permitida.', 403);
@@ -29,9 +31,9 @@ export async function POST(request: Request) {
     if (order.data.payment_method !== 'pix') return jsonError('Este pedido não utiliza Pix.', 409);
     if (Date.now() - Date.parse(order.data.created_at) > 86400000) return jsonError('O prazo de envio deste comprovante encerrou.', 410);
     if (order.data.receipt_path) {
-      const signed = await db.storage.from(bucket).createSignedUrl(order.data.receipt_path, 86400, { download: `comprovante.${type.extension}` });
+      const signed = await db.storage.from(bucket).createSignedUrl(order.data.receipt_path, RECEIPT_URL_TTL, { download: `comprovante.${type.extension}` });
       if (signed.error) throw new Error('Receipt unavailable');
-      return Response.json({ fileName: `comprovante.${type.extension}`, url: signed.data.signedUrl, expiresIn: 86400 }, { headers: { 'Cache-Control': 'no-store' } });
+      return Response.json({ fileName: `comprovante.${type.extension}`, url: signed.data.signedUrl, expiresIn: RECEIPT_URL_TTL }, { headers: { 'Cache-Control': 'no-store' } });
     }
     const path = `${orderId}/${randomUUID()}.${type.extension}`;
     const uploaded = await db.storage.from(bucket).upload(path, bytes, { contentType: type.mime, upsert: false });
@@ -41,9 +43,9 @@ export async function POST(request: Request) {
       await db.storage.from(bucket).remove([path]);
       return jsonError('O comprovante já foi anexado. Atualize o pedido para continuar.', 409);
     }
-    const signed = await db.storage.from(bucket).createSignedUrl(path, 86400, { download: `comprovante.${type.extension}` });
+    const signed = await db.storage.from(bucket).createSignedUrl(path, RECEIPT_URL_TTL, { download: `comprovante.${type.extension}` });
     if (signed.error) throw new Error('Signed URL failed');
-    return Response.json({ fileName: file.name.slice(0,150), url: signed.data.signedUrl, expiresIn: 86400 }, { headers: { 'Cache-Control': 'no-store' } });
+    return Response.json({ fileName: file.name.slice(0,150), url: signed.data.signedUrl, expiresIn: RECEIPT_URL_TTL }, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
     return jsonError('Não foi possível anexar o comprovante. Tente novamente.', 503);
   }
