@@ -4341,6 +4341,7 @@ html[data-theme='dark'] .reservation-steps li.done { background: #1d3a27; color:
 .reservation-people button { width: 42px; height: 42px; border-radius: 11px; border: 0; background: var(--lavender); color: var(--plum); display: grid; place-items: center; cursor: pointer; }
 .reservation-people button:disabled { opacity: .4; cursor: not-allowed; }
 .reservation-people strong { font-size: 17px; color: var(--plum); }
+.reservation-people-hint { margin: 8px 2px 0; font-size: 12.5px; line-height: 1.4; color: var(--muted, #6b5c66); }
 .reservation-days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
 .reservation-days button { flex: 0 0 64px; display: grid; justify-items: center; gap: 1px; padding: 8px 4px; border-radius: 13px; border: 1.5px solid var(--line); background: #fff; color: var(--plum); cursor: pointer; scroll-snap-align: start; font: inherit; }
 .reservation-days button b { font-size: 19px; line-height: 1.15; }

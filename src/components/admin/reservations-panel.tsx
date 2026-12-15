@@ -44,6 +44,9 @@ import { PremiumLock, RESERVATIONS_LOCK } from './premium-lock';
 import { tableConflict, tableOptions, type RestaurantTable } from '@/lib/tables';
 import { useTables } from './use-tables';
 import { SeatModal, TablesPanel } from './tables-panel';
+
+const RESERVATION_DURATIONS = [60, 90, 120, 150, 180, 240];
+const durationLabel = (m: number) => (m % 60 ? `${Math.floor(m / 60)}h${m % 60}` : `${m / 60}h`) + (m === 120 ? ' (recomendado)' : '');
 import { TablesHistory } from './tables-history';
 
 type Tab = 'list' | 'tables' | 'history';
@@ -98,6 +101,8 @@ export function ReservationsPanel({
     reservation_message: restaurant.reservation_message || DEFAULT_RESERVATION_MESSAGE,
     reservation_daily_limit: restaurant.reservation_daily_limit || 0,
     reservation_slot_limit: restaurant.reservation_slot_limit || 0,
+    reservation_auto_tables: restaurant.reservation_auto_tables !== false,
+    reservation_duration: restaurant.reservation_duration || 120,
   });
   const [savingSettings, setSavingSettings] = useState(false);
   const [paused, setPaused] = useState(restaurant.reservations_paused === true);
@@ -226,6 +231,7 @@ export function ReservationsPanel({
       ...settings,
       reservation_daily_limit: limit(settings.reservation_daily_limit),
       reservation_slot_limit: limit(settings.reservation_slot_limit),
+      reservation_duration: Math.min(360, Math.max(30, Math.round(settings.reservation_duration || 120))),
       reservation_info: settings.reservation_info.trim(),
       reservation_contact: settings.reservation_contact.trim(),
       reservation_message: settings.reservation_message.trim(),
@@ -242,6 +248,8 @@ export function ReservationsPanel({
 
   const tables = tablesApi.tables;
   const activeTables = tables.filter(t => t.active);
+  const tablesMode = settings.reservation_auto_tables && activeTables.length > 0;
+  const maxSeats = activeTables.reduce((m, t) => Math.max(m, t.seats), 0);
   const tableLabel = (id?: string | null) => tables.find(t => t.id === id)?.label;
 
   const markSeated = (reservationId: string, tableId: string | null) =>
@@ -513,8 +521,45 @@ export function ReservationsPanel({
             </h3>
             <p className="admin-muted">
               Conforme os clientes reservam, as vagas diminuem. Quando acabam, o cliente vê: &quot;Não temos vagas disponíveis. Volte mais tarde
-              ou escolha outro dia ou outro horário&quot;. Deixe 0 para não limitar. Reservas canceladas liberam a vaga.
+              ou escolha outro dia ou outro horário&quot;. Reservas canceladas e clientes que não compareceram liberam a vaga.
             </p>
+            <label className="reservations-toggle">
+              <input
+                type="checkbox"
+                checked={settings.reservation_auto_tables}
+                onChange={e => setSettings(s => ({ ...s, reservation_auto_tables: e.target.checked }))}
+              />
+              <span>
+                <strong>Vagas automáticas pelas mesas</strong>
+                <small>Cada reserva ocupa uma mesa que caiba o grupo. Criou, excluiu ou desativou mesas, as vagas mudam sozinhas.</small>
+              </span>
+            </label>
+            {tablesMode ? (
+              <div className="reservations-tables-limit">
+                <p>
+                  <Armchair size={15} /> <b>{activeTables.length}</b> {activeTables.length === 1 ? 'mesa ativa' : 'mesas ativas'} (
+                  {activeTables.reduce((s, t) => s + t.seats, 0)} lugares, a maior para {maxSeats}). Um horário fica esgotado quando não sobra mesa
+                  livre para o grupo. Grupos acima de {maxSeats} pessoas são orientados a falar com você.
+                </p>
+                <label className="field">
+                  <span>Tempo de cada reserva na mesa</span>
+                  <select
+                    value={settings.reservation_duration}
+                    onChange={e => setSettings(s => ({ ...s, reservation_duration: Number(e.target.value) }))}
+                  >
+                    {RESERVATION_DURATIONS.map(m => (
+                      <option key={m} value={m}>
+                        {durationLabel(m)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            ) : settings.reservation_auto_tables ? (
+              <p className="admin-muted">
+                <Armchair size={14} /> Cadastre suas mesas na aba <b>Mesas</b> para as vagas seguirem o salão. Até lá, vale o limite por horário abaixo.
+              </p>
+            ) : null}
             <div className="admin-fields two">
               <label className="field">
                 <span>Reservas por dia</span>
@@ -528,38 +573,22 @@ export function ReservationsPanel({
                   onChange={e => setSettings(s => ({ ...s, reservation_daily_limit: Number(e.target.value) || 0 }))}
                 />
               </label>
-              <label className="field">
-                <span>Reservas por horário</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={1000}
-                  inputMode="numeric"
-                  value={settings.reservation_slot_limit || ''}
-                  placeholder="Sem limite"
-                  onChange={e => setSettings(s => ({ ...s, reservation_slot_limit: Number(e.target.value) || 0 }))}
-                />
-              </label>
+              {!tablesMode && (
+                <label className="field">
+                  <span>Reservas por horário</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={1000}
+                    inputMode="numeric"
+                    value={settings.reservation_slot_limit || ''}
+                    placeholder="Sem limite"
+                    onChange={e => setSettings(s => ({ ...s, reservation_slot_limit: Number(e.target.value) || 0 }))}
+                  />
+                </label>
+              )}
             </div>
-            {activeTables.length > 0 && (
-              <div className="reservations-tables-limit">
-                <p>
-                  <Armchair size={15} /> Você tem <b>{activeTables.length}</b> {activeTables.length === 1 ? 'mesa ativa' : 'mesas ativas'} (
-                  {activeTables.reduce((s, t) => s + t.seats, 0)} lugares). Cada reserva ocupa uma mesa.
-                </p>
-                {settings.reservation_slot_limit !== activeTables.length ? (
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => setSettings(s => ({ ...s, reservation_slot_limit: activeTables.length }))}
-                  >
-                    Usar {activeTables.length} reservas por horário
-                  </button>
-                ) : (
-                  <small>O limite por horário já acompanha suas mesas.</small>
-                )}
-              </div>
-            )}
+            <small className="admin-muted">Deixe em branco para não limitar.</small>
           </div>
           <label className="field">
             <span>Informações exibidas ao cliente</span>

@@ -7267,3 +7267,22 @@ html[data-theme='dark'] .auth-login-email-value {
 html[data-theme='dark'] .auth-login-email-change {
   color: #fb923c;
 }
+
+/* Mesas: excluir várias e menu de áreas */
+.tables-delete-many { color: #b42318 !important; border-color: rgba(180, 35, 24, .35) !important; }
+.tables-area-custom { display: flex; align-items: center; gap: 8px; }
+.tables-area-custom input { flex: 1; }
+.tables-area-custom .text-button { flex-shrink: 0; font-size: 13px; }
+.tables-pick-all { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; font-weight: 800; font-size: 14px; cursor: pointer; }
+.tables-pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 320px; overflow-y: auto; padding: 2px; margin-bottom: 12px; }
+.tables-pick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e3dce1; border-radius: 10px; cursor: pointer; }
+.tables-pick span { display: grid; gap: 2px; min-width: 0; }
+.tables-pick b { font-size: 14px; }
+.tables-pick small { font-size: 12px; color: #7c6270; }
+.tables-pick.is-picked { border-color: #d92d20; background: #fdecec; }
+.tables-pick.is-disabled { opacity: .55; cursor: not-allowed; }
+.reservations-tables-limit .field { margin-top: 10px; max-width: 320px; }
+html[data-theme='dark'] .tables-delete-many { color: #fca5a5 !important; border-color: rgba(252, 165, 165, .35) !important; }
+html[data-theme='dark'] .tables-pick { border-color: #463244; }
+html[data-theme='dark'] .tables-pick small { color: #b9a3b4; }
+html[data-theme='dark'] .tables-pick.is-picked { border-color: #f87171; background: rgba(220, 38, 38, .16); }

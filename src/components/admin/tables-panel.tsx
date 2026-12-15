@@ -64,6 +64,7 @@ export function TablesPanel({
   const [seating, setSeating] = useState<{ tableId?: string; reservationId?: string } | null>(null);
   const [editing, setEditing] = useState<TableDraft | null>(null);
   const [bulk, setBulk] = useState(false);
+  const [bulkDelete, setBulkDelete] = useState(false);
 
   const { tables, sessions } = api;
   const areas = useMemo(() => areasOf(tables), [tables]);
@@ -156,6 +157,11 @@ export function TablesPanel({
             </div>
           )}
           <div className="tables-toolbar-actions">
+            {tables.length > 0 && (
+              <button type="button" className="button outline small tables-delete-many" onClick={() => setBulkDelete(true)}>
+                <Trash2 size={15} /> Excluir mesas
+              </button>
+            )}
             <button type="button" className="button outline small" onClick={() => setBulk(true)}>
               <LayoutGrid size={15} /> Criar várias
             </button>
@@ -234,6 +240,14 @@ export function TablesPanel({
             if (err) onError(err);
             else flash(`${selectedTable.label} ativada.`);
           }}
+          onDelete={async () => {
+            const err = await api.removeTable(selectedTable.id);
+            if (!err) {
+              setSelected(null);
+              flash(`${selectedTable.label} excluída. O histórico dela continua nos relatórios.`);
+            }
+            return err;
+          }}
         />
       )}
 
@@ -272,6 +286,21 @@ export function TablesPanel({
             if (!err) {
               setEditing(null);
               flash('Mesa excluída. O histórico dela continua nos relatórios.');
+            }
+            return err;
+          }}
+        />
+      )}
+
+      {bulkDelete && (
+        <BulkDeleteModal
+          tables={tables}
+          onClose={() => setBulkDelete(false)}
+          onDelete={async ids => {
+            const err = await api.removeMany(ids);
+            if (!err) {
+              setBulkDelete(false);
+              flash(`${ids.length} ${ids.length === 1 ? 'mesa excluída' : 'mesas excluídas'}. O histórico continua nos relatórios.`);
             }
             return err;
           }}
@@ -552,6 +581,7 @@ function TableActionModal({
   onRelease,
   onEdit,
   onActivate,
+  onDelete,
 }: {
   table: RestaurantTable;
   reservations: Reservation[];
@@ -561,7 +591,11 @@ function TableActionModal({
   onRelease: () => void;
   onEdit: () => void;
   onActivate: () => void;
+  onDelete: () => Promise<string | null>;
 }) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [err, setErr] = useState('');
   const state = tableState(table, reservations, now);
   const today = laterTodayFor(table, reservations, now);
   return (
@@ -626,6 +660,40 @@ function TableActionModal({
             <Pencil size={16} /> Editar mesa
           </button>
         </div>
+        {err && (
+          <p className="reservation-error" role="alert">
+            {err}
+          </p>
+        )}
+        {confirmDelete ? (
+          <div className="tables-delete-confirm">
+            <span>Excluir {table.label}? As reservas ligadas a ela ficam sem mesa.</span>
+            <button
+              type="button"
+              className="button small reservation-delete-btn"
+              disabled={deleting}
+              onClick={async () => {
+                setDeleting(true);
+                const e = await onDelete();
+                setDeleting(false);
+                if (e) setErr(e);
+              }}
+            >
+              Excluir
+            </button>
+            <button type="button" className="icon-button" aria-label="Manter mesa" onClick={() => setConfirmDelete(false)}>
+              <X size={16} />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="text-button tables-delete"
+            onClick={() => (state === 'occupied' ? setErr('Libere a mesa antes de excluir.') : setConfirmDelete(true))}
+          >
+            <Trash2 size={14} /> Excluir mesa
+          </button>
+        )}
       </section>
     </div>
   );
@@ -809,15 +877,7 @@ function TableFormModal({
             <span>Lugares</span>
             <input type="number" min={1} max={50} inputMode="numeric" value={v.seats || ''} onChange={e => set('seats', Number(e.target.value) || 0)} />
           </label>
-          <label className="field">
-            <span>Área</span>
-            <input maxLength={40} list="table-areas" value={v.area} onChange={e => set('area', e.target.value)} placeholder="Ex.: Salão, Varanda" />
-            <datalist id="table-areas">
-              {[...new Set([DEFAULT_AREA, 'Varanda', 'Área externa', 'Mezanino', ...areas])].map(a => (
-                <option key={a} value={a} />
-              ))}
-            </datalist>
-          </label>
+          <AreaField value={v.area} areas={areas} onChange={a => set('area', a)} />
           <label className="field">
             <span>Formato</span>
             <select value={v.shape} onChange={e => set('shape', e.target.value as TableDraft['shape'])}>
@@ -939,15 +999,7 @@ function BulkTablesModal({
             <span>Começar no número</span>
             <input type="number" min={0} max={9999} inputMode="numeric" value={first} onChange={e => setFirst(Math.max(0, Number(e.target.value) || 0))} />
           </label>
-          <label className="field">
-            <span>Área</span>
-            <input maxLength={40} list="bulk-areas" value={area} onChange={e => setArea(e.target.value)} />
-            <datalist id="bulk-areas">
-              {[...new Set([DEFAULT_AREA, 'Varanda', 'Área externa', 'Mezanino', ...areas])].map(a => (
-                <option key={a} value={a} />
-              ))}
-            </datalist>
-          </label>
+          <AreaField value={area} areas={areas} onChange={setArea} />
           <label className="field">
             <span>Formato</span>
             <select value={shape} onChange={e => setShape(e.target.value as TableDraft['shape'])}>
@@ -985,6 +1037,146 @@ function BulkTablesModal({
         >
           <Plus size={16} /> Criar {count > 0 ? count : ''} {count === 1 ? 'mesa' : 'mesas'}
         </button>
+        <button type="button" className="text-button" onClick={onClose}>
+          <RotateCcw size={14} /> Voltar
+        </button>
+      </section>
+    </div>
+  );
+}
+
+const AREA_OPTIONS = [DEFAULT_AREA, 'Varanda', 'Área externa', 'Terraço', 'Mezanino', 'Bar', 'Área VIP', 'Espaço kids'];
+const OTHER_AREA = '__outra__';
+
+/** Menu de áreas comuns, com as áreas que o restaurante já usa e a opção de digitar outra. */
+function AreaField({ value, areas, onChange }: { value: string; areas: string[]; onChange: (area: string) => void }) {
+  const options = [...new Set([...AREA_OPTIONS, ...areas.filter(Boolean)])];
+  const [typing, setTyping] = useState(() => Boolean(value) && !options.includes(value));
+  return (
+    <label className="field">
+      <span>Área</span>
+      {typing ? (
+        <div className="tables-area-custom">
+          <input autoFocus maxLength={40} value={value} onChange={e => onChange(e.target.value)} placeholder="Ex.: Deck, Salão 2" />
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              setTyping(false);
+              if (!options.includes(value)) onChange(DEFAULT_AREA);
+            }}
+          >
+            Ver lista
+          </button>
+        </div>
+      ) : (
+        <select
+          value={options.includes(value) ? value : DEFAULT_AREA}
+          onChange={e => {
+            if (e.target.value === OTHER_AREA) {
+              setTyping(true);
+              onChange('');
+            } else onChange(e.target.value);
+          }}
+        >
+          {options.map(a => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+          <option value={OTHER_AREA}>Outra área…</option>
+        </select>
+      )}
+    </label>
+  );
+}
+
+function BulkDeleteModal({
+  tables,
+  onClose,
+  onDelete,
+}: {
+  tables: RestaurantTable[];
+  onClose: () => void;
+  onDelete: (ids: string[]) => Promise<string | null>;
+}) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const occupied = (t: RestaurantTable) => Boolean(t.occupied_since);
+  const selectable = tables.filter(t => !occupied(t));
+  const all = selectable.length > 0 && picked.length === selectable.length;
+  const toggle = (id: string) => {
+    setConfirm(false);
+    setPicked(old => (old.includes(id) ? old.filter(x => x !== id) : [...old, id]));
+  };
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <section className="modal tables-modal" role="dialog" aria-modal="true" aria-labelledby="bulk-delete-title" onClick={e => e.stopPropagation()}>
+        <button className="modal-close icon-button" autoFocus aria-label="Fechar" onClick={onClose}>
+          <X />
+        </button>
+        <h2 id="bulk-delete-title">Excluir mesas</h2>
+        <p className="admin-muted">Marque as mesas que saíram do salão. Mesas ocupadas precisam ser liberadas antes. O histórico continua nos relatórios.</p>
+        <label className="tables-pick-all">
+          <input
+            type="checkbox"
+            checked={all}
+            disabled={!selectable.length}
+            onChange={() => {
+              setConfirm(false);
+              setPicked(all ? [] : selectable.map(t => t.id));
+            }}
+          />
+          <span>Selecionar todas ({selectable.length})</span>
+        </label>
+        <div className="tables-pick-list">
+          {tables.map(t => (
+            <label key={t.id} className={`tables-pick ${picked.includes(t.id) ? 'is-picked' : ''} ${occupied(t) ? 'is-disabled' : ''}`}>
+              <input type="checkbox" checked={picked.includes(t.id)} disabled={occupied(t)} onChange={() => toggle(t.id)} />
+              <span>
+                <b>{t.label}</b>
+                <small>
+                  {t.area} · {t.seats} {t.seats === 1 ? 'lugar' : 'lugares'}
+                  {occupied(t) ? ' · ocupada' : ''}
+                </small>
+              </span>
+            </label>
+          ))}
+        </div>
+        {err && (
+          <p className="reservation-error" role="alert">
+            {err}
+          </p>
+        )}
+        {confirm ? (
+          <div className="tables-delete-confirm">
+            <span>
+              Excluir {picked.length} {picked.length === 1 ? 'mesa' : 'mesas'}? As reservas ligadas a elas ficam sem mesa.
+            </span>
+            <button
+              type="button"
+              className="button small reservation-delete-btn"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                const e = await onDelete(picked);
+                setBusy(false);
+                if (e) setErr(e);
+              }}
+            >
+              Excluir
+            </button>
+            <button type="button" className="icon-button" aria-label="Cancelar exclusão" onClick={() => setConfirm(false)}>
+              <X size={16} />
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="button wide reservation-delete-btn" disabled={!picked.length} onClick={() => setConfirm(true)}>
+            <Trash2 size={16} /> {picked.length ? `Excluir ${picked.length} ${picked.length === 1 ? 'mesa' : 'mesas'}` : 'Escolha as mesas'}
+          </button>
+        )}
         <button type="button" className="text-button" onClick={onClose}>
           <RotateCcw size={14} /> Voltar
         </button>

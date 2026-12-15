@@ -122,17 +122,68 @@ export type ReservationAvailability = {
   dailyLimit: number; // 0 = sem limite
   slotLimit: number; // 0 = sem limite
   taken: Record<string, { total: number; slots: Record<string, number> }>;
+  /** Lugares das mesas ativas (maior primeiro). Vazio = vagas pelo limite manual. */
+  tables?: number[];
+  /** Minutos que cada reserva ocupa a mesa. */
+  duration?: number;
+  /** Tamanhos dos grupos já reservados, por dia e horário (HH:MM). */
+  bookings?: Record<string, Record<string, number[]>>;
 };
 
 export const RESERVATIONS_PAUSED_MESSAGE = 'No momento as reservas estão indisponíveis.';
 export const RESERVATIONS_FULL_MESSAGE = 'Não temos vagas disponíveis. Volte mais tarde ou escolha outro dia ou outro horário.';
 
+/** As vagas seguem as mesas ativas (em vez do limite manual por horário)? */
+export const usesTables = (av: ReservationAvailability | null) => Boolean(av?.tables?.length);
+
+/** Maior mesa ativa (0 = sem mesas). */
+export const maxTableSeats = (av: ReservationAvailability | null) => av?.tables?.[0] || 0;
+
+const toMinutes = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
+
+/**
+ * Cada reserva precisa de uma mesa com lugares suficientes. As mesas que servem a um grupo
+ * formam conjuntos encaixados, então basta conferir, para cada tamanho s, se as reservas com
+ * s ou mais pessoas não passam das mesas com s ou mais lugares. Mesma regra do banco.
+ */
+export function tablesFit(tables: number[], booked: number[], party: number, extra = 1) {
+  const max = tables[0] || 0;
+  if (party > max) return false;
+  const all = [...booked.map(n => Math.min(n, max)), ...Array(extra).fill(party)];
+  for (const size of new Set(all)) {
+    if (all.filter(n => n >= size).length > tables.filter(t => t >= size).length) return false;
+  }
+  return true;
+}
+
+/** Quantas reservas de "party" pessoas ainda cabem nas mesas neste horário. */
+function tableSpots(av: ReservationAvailability, date: string, time: string, party: number) {
+  const tables = av.tables || [];
+  const duration = av.duration || 120;
+  const at = toMinutes(time);
+  const booked = Object.entries(av.bookings?.[date] || {})
+    .filter(([t]) => Math.abs(toMinutes(t) - at) < duration)
+    .flatMap(([, sizes]) => sizes);
+  let n = 0;
+  while (n < tables.length && tablesFit(tables, booked, party, n + 1)) n++;
+  return n;
+}
+
 /** Vagas que ainda restam no dia e em um horário (null = sem limite). */
-export function remainingSpots(av: ReservationAvailability | null, date: string, time?: string) {
+export function remainingSpots(av: ReservationAvailability | null, date: string, time?: string, party = 1) {
   if (!av) return { day: null as number | null, slot: null as number | null };
   const t = av.taken[date];
   const day = av.dailyLimit > 0 ? Math.max(0, av.dailyLimit - (t?.total || 0)) : null;
-  const slot = time && av.slotLimit > 0 ? Math.max(0, av.slotLimit - (t?.slots[time] || 0)) : null;
+  const slot = !time
+    ? null
+    : usesTables(av)
+      ? tableSpots(av, date, time, party)
+      : av.slotLimit > 0
+        ? Math.max(0, av.slotLimit - (t?.slots[time] || 0))
+        : null;
   return { day, slot };
 }
 

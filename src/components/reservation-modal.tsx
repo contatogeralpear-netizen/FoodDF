@@ -13,6 +13,8 @@ import {
   RESERVATIONS_FULL_MESSAGE,
   RESERVATIONS_PAUSED_MESSAGE,
   type ReservationAvailability,
+  usesTables,
+  maxTableSeats,
 } from '@/lib/reservations';
 
 type Step = 'when' | 'details' | 'done';
@@ -54,14 +56,23 @@ export function ReservationModal({ restaurant, onClose }: { restaurant: Restaura
       if (!av) return false;
       const { day } = remainingSpots(av, d);
       if (day === 0) return true;
-      if (av.slotLimit > 0) {
+      if (av.slotLimit > 0 || usesTables(av)) {
         const list = reservationTimes(restaurant.openingHours, d);
-        return list.length > 0 && list.every(t => remainingSpots(av, d, t).slot === 0);
+        return list.length > 0 && list.every(t => remainingSpots(av, d, t, people).slot === 0);
       }
       return false;
     },
-    [av, restaurant.openingHours]
+    [av, restaurant.openingHours, people]
   );
+  const maxSeats = maxTableSeats(av);
+
+  // Mesas menores que o grupo escolhido: ajusta o grupo à maior mesa e solta um horário que lotou.
+  useEffect(() => {
+    if (maxSeats > 0 && people > maxSeats) setPeople(maxSeats);
+  }, [maxSeats, people]);
+  useEffect(() => {
+    if (time && remainingSpots(av, date, time, people).slot === 0) setTime('');
+  }, [av, date, time, people]);
 
   // Quando as vagas chegam, sai de um dia lotado para o próximo com vaga.
   useEffect(() => {
@@ -74,7 +85,7 @@ export function ReservationModal({ restaurant, onClose }: { restaurant: Restaura
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [av]);
 
-  const spots = remainingSpots(av, date, time || undefined);
+  const spots = remainingSpots(av, date, time || undefined, people);
   const selectedDayFull = dayFull(date);
 
   useEffect(() => {
@@ -188,10 +199,20 @@ export function ReservationModal({ restaurant, onClose }: { restaurant: Restaura
                   <Minus size={18} />
                 </button>
                 <strong aria-live="polite">{partyLabel(people)}</strong>
-                <button type="button" aria-label="Mais pessoas" disabled={people >= 50} onClick={() => setPeople(p => Math.min(50, p + 1))}>
+                <button
+                  type="button"
+                  aria-label="Mais pessoas"
+                  disabled={people >= (maxSeats || 50)}
+                  onClick={() => setPeople(p => Math.min(maxSeats || 50, p + 1))}
+                >
                   <Plus size={18} />
                 </button>
               </div>
+              {maxSeats > 0 && people >= maxSeats && (
+                <p className="reservation-people-hint">
+                  Nossas mesas são para até {partyLabel(maxSeats)}. Para grupos maiores, fale com o restaurante.
+                </p>
+              )}
             </div>
 
             <div className="reservation-block">
@@ -242,7 +263,7 @@ export function ReservationModal({ restaurant, onClose }: { restaurant: Restaura
               ) : times.length ? (
                 <div className="reservation-times" role="radiogroup" aria-label="Horário da reserva">
                   {times.map(t => {
-                    const left = remainingSpots(av, date, t).slot;
+                    const left = remainingSpots(av, date, t, people).slot;
                     return (
                       <button
                         key={t}

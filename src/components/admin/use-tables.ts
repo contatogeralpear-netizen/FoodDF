@@ -115,6 +115,14 @@ export function useTables(restaurantId: string) {
     return null;
   }
 
+  async function removeMany(ids: string[]) {
+    if (!ids.length) return null;
+    const { error } = await adminClient().from('restaurant_tables').delete().in('id', ids).eq('restaurant_id', restaurantId);
+    if (error) return 'Não foi possível excluir as mesas.';
+    setTables(old => old.filter(t => !ids.includes(t.id)));
+    return null;
+  }
+
   async function savePositions(positions: Record<string, { x: number; y: number }>) {
     const entries = Object.entries(positions);
     const results = await Promise.all(
@@ -133,7 +141,7 @@ export function useTables(restaurantId: string) {
     return results.some(r => r.error) ? 'Algumas posições não foram salvas. Tente de novo.' : null;
   }
 
-  return { tables, sessions, loaded, loading, load, loadSessions, seat, release, saveTable, createMany, removeTable, savePositions };
+  return { tables, sessions, loaded, loading, load, loadSessions, seat, release, saveTable, createMany, removeTable, removeMany, savePositions };
 }
 
 const round = (n: number) => Math.round(Math.min(100, Math.max(0, n)) * 10) / 10;
