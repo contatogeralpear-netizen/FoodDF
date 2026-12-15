@@ -1,6 +1,37 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+// CSP sem nonce (mantém as páginas estáticas e o cache da CDN). Scripts só do próprio site e dos
+// serviços que o FOODDF usa: Cloudflare Turnstile (login), Google Analytics e AdSense (só depois do
+// consentimento). 'unsafe-inline' é exigido pelos scripts inline do Next sem nonce; 'unsafe-eval'
+// fica só em desenvolvimento. Também bloqueia <base> injetado, plugins, iframes de terceiros
+// embutindo o site e envio de formulários para outros domínios.
+const SCRIPT_SOURCES = [
+  "'self'",
+  "'unsafe-inline'",
+  ...(process.env.NODE_ENV === 'development' ? ["'unsafe-eval'"] : []),
+  'https://challenges.cloudflare.com',
+  'https://www.googletagmanager.com',
+  'https://www.google-analytics.com',
+  'https://pagead2.googlesyndication.com',
+  'https://tpc.googlesyndication.com',
+  'https://googleads.g.doubleclick.net',
+  'https://fundingchoicesmessages.google.com',
+  'https://ep2.adtrafficquality.google',
+  'https://www.google.com',
+  'https://www.gstatic.com',
+].join(' ');
+
+const CONTENT_SECURITY_POLICY = [
+  `script-src ${SCRIPT_SOURCES}`,
+  "worker-src 'self' blob:",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  'upgrade-insecure-requests',
+].join('; ');
+
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   const pathname = url.pathname;
@@ -26,12 +57,7 @@ export function proxy(request: NextRequest) {
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  // CSP mínima que não depende de nonce: bloqueia <base> injetado, plugins, embutir o site em
-  // iframes de terceiros e envio de formulários para outros domínios.
-  response.headers.set(
-    'Content-Security-Policy',
-    "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
-  );
+  response.headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
 
   // 3. Controle rigoroso de indexação em rotas privadas e de demonstração
   const isPrivateRoute =
