@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlarmClock,
+  Armchair,
+  BarChart3,
   CalendarCheck,
   CalendarDays,
   Check,
@@ -19,6 +21,8 @@ import {
   Search,
   Ticket,
   Trash2,
+  UserCheck,
+  UserX,
   Users,
   X,
 } from 'lucide-react';
@@ -37,6 +41,19 @@ import {
 } from '@/lib/reservations';
 import { formatPhone } from '@/lib/domain';
 import { PremiumLock, RESERVATIONS_LOCK } from './premium-lock';
+import { tableConflict, tableOptions, type RestaurantTable } from '@/lib/tables';
+import { useTables } from './use-tables';
+import { SeatModal, TablesPanel } from './tables-panel';
+import { TablesHistory } from './tables-history';
+
+type Tab = 'list' | 'tables' | 'history';
+const TABS: { id: Tab; label: string; Icon: typeof CalendarCheck }[] = [
+  { id: 'list', label: 'Reservas', Icon: CalendarCheck },
+  { id: 'tables', label: 'Mesas', Icon: Armchair },
+  { id: 'history', label: 'Ocupação', Icon: BarChart3 },
+];
+/** Carrega as reservas dos últimos 120 dias em diante (histórico de faltas e próximas). */
+const LOAD_SINCE_DAYS = 120;
 
 type Filter = 'upcoming' | 'today' | 'past' | 'all';
 const FILTERS: { id: Filter; label: string }[] = [
@@ -85,30 +102,55 @@ export function ReservationsPanel({
   const [savingSettings, setSavingSettings] = useState(false);
   const [paused, setPaused] = useState(restaurant.reservations_paused === true);
   const [savingPause, setSavingPause] = useState(false);
+  const [tab, setTab] = useState<Tab>('list');
+  const [arriving, setArriving] = useState<Reservation | null>(null);
+  const tablesApi = useTables(restaurant.id);
+  const loadTables = tablesApi.load;
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    const { data, error } = await adminClient()
-      .from('reservations')
-      .select('*')
-      .eq('restaurant_id', restaurant.id)
-      .order('reserved_date', { ascending: true })
-      .order('reserved_time', { ascending: true })
-      .limit(500);
-    if (error) setError('Não foi possível carregar as reservas. Tente atualizar.');
-    else setItems((data || []) as Reservation[]);
-    setLoading(false);
-  }, [restaurant.id]);
+  const load = useCallback(
+    async (quiet = false) => {
+      if (!quiet) {
+        setLoading(true);
+        setError('');
+      }
+      const since = new Date(Date.now() - LOAD_SINCE_DAYS * 86_400_000);
+      const sinceIso = `${since.getFullYear()}-${String(since.getMonth() + 1).padStart(2, '0')}-${String(since.getDate()).padStart(2, '0')}`;
+      const { data, error } = await adminClient()
+        .from('reservations')
+        .select('*')
+        .eq('restaurant_id', restaurant.id)
+        .gte('reserved_date', sinceIso)
+        .order('reserved_date', { ascending: true })
+        .order('reserved_time', { ascending: true })
+        .limit(2000);
+      if (error) {
+        if (!quiet) setError('Não foi possível carregar as reservas. Tente atualizar.');
+      } else setItems((data || []) as Reservation[]);
+      if (!quiet) setLoading(false);
+    },
+    [restaurant.id]
+  );
 
   useEffect(() => {
-    if (unlimited) void load();
-  }, [unlimited, load]);
+    if (!unlimited) return;
+    void load();
+    void loadTables().then(err => err && setError(err));
+  }, [unlimited, load, loadTables]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
   }, []);
+
+  // Nas abas do salão, atualiza mesas e reservas a cada 30s (outro aparelho pode ter mudado).
+  useEffect(() => {
+    if (!unlimited || tab === 'list') return;
+    const t = setInterval(() => {
+      void loadTables(true);
+      void load(true);
+    }, 30_000);
+    return () => clearInterval(t);
+  }, [unlimited, tab, load, loadTables]);
 
   const flash = (msg: string) => {
     setNotice(msg);
@@ -132,7 +174,7 @@ export function ReservationsPanel({
     () => ({
       today: items.filter(r => r.reserved_date === today && r.status !== 'cancelled').length,
       pending: items.filter(r => r.status === 'pending' && reservationAt(r) > now).length,
-      guests: items.filter(r => r.reserved_date === today && r.status !== 'cancelled').reduce((s, r) => s + r.party_size, 0),
+      guests: items.filter(r => r.reserved_date === today && r.status !== 'cancelled' && r.status !== 'no_show').reduce((s, r) => s + r.party_size, 0),
     }),
     [items, today, now]
   );
@@ -198,6 +240,36 @@ export function ReservationsPanel({
   const openMessage = (r: Reservation) =>
     setMessaging({ r, text: renderReservationMessage(settings.reservation_message, r, restaurant.name) });
 
+  const tables = tablesApi.tables;
+  const activeTables = tables.filter(t => t.active);
+  const tableLabel = (id?: string | null) => tables.find(t => t.id === id)?.label;
+
+  const markSeated = (reservationId: string, tableId: string | null) =>
+    setItems(old => old.map(r => (r.id === reservationId ? { ...r, status: 'seated', table_id: tableId ?? r.table_id } : r)));
+
+  function arrive(r: Reservation) {
+    if (activeTables.length) setArriving(r);
+    else void patch(r.id, { status: 'seated' }, `${r.customer_name.split(' ')[0]} chegou.`);
+  }
+
+  const assignTable = (r: Reservation, tableId: string) =>
+    void patch(r.id, { table_id: tableId || null }, tableId ? `Reserva ligada à ${tableLabel(tableId)}.` : 'Reserva sem mesa.');
+
+  const tabsBar = (
+    <div className="reservations-tabs" role="tablist" aria-label="Reservas e mesas">
+      {TABS.map(({ id, label, Icon }) => (
+        <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
+          <Icon size={17} /> {label}
+          {id === 'tables' && activeTables.length > 0 && (
+            <span className="reservations-tab-count">
+              {activeTables.filter(t => !t.occupied_since).length}/{activeTables.length}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="reservations-panel">
       {notice && (
@@ -224,6 +296,23 @@ export function ReservationsPanel({
         </div>
       )}
 
+      {tabsBar}
+
+      {tab === 'tables' && (
+        <TablesPanel
+          api={tablesApi}
+          reservations={items}
+          now={now}
+          flash={flash}
+          onError={setError}
+          onReservationSeated={(id, tableId) => markSeated(id, tableId)}
+        />
+      )}
+
+      {tab === 'history' && <TablesHistory tables={tables} sessions={tablesApi.sessions} reservations={items} now={now} />}
+
+      {tab === 'list' && (
+      <>
       <div className="reservations-stats">
         <span>
           <CalendarCheck size={20} />
@@ -290,6 +379,10 @@ export function ReservationsPanel({
                 const deadline = confirmationDeadline(r);
                 const upcoming = at > now;
                 const timeToConfirm = r.status === 'pending' && upcoming && now.getTime() >= deadline.getTime() - 3 * 60 * 60 * 1000;
+                const open = r.status === 'pending' || r.status === 'confirmed';
+                const canArrive = open && r.reserved_date === today;
+                const late = open && at.getTime() < now.getTime() - 15 * 60 * 1000;
+                const canPickTable = open && activeTables.length > 0 && at.getTime() >= now.getTime() - 2 * 60 * 60 * 1000;
                 return (
                   <li key={r.id} className={`reservation-item is-${r.status}`}>
                     <div className="reservation-item-when">
@@ -313,7 +406,13 @@ export function ReservationsPanel({
                             <PartyPopper size={14} /> {r.occasion}
                           </span>
                         )}
+                        {!canPickTable && tableLabel(r.table_id) && (
+                          <span className="reservation-table-chip">
+                            <Armchair size={14} /> {tableLabel(r.table_id)}
+                          </span>
+                        )}
                       </p>
+                      {canPickTable && <TableSelect r={r} tables={tables} reservations={items} onChange={id => assignTable(r, id)} />}
                       {r.customer_email && <small>{r.customer_email}</small>}
                       {r.notes && <small className="reservation-item-notes">“{r.notes}”</small>}
                       {r.status === 'pending' && upcoming && (
@@ -327,9 +426,23 @@ export function ReservationsPanel({
                       <button type="button" className="button primary small" onClick={() => openMessage(r)}>
                         <MessageCircle size={15} /> Enviar mensagem
                       </button>
-                      {r.status !== 'confirmed' && (
+                      {(r.status === 'pending' || r.status === 'cancelled') && (
                         <button type="button" className="button outline small" onClick={() => void patch(r.id, { status: 'confirmed' }, 'Reserva confirmada.')}>
                           <Check size={15} /> Confirmar
+                        </button>
+                      )}
+                      {canArrive && (
+                        <button type="button" className="button outline small reservation-arrive-btn" onClick={() => arrive(r)}>
+                          <UserCheck size={15} /> Chegou
+                        </button>
+                      )}
+                      {late && (
+                        <button
+                          type="button"
+                          className="button outline small"
+                          onClick={() => void patch(r.id, { status: 'no_show' }, `${r.customer_name.split(' ')[0]} marcado como não compareceu.`)}
+                        >
+                          <UserX size={15} /> Não veio
                         </button>
                       )}
                       <button type="button" className="icon-button" aria-label={`Editar reserva de ${r.customer_name}`} onClick={() => setEditing(r)}>
@@ -428,6 +541,25 @@ export function ReservationsPanel({
                 />
               </label>
             </div>
+            {activeTables.length > 0 && (
+              <div className="reservations-tables-limit">
+                <p>
+                  <Armchair size={15} /> Você tem <b>{activeTables.length}</b> {activeTables.length === 1 ? 'mesa ativa' : 'mesas ativas'} (
+                  {activeTables.reduce((s, t) => s + t.seats, 0)} lugares). Cada reserva ocupa uma mesa.
+                </p>
+                {settings.reservation_slot_limit !== activeTables.length ? (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => setSettings(s => ({ ...s, reservation_slot_limit: activeTables.length }))}
+                  >
+                    Usar {activeTables.length} reservas por horário
+                  </button>
+                ) : (
+                  <small>O limite por horário já acompanha suas mesas.</small>
+                )}
+              </div>
+            )}
           </div>
           <label className="field">
             <span>Informações exibidas ao cliente</span>
@@ -470,10 +602,37 @@ export function ReservationsPanel({
           </div>
         </aside>
       </div>
+      </>
+      )}
+
+      {arriving && (
+        <SeatModal
+          tables={tables}
+          reservations={items}
+          now={now}
+          initialReservationId={arriving.id}
+          initialTableId={arriving.table_id || undefined}
+          onClose={() => setArriving(null)}
+          onConfirm={async (tableId, guests, name, reservationId) => {
+            const res = await tablesApi.seat(tableId, guests, name, reservationId);
+            if (res.error) return res.error;
+            if (reservationId) markSeated(reservationId, tableId);
+            setArriving(null);
+            flash(`${name.split(' ')[0] || 'Cliente'} chegou e está na ${res.table?.label || 'mesa'}.`);
+            return null;
+          }}
+          onArriveOnly={async () => {
+            const ok = await patch(arriving.id, { status: 'seated' }, `${arriving.customer_name.split(' ')[0]} chegou.`);
+            if (ok) setArriving(null);
+          }}
+        />
+      )}
 
       {editing && (
         <EditReservationModal
           value={editing}
+          tables={tables}
+          reservations={items}
           onClose={() => setEditing(null)}
           onSave={async v => {
             const ok = await patch(
@@ -488,6 +647,7 @@ export function ReservationsPanel({
                 occasion: v.occasion.trim(),
                 notes: v.notes.trim(),
                 status: v.status,
+                table_id: v.table_id || null,
               },
               'Reserva atualizada.'
             );
@@ -521,7 +681,57 @@ export function ReservationsPanel({
   );
 }
 
-function EditReservationModal({ value, onClose, onSave }: { value: Reservation; onClose: () => void; onSave: (v: Reservation) => Promise<void> }) {
+/** Escolha da mesa da reserva: as que cabem o grupo primeiro; mesas já reservadas no horário ficam bloqueadas. */
+function TableSelect({
+  r,
+  tables,
+  reservations,
+  onChange,
+  inline = true,
+}: {
+  r: Reservation;
+  tables: RestaurantTable[];
+  reservations: Reservation[];
+  onChange: (tableId: string) => void;
+  inline?: boolean;
+}) {
+  const options = tableOptions(tables, r, reservations);
+  const current = tables.find(t => t.id === r.table_id);
+  const select = (
+    <select value={r.table_id || ''} onChange={e => onChange(e.target.value)} aria-label={`Mesa da reserva de ${r.customer_name}`}>
+      <option value="">{inline ? 'Escolher mesa…' : 'Sem mesa'}</option>
+      {current && !current.active && <option value={current.id}>{current.label} (desativada)</option>}
+      {options.map(({ table, fits, conflict }) => (
+        <option key={table.id} value={table.id} disabled={Boolean(conflict) && table.id !== r.table_id}>
+          {table.label} · {table.seats} {table.seats === 1 ? 'lugar' : 'lugares'}
+          {table.area ? ` · ${table.area}` : ''}
+          {conflict ? ` — reservada ${hhmm(conflict.reserved_time)} (${conflict.customer_name.split(' ')[0]})` : !fits ? ' — pequena para o grupo' : ''}
+        </option>
+      ))}
+    </select>
+  );
+  if (!inline) return select;
+  return (
+    <label className={`reservation-table-select ${r.table_id ? 'has-table' : ''}`}>
+      <Armchair size={14} />
+      {select}
+    </label>
+  );
+}
+
+function EditReservationModal({
+  value,
+  tables,
+  reservations,
+  onClose,
+  onSave,
+}: {
+  value: Reservation;
+  tables: RestaurantTable[];
+  reservations: Reservation[];
+  onClose: () => void;
+  onSave: (v: Reservation) => Promise<void>;
+}) {
   const [v, setV] = useState<Reservation>({ ...value, reserved_time: hhmm(value.reserved_time) });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -573,6 +783,12 @@ function EditReservationModal({ value, onClose, onSave }: { value: Reservation; 
             <input value={v.occasion} maxLength={60} onChange={e => set('occasion', e.target.value)} />
           </label>
         </div>
+        {tables.length > 0 && (
+          <label className="field">
+            <span>Mesa</span>
+            <TableSelect r={v} tables={tables} reservations={reservations} inline={false} onChange={id => set('table_id', id || null)} />
+          </label>
+        )}
         <label className="field">
           <span>Observações</span>
           <textarea rows={2} maxLength={500} value={v.notes} onChange={e => set('notes', e.target.value)} />
@@ -591,6 +807,9 @@ function EditReservationModal({ value, onClose, onSave }: { value: Reservation; 
             if (!/^(?:55)?[1-9]{2}\d{8,9}$/.test(v.customer_phone.replace(/\D/g, ''))) return setErr('Informe um WhatsApp válido com DDD.');
             if (!v.reserved_date || !/^\d{2}:\d{2}$/.test(v.reserved_time)) return setErr('Informe data e horário.');
             if (!Number.isInteger(v.party_size) || v.party_size < 1 || v.party_size > 50) return setErr('Pessoas: de 1 a 50.');
+            const clash = v.table_id ? tableConflict(v.table_id, v, reservations) : undefined;
+            if (clash && v.status !== 'cancelled' && v.status !== 'no_show')
+              return setErr(`Esta mesa já tem a reserva de ${clash.customer_name} às ${hhmm(clash.reserved_time)}. Escolha outra mesa ou outro horário.`);
             setBusy(true);
             await onSave(v);
             setBusy(false);

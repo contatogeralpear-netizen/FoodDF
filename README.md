@@ -48,7 +48,7 @@ Não há comissão sobre as vendas nem taxa de adesão, e o pagamento não passa
 - **Visitas e cliques:** veja quantas pessoas abriram o seu cardápio e chamaram no WhatsApp.
 - **No plano Ilimitado:**
   - **gestão financeira** com lucro líquido real;
-  - **reservas de mesa**;
+  - **reservas de mesa e controle de mesas**: mapa do salão com mesas livres, reservadas e ocupadas, e histórico de ocupação;
   - **chat com o cliente** dentro da plataforma.
 
 <p align="center">

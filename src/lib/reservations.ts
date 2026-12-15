@@ -2,7 +2,7 @@ import type { ScheduleHour } from './domain';
 
 /** Reservas e redes sociais: recursos do plano "Cadastro ilimitado". */
 
-export type ReservationStatus = 'pending' | 'confirmed' | 'cancelled';
+export type ReservationStatus = 'pending' | 'confirmed' | 'seated' | 'no_show' | 'cancelled';
 
 export type Reservation = {
   id: string;
@@ -16,6 +16,7 @@ export type Reservation = {
   occasion: string;
   notes: string;
   status: ReservationStatus;
+  table_id?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -23,6 +24,8 @@ export type Reservation = {
 export const RESERVATION_STATUS: Record<ReservationStatus, string> = {
   pending: 'Aguardando confirmação',
   confirmed: 'Confirmada',
+  seated: 'Chegou',
+  no_show: 'Não compareceu',
   cancelled: 'Cancelada',
 };
 
