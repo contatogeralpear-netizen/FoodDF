@@ -149,6 +149,21 @@ export async function getIndexableRestaurants(): Promise<IndexableRestaurant[]> 
   }
   return restaurants;
 }
+/**
+ * Há ao menos um restaurante real publicado? Decide se as vitrines de busca (/buscas, /cidades)
+ * entram no Google: sem restaurantes elas são páginas vazias. Em caso de erro, mantém indexável.
+ */
+export async function hasPublishedRestaurants(): Promise<boolean> {
+  if (!hasDatabase()) return false;
+  try {
+    const { count, error } = await database().from('restaurants').select('slug', { count: 'exact', head: true })
+      .eq('active', true).eq('status', 'published').eq('is_demo', false)
+      .abortSignal(AbortSignal.timeout(CATALOG_TIMEOUT_MS));
+    return error ? true : (count ?? 0) > 0;
+  } catch {
+    return true;
+  }
+}
 export async function getIndexableRestaurantSlugs(): Promise<string[]> {
   return (await getIndexableRestaurants()).map(r=>r.slug);
 }

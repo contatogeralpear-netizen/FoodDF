@@ -294,7 +294,7 @@ export default function RestaurantCatalog({
             <div className="home-hero-copy buscas-hero-copy">
               <h1 className="home-hero-title buscas-hero-title">
                 {heroTitle}
-                {heroDesc1 ? <span>{heroDesc1}</span> : null}
+                {heroDesc1 ? <>{' '}<span>{heroDesc1}</span></> : null}
               </h1>
               {heroDesc2 && (
                 <p className="home-hero-subtitle">

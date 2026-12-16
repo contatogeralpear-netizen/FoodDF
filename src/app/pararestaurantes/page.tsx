@@ -8,6 +8,7 @@ import { ComparisonTable, PlansGrid, TrustStrip } from '@/components/home/home-l
 import SiteFooter from '@/components/footer';
 import { RestaurantLandingTopbar } from '@/components/public-topbar';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
+import { NICHES, nichePath } from '@/lib/niches';
 import './restaurant-landing.css';
 import '../home-landing.css';
 
@@ -16,8 +17,8 @@ export const dynamic = 'force-dynamic';
 export function generateMetadata(): Metadata {
   const title = 'Cardápio Digital Grátis para Restaurante';
   const description =
-    'Crie o cardápio digital do seu restaurante grátis: fotos, preços, adicionais e pizzas, pedidos prontos no seu WhatsApp e Pix direto na sua conta, com 0% de comissão.';
-  const image = `${siteOrigin}/images/para-restaurantes/telas/compartilhar.webp`;
+    'Crie grátis o cardápio digital do seu restaurante: fotos, preços e adicionais, pedidos prontos no WhatsApp e Pix direto na sua conta, com 0% de comissão.';
+  const image = `${siteOrigin}/images/og/pararestaurantes.jpg`;
   return {
     title,
     description,
@@ -273,7 +274,7 @@ export default function RestaurantsLanding() {
             <div className="rest-hero-copy">
               <p className="rest-hero-kicker">Para restaurantes, lanchonetes e pizzarias</p>
               <h1 className="rest-hero-title">
-                Cardápio digital grátis
+                Cardápio digital grátis{' '}
                 <span>com pedidos no WhatsApp.</span>
               </h1>
               <p className="rest-hero-subtitle">
@@ -437,6 +438,15 @@ export default function RestaurantsLanding() {
                 </li>
               </ul>
               <a className="rest-primary-pill" href="/painel?cadastro=1">Quero essas vantagens grátis <ArrowRight size={18} /></a>
+              <p className="rest-niche-links">
+                Veja como fica no seu tipo de negócio:{' '}
+                {NICHES.map((n, i) => (
+                  <span key={n.slug}>
+                    <a href={nichePath(n.slug)}>{n.label}</a>
+                    {i < NICHES.length - 1 ? ' · ' : ''}
+                  </span>
+                ))}
+              </p>
             </div>
           </div>
         </section>

@@ -93,6 +93,12 @@ export function SiteFooter() {
               <li><a href="/comofunciona">Como Funciona o Serviço</a></li>
               <li><a href="/painel">Acessar Painel do Restaurante</a></li>
               <li><a href="/politica-de-restaurantes">Diretrizes para Restaurantes</a></li>
+              <li><a href="/cardapio-para-editar">Cardápio para Editar Grátis</a></li>
+              <li><a href="/cardapio-digital/pizzaria">Cardápio Digital para Pizzaria</a></li>
+              <li><a href="/cardapio-digital/hamburgueria">Cardápio Digital para Hamburgueria</a></li>
+              <li><a href="/cardapio-digital/lanchonete">Cardápio Digital para Lanchonete</a></li>
+              <li><a href="/cardapio-digital/acaiteria">Cardápio Digital para Açaíteria</a></li>
+              <li><a href="/cardapio-digital/marmitaria">Cardápio Digital para Marmitaria</a></li>
             </ul>
           </div>
 
@@ -107,6 +113,8 @@ export function SiteFooter() {
               <li><a href="/guias/quanto-custa-cardapio-digital">Quanto Custa um Cardápio Digital</a></li>
               <li><a href="/guias/como-escolher-cardapio-digital">Como Escolher um Cardápio Digital</a></li>
               <li><a href="/guias/cardapio-para-imprimir-gratis">Cardápio para Imprimir Grátis</a></li>
+              <li><a href="/guias/qr-code-para-cardapio">QR Code para Cardápio</a></li>
+              <li><a href="/guias/como-divulgar-delivery-no-instagram">Como Divulgar Delivery no Instagram</a></li>
               <li><a href="/guias">Todos os Guias</a></li>
               <li><a href="/llms.txt">Documentação para IAs (llms.txt)</a></li>
             </ul>

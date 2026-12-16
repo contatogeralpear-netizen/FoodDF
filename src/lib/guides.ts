@@ -15,6 +15,22 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   {
+    slug: 'qr-code-para-cardapio',
+    seoTitle: 'QR Code para cardápio grátis: como fazer e onde usar',
+    shortTitle: 'QR Code para cardápio',
+    description: 'Como fazer um QR Code para o cardápio do restaurante de graça, que tamanho usar na mesa e na embalagem e como levar o cliente direto ao pedido no WhatsApp.',
+    datePublished: '2026-12-15T10:00:00-03:00',
+    dateModified: '2026-12-15T10:00:00-03:00',
+  },
+  {
+    slug: 'como-divulgar-delivery-no-instagram',
+    seoTitle: 'Como divulgar delivery no Instagram e vender pelo WhatsApp',
+    shortTitle: 'Divulgar delivery no Instagram',
+    description: 'Passo a passo para divulgar o delivery do restaurante no Instagram: link na bio, stories que vendem, destaques e como levar o seguidor ao pedido no WhatsApp.',
+    datePublished: '2026-12-15T10:00:00-03:00',
+    dateModified: '2026-12-15T10:00:00-03:00',
+  },
+  {
     slug: 'como-pedir-pelo-whatsapp-com-seguranca',
     seoTitle: 'Como pedir comida pelo WhatsApp com segurança',
     shortTitle: 'Pedir pelo WhatsApp com segurança',
@@ -52,7 +68,7 @@ export const GUIDES: Guide[] = [
     shortTitle: 'Cardápio para imprimir grátis',
     description: 'Como criar um cardápio para imprimir de graça, com tamanho, fontes e organização certos, e um QR Code que leva ao cardápio digital sempre atualizado.',
     datePublished: '2026-12-02T10:00:00-03:00',
-    dateModified: '2026-12-02T10:00:00-03:00',
+    dateModified: '2026-12-15T10:00:00-03:00',
   },
   {
     slug: 'como-vender-delivery-sem-ifood',

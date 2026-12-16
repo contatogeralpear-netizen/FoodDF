@@ -18,6 +18,7 @@ import { FoodImage } from './food-image';
 import { PromoHeroBanner } from './promo-banner';
 import TrackOrder from './track-order';
 import { getCitiesForState } from '@/lib/locations';
+import { gtag } from '@/lib/consent-mode';
 import { demoProducts, formatPhone, isOpenNowByHours, money, pixPayload, restaurantCoverKind, restaurantLogoKind, restaurantMapsUrl, restaurantPath, states, type Customer, type Product, type PublicCatalog, type Restaurant } from '@/lib/domain';
 import { DEFAULT_CRAVINGS_CATEGORIES, DEFAULT_HOME_HERO_BANNER, FAVORITE_GOOGLE_URL, getRestaurantFavoriteGoogleUrl, type CravingCategoryItem, type SiteBannerItem } from '@/lib/vitrine';
 
@@ -261,7 +262,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
   try{const availability=await fetch(`/api/catalog?restaurant=${encodeURIComponent(restaurant.slug)}`,{cache:'no-store'});if(!availability.ok)throw Error('Este restaurante não está disponível no momento.');const phone=(restaurant.whatsapp||'').replace(/\D/g,'');if(!/^55\d{10,11}$/.test(phone))throw Error('Este restaurante ainda não configurou o WhatsApp de pedidos.');
    let reference:string|undefined;
    if(restaurant.acceptingOrders!==false){orderRequest.current??={requestId:crypto.randomUUID(),accessToken:crypto.randomUUID()};const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...orderRequest.current,restaurantId:restaurant.id,items:list.map(p=>({productId:p.baseId,extraIds:p.selectedExtras.map(e=>e.id),...(p.ingredientChoices.length?{ingredients:p.ingredientChoices}:{}),...(p.pizzaChoice?{pizza:p.pizzaChoice}:{}),quantity:cart[p.id]})),customer:{name:customer.name,phone:customer.phone},fulfillment,address:fullAddress,notes:customer.notes,paymentMethod:payment,changeFor:payment==='cash'&&change?Math.round(Number(change.replace(',','.'))*100):null})});if(response.ok){const order=await response.json();reference=order.reference;if(reference){setOrderReference(reference);setOrderFor(restaurant.id);try{localStorage.setItem('fooddf-last-order-ref',reference);localStorage.setItem('fooddf-last-order-phone',customer.phone.replace(/\D/g,''));}catch{}}}}
-   const url=`https://wa.me/${phone}?text=${encodeURIComponent(message(reference))}`;setWhatsappUrl(url);trackCatalog(restaurant.slug,'whatsapp');window.open(url,'_blank','noopener,noreferrer');setCompletedOrder({restaurantId:restaurant.id,reference,whatsappUrl:url,total,isDemo:restaurant.isDemo});clearCart();
+   const url=`https://wa.me/${phone}?text=${encodeURIComponent(message(reference))}`;setWhatsappUrl(url);trackCatalog(restaurant.slug,'whatsapp');gtag('event','pedido_whatsapp',{restaurante:restaurant.slug,demonstracao:restaurant.isDemo?'sim':'nao',valor:total/100,currency:'BRL'});window.open(url,'_blank','noopener,noreferrer');setCompletedOrder({restaurantId:restaurant.id,reference,whatsappUrl:url,total,isDemo:restaurant.isDemo});clearCart();
   }catch(e){setError(e instanceof Error?e.message:'Não foi possível preparar o pedido.');}finally{setSending(false)}
  }
 
@@ -288,9 +289,11 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
   const heroTitle = homeHeroBanner?.title || DEFAULT_HOME_HERO_BANNER.title;
   const heroDesc1 = homeHeroBanner?.description_1 ?? DEFAULT_HOME_HERO_BANNER.description_1;
   const heroDesc2 = homeHeroBanner?.description_2 || DEFAULT_HOME_HERO_BANNER.description_2;
-  const heroBtnText = homeHeroBanner?.button_text || DEFAULT_HOME_HERO_BANNER.button_text;
+  // Enquanto não houver restaurantes reais publicados, a home não leva o visitante para uma busca vazia.
+  const hasRealRestaurants = restaurants.some(store => !store.isDemo);
+  const heroBtnText = hasRealRestaurants ? (homeHeroBanner?.button_text || DEFAULT_HOME_HERO_BANNER.button_text) : 'Ver cardápio de exemplo';
   const heroImage = homeHeroBanner?.image_url || DEFAULT_HOME_HERO_BANNER.image_url;
-  const heroLink = homeHeroBanner?.link_url || exploreHref;
+  const heroLink = hasRealRestaurants ? (homeHeroBanner?.link_url || exploreHref) : restaurantPath('brasa-burger');
 
   return <div className={!restaurant ? 'home-landing-shell' : undefined}>
     <a href="#main" className="skip-link">Pular para o conteúdo</a>
@@ -342,7 +345,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
             <div className="home-hero-copy">
               <h1 className="home-hero-title home-hero-title--seo">
                 {heroTitle}
-                {heroDesc1 ? <span>{heroDesc1}</span> : null}
+                {heroDesc1 ? <>{' '}<span>{heroDesc1}</span></> : null}
               </h1>
               {heroDesc2 && (
                 <p className="home-hero-subtitle">
@@ -412,7 +415,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
 
         {homeLead}
 
-        <section className="home-cravings-section" aria-labelledby="cravings-heading">
+        {hasRealRestaurants && <section className="home-cravings-section" aria-labelledby="cravings-heading">
           <div className="home-section-inner">
             <p className="hl-eyebrow">Para quem está com fome</p>
             <h2 id="cravings-heading" className="home-section-heading">
@@ -438,9 +441,9 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
-        {restaurants.some(store => !store.isDemo) && <section className="hl-section hl-published" aria-labelledby="home-restaurantes-heading">
+        {hasRealRestaurants && <section className="hl-section hl-published" aria-labelledby="home-restaurantes-heading">
           <div className="hl-inner">
             <h2 id="home-restaurantes-heading" className="hl-title hl-center">Cardápios publicados no FOODDF</h2>
             <nav aria-label="Cardápios publicados"><ul className="hl-published-list">
@@ -450,7 +453,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
             </ul></nav>
           </div>
         </section>}
-        <section className="home-steps-section" aria-labelledby="steps-heading">
+        {hasRealRestaurants && <section className="home-steps-section" aria-labelledby="steps-heading">
           <div className="home-section-inner">
             <h2 id="steps-heading" className="home-section-heading">
               <span>Como pedir comida pelo FOODDF</span>
@@ -482,7 +485,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
             </ol>
             <p className="hl-steps-cta"><a className="home-hero-cta" href={heroLink}><span>Ver restaurantes na minha cidade</span><ArrowRight size={20} strokeWidth={2.4} /></a></p>
           </div>
-        </section>
+        </section>}
 
         {homeTail}
       </div> : step === 'menu' ? <div key={`menu-${restaurant.id}`} className="step-transition store-redesign-page">
@@ -784,6 +787,11 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
             )}
           </div>
         </div>
+        {/* Selo de origem: todo cardápio divulga o FOODDF para outros donos de restaurante. */}
+        <a className="store-made-with" href="/pararestaurantes" data-track="selo-cardapio">
+          <span>Cardápio digital feito com <strong>FOODDF</strong></span>
+          <span className="store-made-with-cta">Tenha o seu grátis e sem comissão <ArrowRight size={15} strokeWidth={2.4} /></span>
+        </a>
       </div> : <div key={step} className="step-transition">
         <div className="checkout-heading"><div><div className="eyebrow">{restaurant.name} {restaurant.isDemo && '• PEDIDO DE DEMONSTRAÇÃO'}</div><h1 ref={heading} tabIndex={-1}>{step === 'details' ? 'Finalize seu pedido' : step === 'payment' ? 'Como prefere pagar?' : step === 'pix' ? 'Pague com Pix' : (!count && completedOrder && completedOrder.restaurantId === restaurant.id) ? 'Pedido concluído!' : 'Tudo certo com seu pedido?'}</h1>{step === 'details' ? Back({ to: "menu", label: "Voltar ao cardápio" }) : step === 'review' ? ((!count && completedOrder && completedOrder.restaurantId === restaurant.id) ? <p>Seu pedido foi enviado e o carrinho foi limpo automaticamente.</p> : <p>Confira antes de enviar ao restaurante.</p>) : step === 'pix' ? <p>Rápido, fácil e direto para o restaurante.</p> : <p>Mais um passo para matar essa fome.</p>}</div>{Steps()}</div>
         {!count ? (completedOrder && completedOrder.restaurantId === restaurant.id ? <div className="panel empty-results"><CheckCircle2 size={44} className="completed-check" /><h2>{completedOrder.isDemo ? 'Pedido de demonstração concluído!' : 'Pedido enviado pelo WhatsApp!'}</h2><p>Total do pedido: <strong>{money(completedOrder.total)}</strong> · Sua sacola foi limpa para um próximo pedido.</p>{completedOrder.reference && <div className="order-reference-note" role="status"><strong>Número do pedido: {completedOrder.reference}</strong><button type="button" className="text-button" onClick={() => setTracking(true)}>Acompanhar pedido</button></div>}<div className="completed-order-actions"><a href={completedOrder.whatsappUrl} target="_blank" rel="noopener noreferrer" className="button whatsapp"><MessageCircle size={20} />Abrir conversa no WhatsApp</a><button type="button" className="button primary" onClick={() => go('menu')}>Voltar ao cardápio</button></div></div> : <div className="panel empty-results"><ShoppingBag size={40} /><h2>Sua sacola está vazia</h2><button className="button primary" onClick={() => go('menu')}>Escolher meu pedido</button></div>) : step === 'details' ? <form onSubmit={nextDetails} className="checkout-grid"><section className="panel details-panel"><h2>Como deseja receber?</h2><div className="delivery-tabs"><button disabled={restaurant.deliveryEnabled === false} type="button" className={fulfillment === 'delivery' ? 'selected' : ''} onClick={() => setFulfillment('delivery')}><Bike />Entrega</button><button disabled={restaurant.pickupEnabled === false} type="button" className={fulfillment === 'pickup' ? 'selected' : ''} onClick={() => setFulfillment('pickup')}><ShoppingBag />Retirada</button></div><h2>Seus dados</h2><div className="field-grid"><label className="field"><span>Nome</span><div><UserRound size={19} /><input required minLength={2} maxLength={100} name="name" autoComplete="name" placeholder="Como podemos te chamar?" value={customer.name} onChange={e => updateCustomer('name', e.target.value)} /></div></label><label className="field"><span>WhatsApp</span><div><MessageCircle size={19} /><input required type="tel" name="phone" autoComplete="tel" placeholder="(61) 99999-0000" value={customer.phone} onChange={e => updateCustomer('phone', formatPhone(e.target.value))} /></div></label></div>

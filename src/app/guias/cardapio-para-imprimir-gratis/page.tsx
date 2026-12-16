@@ -15,7 +15,7 @@ const FAQ: readonly GuideFaq[] = [
   {
     question: 'Como fazer um cardápio para imprimir de graça?',
     answer:
-      'Use um editor gratuito (Canva, Google Docs ou Word), escolha o tamanho A4 ou A5, organize os pratos por categorias com preço alinhado à direita e acrescente um QR Code que leva ao seu cardápio digital. Exporte em PDF e imprima em gráfica ou em casa.',
+      'Use um editor gratuito, como o cardápio para editar do FOODDF (sem cadastro), o Canva, o Google Docs ou o Word, escolha o tamanho A4 ou A5, organize os pratos por categorias com preço alinhado à direita e acrescente um QR Code que leva ao seu cardápio digital. Exporte em PDF e imprima em gráfica ou em casa.',
   },
   {
     question: 'Qual o tamanho ideal de um cardápio impresso?',
@@ -43,8 +43,9 @@ export default function GuiaCardapioParaImprimirPage() {
       lead="Um cardápio impresso bem feito ainda vende muito na mesa, no balcão e dentro da embalagem do delivery. O segredo é fazer um impresso simples e deixar os detalhes (fotos, adicionais e preços do dia) no cardápio digital, ligado por um QR Code."
       quickAnswer={
         <>
-          crie o cardápio em um editor gratuito (Canva, Google Docs ou Word), em tamanho A4 ou A5, com categorias e preços bem
-          alinhados, e coloque um QR Code que abre o seu cardápio digital. Assim o impresso não fica desatualizado.
+          use o <a href="/cardapio-para-editar">editor de cardápio grátis do FOODDF</a> (sem cadastro) ou outro editor gratuito, em
+          tamanho A4 ou A5, com categorias e preços bem alinhados, e coloque um QR Code que abre o seu cardápio digital. Assim o impresso
+          não fica desatualizado.
         </>
       }
       faq={FAQ}
@@ -68,7 +69,7 @@ export default function GuiaCardapioParaImprimirPage() {
       <h2>2. Passo a passo para criar de graça</h2>
       <ol>
         <li><strong>Escolha o formato.</strong> A4 frente e verso para a mesa; A5 para cardápios curtos ou para colocar na sacola do delivery.</li>
-        <li><strong>Abra um editor gratuito.</strong> Canva tem modelos prontos de cardápio; Google Docs e Word também funcionam com uma tabela de duas colunas (prato e preço).</li>
+        <li><strong>Abra um editor gratuito.</strong> O <a href="/cardapio-para-editar">cardápio para editar do FOODDF</a> já vem com modelos prontos, QR Code e opção de salvar em PDF, sem cadastro. Canva, Google Docs e Word também funcionam.</li>
         <li><strong>Use no máximo duas fontes.</strong> Uma para títulos e outra para o texto, com tamanho mínimo de 11 pt nos pratos.</li>
         <li><strong>Garanta contraste.</strong> Texto escuro em fundo claro é o mais fácil de ler, inclusive em ambientes com pouca luz.</li>
         <li><strong>Alinhe os preços à direita</strong> e evite pontilhados longos, que cansam a leitura.</li>

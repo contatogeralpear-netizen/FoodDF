@@ -23,7 +23,7 @@ export default function CommissionCalculator() {
   const yearly = monthly * 12;
 
   return (
-    <div className="hl-calc" aria-labelledby={`${id}-title`}>
+    <div className="hl-calc" data-track="calculadora-comissao" aria-labelledby={`${id}-title`}>
       <div className="hl-calc-head">
         <span className="hl-calc-icon" aria-hidden="true"><Calculator size={22} /></span>
         <h3 id={`${id}-title`}>Quanto a comissão custa para você?</h3>

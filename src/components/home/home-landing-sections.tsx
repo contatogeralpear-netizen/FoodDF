@@ -228,7 +228,7 @@ export function HomeClosingSections() {
           <p>Cadastre os 10 pratos que mais vendem, divulgue o link e receba o próximo pedido direto no seu WhatsApp, sem comissão.</p>
           <div className="hl-actions hl-center-row">
             <a className="hl-btn hl-btn-primary" href={SIGNUP_HREF}>Criar meu cardápio grátis <ArrowRight size={18} /></a>
-            <a className="hl-btn hl-btn-light" href="/buscas">Quero pedir comida</a>
+            <a className="hl-btn hl-btn-light" href="/restaurantes/brasa-burger">Ver cardápio de exemplo</a>
           </div>
         </div>
       </section>

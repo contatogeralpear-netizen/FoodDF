@@ -4,6 +4,7 @@ import { getIndexableRestaurants } from '@/lib/server/catalog';
 import { getMarketIndex, indexIsPublic } from '@/lib/server/market-index';
 import { siteOrigin } from '@/lib/seo';
 import { GUIDES, guidePath } from '@/lib/guides';
+import { NICHES, nichePath } from '@/lib/niches';
 import { allMunicipalities, cityPath, getState, locationSlug, statePath } from '@/lib/locations';
 
 export const dynamic = 'force-dynamic';
@@ -21,11 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily',
       priority: 1.0,
     },
-    {
-      url: `${siteOrigin}/buscas`,
-      changeFrequency: 'daily',
-      priority: 0.95,
-    },
+    // Busca e cidades só entram quando há restaurante real publicado (senão são páginas vazias).
+    ...(restaurants.length ? [{ url: `${siteOrigin}/buscas`, changeFrequency: 'daily' as const, priority: 0.95 }] : []),
     {
       url: `${siteOrigin}/pararestaurantes`,
       changeFrequency: 'weekly',
@@ -36,11 +34,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
-    {
-      url: `${siteOrigin}/cidades`,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
+    ...(restaurants.length ? [{ url: `${siteOrigin}/cidades`, changeFrequency: 'weekly' as const, priority: 0.8 }] : []),
+    // Ferramenta grátis e páginas por tipo de negócio
+    { url: `${siteOrigin}/cardapio-para-editar`, changeFrequency: 'monthly' as const, priority: 0.85 },
+    ...NICHES.map(n => ({ url: `${siteOrigin}${nichePath(n.slug)}`, changeFrequency: 'monthly' as const, priority: 0.85 })),
     // Guias editoriais (GEO/AEO): datas reais de atualização vêm de src/lib/guides.ts
     {
       url: `${siteOrigin}/guias`,

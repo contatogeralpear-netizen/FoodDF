@@ -21,7 +21,7 @@ export interface SiteBannerItem {
 }
 
 export const FAVORITE_GOOGLE_URL =
-  'https://www.google.com/preferences/source?q=http://fooddf.com.br/';
+  'https://www.google.com/preferences/source?q=https://fooddf.com.br/';
 
 export function getRestaurantFavoriteGoogleUrl(slug: string): string {
   const cleanSlug = encodeURIComponent((slug || '').trim().replace(/^\/+|\/+$/g, ''));

@@ -1,0 +1,100 @@
+/* Páginas /cardapio-digital/[nicho] (usa as classes hl-* de home-landing.css) */
+.nicho-hero {
+  padding: 36px 0 56px;
+  background: linear-gradient(180deg, #fff3ea 0%, #fffaf6 100%);
+}
+.nicho-hero .institutional-breadcrumbs { margin-bottom: 22px; }
+.nicho-title {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-size: clamp(34px, 4.4vw, 56px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #4a0e27;
+  margin: 0 0 18px;
+  max-width: 900px;
+}
+.nicho-lead {
+  font-size: 19px;
+  line-height: 1.6;
+  color: #5b3a4c;
+  max-width: 760px;
+  margin: 0 0 26px;
+}
+
+.nicho-cards {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.nicho-card {
+  padding: 22px;
+  border: 1px solid #eedfe6;
+  border-radius: 16px;
+  background: #fff;
+}
+.nicho-card h3 { margin: 12px 0 6px; font-size: 18px; color: #3f1229; }
+.nicho-card p { margin: 0; font-size: 15px; line-height: 1.55; color: #5b3a4c; }
+.nicho-card-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #fde4e1;
+  color: #b3261e;
+}
+.nicho-card-icon.is-ok { background: #e3f4e8; color: #1f7a3f; }
+.nicho-features { background: #fff3ea; }
+
+.nicho-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: 40px;
+  align-items: start;
+}
+.nicho-example {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 1px solid #eedfe6;
+  border-radius: 14px;
+  background: #fff;
+}
+.nicho-example li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-top: 1px solid #f3e8ee;
+}
+.nicho-example li:first-child { border-top: 0; }
+.nicho-example strong { display: block; color: #3f1229; }
+.nicho-example span { display: block; font-size: 14px; color: #7a6072; margin-top: 2px; }
+.nicho-example b { color: #cc4400; white-space: nowrap; }
+.nicho-tip { margin: 0; padding: 14px 16px; border-radius: 12px; background: #fff3ea; color: #5b3a4c; line-height: 1.55; }
+
+.nicho-narrow { max-width: 860px; }
+.nicho-others { margin-top: 26px; font-size: 15px !important; }
+.nicho-others a { color: #f8c79c; }
+
+@media (max-width: 920px) {
+  .nicho-cards { grid-template-columns: 1fr; }
+  .nicho-split { grid-template-columns: 1fr; }
+}
+
+html[data-theme='dark'] .nicho-hero { background: #170f16; }
+html[data-theme='dark'] .nicho-features { background: #1b1219; }
+html[data-theme='dark'] .nicho-title { color: #f6edf4; }
+html[data-theme='dark'] .nicho-lead,
+html[data-theme='dark'] .nicho-card p,
+html[data-theme='dark'] .nicho-tip { color: #d9c6d4; }
+html[data-theme='dark'] .nicho-card,
+html[data-theme='dark'] .nicho-example { background: #241923; border-color: #463244; }
+html[data-theme='dark'] .nicho-card h3,
+html[data-theme='dark'] .nicho-example strong { color: #f6edf4; }
+html[data-theme='dark'] .nicho-tip { background: #2a1d29; }

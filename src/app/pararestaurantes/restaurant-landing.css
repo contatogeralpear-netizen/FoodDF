@@ -1053,3 +1053,16 @@ html[data-theme='dark'] .rest-services-note {
 html[data-theme='dark'] .rest-services-note strong {
   color: #ffffff;
 }
+
+.rest-niche-links {
+  margin: 18px 0 0;
+  font-size: 15px;
+  color: #5b3a4c;
+}
+.rest-niche-links a {
+  color: #ae4006;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+html[data-theme='dark'] .rest-niche-links { color: #d9c6d4; }
+html[data-theme='dark'] .rest-niche-links a { color: #ff8a4c; }

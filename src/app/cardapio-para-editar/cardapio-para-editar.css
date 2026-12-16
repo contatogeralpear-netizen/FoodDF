@@ -1,0 +1,21 @@
+.cpe-main {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+  flex: 1;
+}
+.cpe-lead { max-width: 760px; margin-bottom: 28px; }
+.cpe-content { max-width: 820px; margin: 56px auto 0; }
+.cpe-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: #cc4400;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+.cpe-cta:hover { background: #a83800; }

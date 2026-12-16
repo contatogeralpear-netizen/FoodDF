@@ -4526,3 +4526,31 @@ body:has(.wa-fab) .back-to-top { right: 30px; bottom: 98px; }
 html[data-theme='dark'] .back-to-top { box-shadow: 0 8px 22px rgba(0, 0, 0, .45); }
 @media (max-width: 850px) { .back-to-top { display: none; } }
 @media (prefers-reduced-motion: reduce) { .back-to-top { transition: none; } }
+
+/* Selo "feito com FOODDF" no fim de cada cardápio público */
+.store-made-with {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 36px auto 8px;
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--plum);
+  font-size: 14px;
+  text-decoration: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.store-made-with strong { color: var(--orange); font-weight: 900; }
+.store-made-with-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--orange);
+  font-weight: 850;
+}
+.store-made-with:hover { border-color: var(--orange); box-shadow: 0 6px 18px rgba(255, 89, 0, 0.12); }
+html[data-theme='dark'] .store-made-with { background: var(--surface-2, #2a1d29); border-color: #463244; color: #f6edf4; }

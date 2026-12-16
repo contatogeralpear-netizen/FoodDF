@@ -1,0 +1,241 @@
+/* Editor de cardápio para imprimir (/cardapio-para-editar) */
+.mm-root {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.mm-editor { display: flex; flex-direction: column; gap: 16px; }
+
+.mm-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.mm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1.5px solid #e2cfd9;
+  border-radius: 10px;
+  background: #fff;
+  color: #3f1229;
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mm-btn:hover { border-color: #cc4400; color: #cc4400; }
+.mm-btn-primary { background: #cc4400; border-color: #cc4400; color: #fff; }
+.mm-btn-primary:hover { background: #a83800; border-color: #a83800; color: #fff; }
+
+.mm-hint { margin: 0; font-size: 13px; color: #7a6072; }
+.mm-warn { margin: 0; font-size: 13px; color: #b3261e; font-weight: 700; }
+
+.mm-group {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #eedfe6;
+  border-radius: 14px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.mm-group legend { padding: 0 6px; font-weight: 900; font-size: 14px; color: #3f1229; }
+
+.mm-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mm-field > span { font-size: 13px; font-weight: 800; color: #3f1229; }
+.mm-field > span small { font-weight: 600; color: #8a6f80; }
+.mm-field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid #d8c3d0;
+  border-radius: 9px;
+  background: #fffdfe;
+  color: #2c1223;
+  font: inherit;
+  font-size: 14px;
+}
+.mm-field input:focus { outline: 2px solid #cc4400; outline-offset: 1px; border-color: transparent; }
+
+.mm-grow { flex: 1; }
+.mm-price { width: 96px; flex: none; }
+
+.mm-section-head, .mm-item-row { display: flex; align-items: center; gap: 6px; }
+.mm-item { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px dashed #eedfe6; }
+
+.mm-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 0;
+  background: #f6eef2;
+  color: #5b2b45;
+  cursor: pointer;
+}
+.mm-icon:disabled { opacity: 0.35; cursor: not-allowed; }
+.mm-danger:hover:not(:disabled) { background: #fde4e1; color: #b3261e; }
+
+.mm-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 7px 12px;
+  border: 1.5px dashed #d8b9a3;
+  border-radius: 9px;
+  background: transparent;
+  color: #a83800;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mm-add:disabled { opacity: 0.4; cursor: not-allowed; }
+.mm-add-section { align-self: stretch; justify-content: center; padding: 11px; }
+
+.mm-themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mm-theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border: 2px solid #eedfe6;
+  border-radius: 10px;
+  background: #fff;
+  color: #3f1229;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mm-theme.is-active { border-color: #cc4400; }
+.mm-theme-swatch { width: 100%; height: 26px; border-radius: 6px; }
+.mm-theme-classico .mm-theme-swatch { background: linear-gradient(90deg, #fffaf3 60%, #c2410c 60%); border: 1px solid #eadccf; }
+.mm-theme-vinho .mm-theme-swatch { background: linear-gradient(90deg, #4f0b27 60%, #f4b860 60%); }
+.mm-theme-moderno .mm-theme-swatch { background: linear-gradient(90deg, #ffffff 60%, #111111 60%); border: 1px solid #ddd; }
+.mm-theme-quadro .mm-theme-swatch { background: linear-gradient(90deg, #1f2a26 60%, #f3f0e6 60%); }
+
+.mm-columns { display: flex; gap: 6px; }
+.mm-chip {
+  padding: 7px 14px;
+  border: 1.5px solid #eedfe6;
+  border-radius: 999px;
+  background: #fff;
+  color: #3f1229;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mm-chip.is-active { border-color: #cc4400; color: #cc4400; }
+
+.mm-upsell {
+  padding: 18px;
+  border-radius: 14px;
+  background: #4f0b27;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mm-upsell strong { font-size: 17px; }
+.mm-upsell p { margin: 0; font-size: 14px; line-height: 1.55; color: #f1dce6; }
+.mm-upsell .mm-btn { align-self: flex-start; }
+
+/* Prévia */
+.mm-preview-col { position: sticky; top: 90px; min-width: 0; }
+.mm-preview-label { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: #7a6072; }
+.mm-sheet-wrap { container-type: inline-size; width: 100%; max-width: 794px; }
+
+.mm-sheet {
+  --mm-bg: #fffaf3;
+  --mm-ink: #2b1a12;
+  --mm-accent: #c2410c;
+  --mm-soft: #7a5a48;
+  --mm-line: #e6d3c2;
+  width: 100%;
+  min-height: calc(100cqi * 297 / 210);
+  padding: 7cqi 7.5cqi 6cqi;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  box-shadow: 0 10px 34px rgba(60, 20, 40, 0.16);
+  border-radius: 4px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.05cqi;
+  display: flex;
+  flex-direction: column;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.mm-sheet-vinho { --mm-bg: #4f0b27; --mm-ink: #fff4ea; --mm-accent: #f4b860; --mm-soft: #e9c9d6; --mm-line: #7a2b4c; }
+.mm-sheet-moderno { --mm-bg: #ffffff; --mm-ink: #111111; --mm-accent: #ff5a00; --mm-soft: #555555; --mm-line: #dddddd; font-family: Arial, Helvetica, sans-serif; }
+.mm-sheet-quadro { --mm-bg: #1f2a26; --mm-ink: #f3f0e6; --mm-accent: #f6c453; --mm-soft: #c9d2cb; --mm-line: #3d4d46; }
+
+.mm-sheet-head { text-align: center; padding-bottom: 3cqi; margin-bottom: 4cqi; border-bottom: 0.3cqi solid var(--mm-accent); }
+.mm-sheet-head h2 { margin: 0; font-size: 2.6em; line-height: 1.1; color: var(--mm-accent); letter-spacing: 0.01em; }
+.mm-sheet-head p { margin: 0.6em 0 0; font-size: 1.05em; color: var(--mm-soft); font-style: italic; }
+
+.mm-sheet-body { flex: 1; }
+.mm-sheet-body.is-two { column-count: 2; column-gap: 5cqi; }
+.mm-sheet-section { break-inside: avoid; margin-bottom: 3.6cqi; }
+.mm-sheet-section h3 {
+  margin: 0 0 0.7em;
+  font-size: 1.45em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--mm-accent);
+}
+.mm-sheet-section ul { list-style: none; margin: 0; padding: 0; }
+.mm-sheet-section li { margin-bottom: 0.85em; break-inside: avoid; }
+.mm-sheet-line { display: flex; align-items: baseline; gap: 0.5em; }
+.mm-sheet-line strong { font-size: 1.1em; }
+.mm-sheet-line b { font-size: 1.1em; white-space: nowrap; color: var(--mm-accent); }
+.mm-sheet-dots { flex: 1; border-bottom: 0.18cqi dotted var(--mm-line); transform: translateY(-0.25em); min-width: 1em; }
+.mm-sheet-section li p { margin: 0.2em 0 0; font-size: 0.9em; line-height: 1.4; color: var(--mm-soft); }
+
+.mm-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqi;
+  margin-top: 3cqi;
+  padding-top: 2.6cqi;
+  border-top: 0.2cqi solid var(--mm-line);
+  font-size: 0.95em;
+  color: var(--mm-soft);
+}
+.mm-sheet-foot p { margin: 0; }
+.mm-sheet-qr { display: flex; align-items: center; gap: 1.6cqi; flex: none; }
+.mm-sheet-qr img { width: 13cqi; height: 13cqi; background: #fff; padding: 0.6cqi; border-radius: 0.6cqi; }
+.mm-sheet-qr span { max-width: 14cqi; font-size: 0.85em; line-height: 1.3; }
+
+@media (max-width: 900px) {
+  .mm-root { grid-template-columns: 1fr; }
+  .mm-preview-col { position: static; }
+}
+
+html[data-theme='dark'] .mm-group,
+html[data-theme='dark'] .mm-btn,
+html[data-theme='dark'] .mm-theme,
+html[data-theme='dark'] .mm-chip { background: #241923; border-color: #463244; color: #f6edf4; }
+html[data-theme='dark'] .mm-group legend,
+html[data-theme='dark'] .mm-field > span { color: #f6edf4; }
+html[data-theme='dark'] .mm-field input { background: #1a1219; border-color: #463244; color: #f6edf4; }
+html[data-theme='dark'] .mm-btn-primary { background: #cc4400; border-color: #cc4400; color: #fff; }
+html[data-theme='dark'] .mm-icon { background: #33242f; color: #f6edf4; }
+
+/* Impressão: só a cópia da folha (portal em <body>), em A4 */
+.mm-print-root { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  body > *:not(.mm-print-root) { display: none !important; }
+  .mm-print-root { display: block !important; }
+  .mm-print-root .mm-sheet-wrap { width: 210mm; max-width: none; }
+  .mm-print-root .mm-sheet { box-shadow: none; border-radius: 0; min-height: 297mm; }
+}

@@ -29,6 +29,17 @@ export function GET() {
 - [Quanto custa um cardápio digital](${siteOrigin}/guias/quanto-custa-cardapio-digital): Modelos de cobrança (grátis, mensalidade, comissão) e preços do FOODDF.
 - [Como escolher um cardápio digital](${siteOrigin}/guias/como-escolher-cardapio-digital): Critérios para comparar ferramentas de cardápio e pedidos.
 - [Cardápio para imprimir grátis](${siteOrigin}/guias/cardapio-para-imprimir-gratis): Como criar um cardápio impresso com QR Code para o cardápio digital.
+- [QR Code para cardápio](${siteOrigin}/guias/qr-code-para-cardapio): Como fazer o QR Code do cardápio de graça, tamanho e onde usar.
+- [Como divulgar delivery no Instagram](${siteOrigin}/guias/como-divulgar-delivery-no-instagram): Link na bio, stories e destaques para transformar seguidor em pedido no WhatsApp.
+
+## Ferramentas e páginas por tipo de negócio
+
+- [Cardápio para editar grátis](${siteOrigin}/cardapio-para-editar): Editor online sem cadastro para montar, imprimir e salvar o cardápio em PDF, com QR Code.
+- [Cardápio digital para pizzaria](${siteOrigin}/cardapio-digital/pizzaria): Tamanhos P a GG, meio a meio e brinde por tamanho.
+- [Cardápio digital para hamburgueria](${siteOrigin}/cardapio-digital/hamburgueria): Adicionais pagos e ingredientes ajustáveis.
+- [Cardápio digital para lanchonete](${siteOrigin}/cardapio-digital/lanchonete): Categorias, horários, entrega e retirada.
+- [Cardápio digital para açaíteria](${siteOrigin}/cardapio-digital/acaiteria): Tamanhos de copo e complementos com preço.
+- [Cardápio digital para marmitaria](${siteOrigin}/cardapio-digital/marmitaria): Cardápio do dia, bairros de entrega e custo da marmita.
 
 ## Políticas e Informações Institucionais
 

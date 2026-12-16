@@ -3,19 +3,27 @@ import Image from 'next/image';
 import { states } from '@/lib/domain';
 import { allMunicipalities, statePath } from '@/lib/locations';
 import { ogDefaults, twitterDefaults, indexableRobots, siteOrigin } from '@/lib/seo';
+import { hasPublishedRestaurants } from '@/lib/server/catalog';
+
+// Revalida a cada hora para a página voltar ao Google assim que o primeiro restaurante real for publicado.
+export const revalidate = 3600;
 
 const title = 'Restaurantes por cidade e estado do Brasil';
 const description = 'Explore as cidades brasileiras por estado e descubra onde encontrar restaurantes com cardápio digital e pedidos pelo WhatsApp no FOODDF.';
 
-export const metadata: Metadata = {
-  title,
-  description,
-  keywords: ['restaurantes por cidade', 'cidades do Brasil', 'cardápio digital', 'delivery por estado', 'FOODDF'],
-  alternates: { canonical: '/cidades' },
-  robots: indexableRobots,
-  openGraph: ogDefaults('/cidades', title, description),
-  twitter: twitterDefaults,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const hasRestaurants = await hasPublishedRestaurants();
+  return {
+    title,
+    description,
+    keywords: ['restaurantes por cidade', 'cidades do Brasil', 'cardápio digital', 'delivery por estado', 'FOODDF'],
+    alternates: { canonical: '/cidades' },
+    // Sem restaurante real publicado a lista de cidades é só um índice vazio: fora do Google até ter conteúdo.
+    robots: hasRestaurants ? indexableRobots : { index: false, follow: true },
+    openGraph: ogDefaults('/cidades', title, description),
+    twitter: twitterDefaults,
+  };
+}
 
 export default function Cities() {
   const breadcrumbSchema = {

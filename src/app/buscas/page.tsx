@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import RestaurantCatalog from '@/components/restaurant-catalog';
-import { getRestaurants } from '@/lib/server/catalog';
+import { getRestaurants, hasPublishedRestaurants } from '@/lib/server/catalog';
 import { ogDefaults, twitterDefaults, indexableRobots, siteOrigin } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +10,7 @@ type Props = {
 };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const query = await searchParams;
+  const [query, hasRestaurants] = await Promise.all([searchParams, hasPublishedRestaurants()]);
   const uf = query.uf?.toUpperCase();
   const cidade = query.cidade?.trim();
 
@@ -38,7 +38,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       'FOODDF',
     ],
     alternates: { canonical: '/buscas' },
-    robots: indexableRobots,
+    // Sem restaurante real publicado a busca fica vazia: fora do Google até ter conteúdo.
+    robots: hasRestaurants ? indexableRobots : { index: false, follow: true },
     openGraph: ogDefaults('/buscas', title, description),
     twitter: twitterDefaults,
   };

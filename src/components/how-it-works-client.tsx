@@ -139,7 +139,7 @@ export default function HowItWorksClient({ children }: { children?: ReactNode })
           <div className="home-hero-container">
             <div className="home-hero-copy how-hero-copy">
               <h1 className="home-hero-title home-hero-title--seo">
-                Como funciona o FOODDF
+                Como funciona o FOODDF{' '}
                 <span>do cardápio ao WhatsApp.</span>
               </h1>
               <p className="home-hero-subtitle">
