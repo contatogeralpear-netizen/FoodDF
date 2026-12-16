@@ -952,3 +952,104 @@ html[data-theme='dark'] .rest-profit-proof { background: #24131d; border: 1px so
 }
 .rest-profit-grid article.is-wide { grid-column: 1 / -1; }
 .rest-profit-grid article.is-whatsapp > span { background: #25d366; }
+
+/* ==========================================================================
+   Reescrita de marketing (topo com 2 CTAs, vantagens em grade, comissão,
+   planos em cartões e chamada final). Usa também ../home-landing.css (.hl-*).
+   ========================================================================== */
+.rest-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rest-ghost-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  color: #ffffff;
+  font-size: 16.5px;
+  font-weight: 800;
+  padding: 13px 24px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+}
+.rest-ghost-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.rest-hero .home-hero-proof {
+  margin-top: 20px;
+}
+
+.rest-appetite-copy .hl-eyebrow {
+  margin-bottom: 8px;
+}
+.rest-feature-list--grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+#vantagens .rest-appetite-heading {
+  font-size: clamp(30px, 3vw, 44px);
+}
+.rest-plans-section .hl-plan-price strong {
+  font-size: 28px;
+}
+.rest-plans-section .hl-plan-price span {
+  white-space: nowrap;
+}
+.rest-feature-list--grid h3 {
+  font-size: 17.5px;
+}
+.rest-feature-list--grid p {
+  font-size: 14.5px;
+}
+
+.rest-compare-block {
+  margin-top: 46px;
+}
+
+.rest-plans-section {
+  padding: 56px 0 24px;
+}
+.rest-services-note {
+  margin: 22px auto 0;
+  max-width: 860px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #5b3a4c;
+}
+.rest-services-note strong {
+  color: #4a0e27;
+}
+
+.rest-zero-lead {
+  max-width: 680px;
+  margin: 0 auto 26px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #fdf5ef;
+}
+
+@media (max-width: 920px) {
+  .rest-hero-actions,
+  .rest-hero .home-hero-proof {
+    justify-content: center;
+  }
+}
+@media (max-width: 640px) {
+  .rest-ghost-pill,
+  .rest-hero-actions .rest-primary-pill {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+html[data-theme='dark'] .rest-services-note {
+  color: #dfd0dc;
+}
+html[data-theme='dark'] .rest-services-note strong {
+  color: #ffffff;
+}

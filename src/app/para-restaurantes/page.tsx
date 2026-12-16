@@ -1,24 +1,27 @@
-import { MASTER_PLAN_OPTIONS } from '@/lib/domain';
+import { MASTER_PLAN_OPTIONS, MASTER_SERVICE_OPTIONS } from '@/lib/domain';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { WhatsAppLogo } from '@/components/whatsapp-logo';
-import { ArrowRight, Calculator, CalendarCheck, ChevronRight, Menu, Plus, Search, Share2, ShoppingBag, TrendingUp } from 'lucide-react';
+import { ArrowRight, Bike, Calculator, CalendarCheck, Check, ChevronRight, Menu, Pizza, Plus, QrCode, Search, Share2, ShoppingBag, TrendingUp } from 'lucide-react';
+import CommissionCalculator from '@/components/home/commission-calculator';
+import { ComparisonTable, PlansGrid, TrustStrip } from '@/components/home/home-landing-sections';
 import SiteFooter from '@/components/footer';
 import { RestaurantLandingTopbar } from '@/components/public-topbar';
 import { siteOrigin, ogDefaults, twitterDefaults, indexableRobots } from '@/lib/seo';
 import './restaurant-landing.css';
+import '../home-landing.css';
 
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata(): Metadata {
-  const title = 'Cardápio digital grátis com WhatsApp';
+  const title = 'Cardápio Digital Grátis para Restaurante';
   const description =
-    'Veja o cardápio e o painel do FOODDF em ação. Cadastre até 10 itens grátis, ofereça pizzas e adicionais e receba pedidos pelo WhatsApp sem comissão.';
+    'Crie o cardápio digital do seu restaurante grátis: fotos, preços, adicionais e pizzas, pedidos prontos no seu WhatsApp e Pix direto na sua conta, com 0% de comissão.';
   const image = `${siteOrigin}/images/para-restaurantes/telas/compartilhar.webp`;
   return {
     title,
     description,
-    keywords: ['cardápio digital grátis', 'cardápio online grátis', 'cardápio digital Brasília', 'delivery sem comissão', 'vender sem iFood', 'pedidos pelo WhatsApp'],
+    keywords: ['cardápio digital grátis', 'cardápio digital para restaurante', 'cardápio online grátis', 'cardápio digital com WhatsApp', 'cardápio digital para pizzaria', 'delivery sem comissão', 'vender sem iFood', 'pedidos pelo WhatsApp'],
     alternates: { canonical: '/para-restaurantes' },
     robots: indexableRobots,
     openGraph: { ...ogDefaults('/para-restaurantes', title, description), images: [{ url: image, width: 1200, height: 630, alt: 'Cardápio digital do Brasa Burger no FOODDF' }] },
@@ -60,24 +63,40 @@ const FAQ_LIST = [
     answer: 'No FOODDF, nada para até 10 itens. Se precisar de mais, há planos mensais opcionais: R$ 19,90 (até 20 itens), R$ 49,90 (até 50) e R$ 119,90 (ilimitado), sempre sem comissão por pedido.',
   },
   {
+    question: 'O FOODDF cobra comissão sobre as vendas?',
+    answer: 'Não. Nenhum plano cobra porcentagem sobre pedidos. Você paga no máximo uma mensalidade fixa, e só se quiser mais de 10 itens ou os recursos do plano Ilimitado.',
+  },
+  {
     question: 'Onde posso criar um cardápio online grátis?',
     answer: 'Aqui mesmo: crie sua conta, cadastre até 10 itens com fotos e preços e compartilhe o link do cardápio no WhatsApp, no Instagram ou em um QR Code no balcão.',
+  },
+  {
+    question: 'Como recebo os pedidos?',
+    answer: 'O cliente monta o pedido no seu cardápio e envia pelo WhatsApp da loja uma mensagem organizada com itens, adicionais, observações, endereço e forma de pagamento. Você confirma direto com ele.',
+  },
+  {
+    question: 'Como recebo o pagamento por Pix?',
+    answer: 'O cardápio gera o QR Code e o Pix copia e cola com o valor exato do pedido, usando a chave Pix que você cadastrou. O dinheiro cai na sua conta e o cliente envia o comprovante na conversa do WhatsApp.',
+  },
+  {
+    question: 'Funciona para pizzaria?',
+    answer: 'Sim. Você cadastra tamanhos, sabores e bordas, define o preço de cada opção e pode incluir um brinde, como um refrigerante, em um tamanho específico.',
   },
   {
     question: 'Como vender delivery sem depender do iFood?',
     answer: 'Com um canal próprio: cardápio digital com link, pedidos chegando no seu WhatsApp e pagamento por Pix direto na sua conta. Assim você não paga comissão por pedido e fica com o contato do cliente.',
   },
   {
-    question: 'Quem pode se cadastrar?',
-    answer: 'Restaurantes, lanchonetes, pizzarias, cafeterias, hamburguerias e outros estabelecimentos de alimentação.',
-  },
-  {
-    question: 'Como recebo os pedidos?',
-    answer: 'O cliente revisa o pedido e envia pelo WhatsApp da sua loja. Você confirma diretamente com ele.',
+    question: 'Posso usar o FOODDF junto com outros canais de venda?',
+    answer: 'Sim. O cardápio do FOODDF é um link próprio da sua loja, que você pode divulgar ao lado dos canais que já usa, como Instagram, WhatsApp, balcão e aplicativos de delivery.',
   },
   {
     question: 'Como os clientes encontram meu restaurante?',
-    answer: 'Depois da publicação, os clientes selecionam o estado e a cidade para encontrar sua loja e acessar o cardápio.',
+    answer: 'De dois jeitos: pelo link próprio do cardápio, que você divulga no Instagram, no WhatsApp e no balcão, e pela busca do FOODDF, onde o cliente escolhe o estado e a cidade e encontra as lojas publicadas.',
+  },
+  {
+    question: 'Quem pode se cadastrar?',
+    answer: 'Restaurantes, lanchonetes, pizzarias, hamburguerias, marmitarias, cafeterias, docerias e outros estabelecimentos de alimentação de qualquer cidade do Brasil.',
   },
 ] as const;
 
@@ -195,7 +214,8 @@ function LaptopStoreIllustration() {
 export default function RestaurantsLanding() {
   const softwareSchema = {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication',
-    name: 'Food DF', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
+    name: 'FOODDF', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
+    description: 'Cardápio digital para restaurantes com pedidos pelo WhatsApp, Pix direto na conta do restaurante e 0% de comissão.',
     url: siteOrigin + '/para-restaurantes',
     offers: MASTER_PLAN_OPTIONS.map(plan => ({ '@type': 'Offer', name: plan.shortLabel, priceCurrency: 'BRL', price: plan.monthlyPrice })),
   };
@@ -251,25 +271,35 @@ export default function RestaurantsLanding() {
 
           <div className="rest-hero-container">
             <div className="rest-hero-copy">
-              <p className="rest-hero-kicker">FOODDF para restaurantes</p>
+              <p className="rest-hero-kicker">Para restaurantes, lanchonetes e pizzarias</p>
               <h1 className="rest-hero-title">
                 Cardápio digital grátis
-                <span>para pedidos no WhatsApp.</span>
+                <span>com pedidos no WhatsApp.</span>
               </h1>
               <p className="rest-hero-subtitle">
-                Antes do próximo turno, coloque os pratos mais pedidos em um link. Comece com até 10 itens grátis e receba pedidos pelo WhatsApp, sem comissão.
+                Coloque o cardápio no ar antes do próximo turno, receba o pedido pronto no seu WhatsApp e o Pix direto na sua conta. Até 10 itens grátis e 0% de comissão em qualquer plano.
               </p>
-              <a className="rest-primary-pill" href="/painel?cadastro=1">
-                <span>Cadastrar meu restaurante grátis</span>
-                <ArrowRight size={19} strokeWidth={2.5} />
-              </a>
+              <div className="rest-hero-actions">
+                <a className="rest-primary-pill" href="/painel?cadastro=1">
+                  <span>Cadastrar meu restaurante grátis</span>
+                  <ArrowRight size={19} strokeWidth={2.5} />
+                </a>
+                <a className="rest-ghost-pill" href="/restaurantes/brasa-burger">Ver cardápio de exemplo</a>
+              </div>
+              <ul className="home-hero-proof">
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Sem comissão por pedido</li>
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Pix na sua conta</li>
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Cancele quando quiser</li>
+              </ul>
             </div>
           </div>
         </section>
 
+        <TrustStrip />
+
         <section className="rest-tour rest-container" aria-labelledby="tour-heading">
-          <h2 id="tour-heading">Do cardápio do cliente ao painel do restaurante</h2>
-          <p>Veja como um pedido percorre o FOODDF nas telas do Brasa Burger, nossa loja de demonstração.</p>
+          <h2 id="tour-heading">Veja o FOODDF funcionando, do cardápio do cliente ao seu painel</h2>
+          <p>Estas são as telas reais do Brasa Burger, nossa loja de demonstração. É exatamente isso que o seu cliente vê e o que você controla no painel.</p>
           <div className="rest-tour-grid">
             {tour.map(screen => {
               const src = `/images/para-restaurantes/telas/${screen.file}.webp`;
@@ -281,7 +311,7 @@ export default function RestaurantsLanding() {
               </figure>;
             })}
           </div>
-          <a className="rest-primary-pill" href="/restaurantes/brasa-burger">Experimentar o cardápio de demonstração <ArrowRight size={18} /></a>
+          <a className="rest-primary-pill" href="/restaurantes/brasa-burger">Fazer um pedido de teste agora <ArrowRight size={18} /></a>
         </section>
         <section id="vantagens" className="rest-appetite-section" aria-labelledby="apetite-heading">
           <div className="rest-appetite-inner">
@@ -352,57 +382,83 @@ export default function RestaurantsLanding() {
 
             {/* Coluna Direita: Vantagens */}
             <div className="rest-appetite-copy">
+              <p className="hl-eyebrow">Vantagens do FOODDF</p>
               <h2 id="apetite-heading" className="rest-display-heading rest-appetite-heading">
-                Um cardápio que
+                Tudo para vender direto,
                 <br />
                 <span>
-                  abre o apetite.
+                  sem pagar comissão.
                   <SparkBurst />
                 </span>
               </h2>
 
-              <ul className="rest-feature-list">
+              <ul className="rest-feature-list rest-feature-list--grid">
                 <li>
-                  <span className="rest-feature-icon">
-                    <FeaturePhotoIcon />
-                  </span>
+                  <span className="rest-feature-icon"><FeaturePhotoIcon /></span>
                   <div>
-                    <h3>Valorize seus pratos</h3>
-                    <p>
-                      Organize fotos, preços e categorias
-                      <br />
-                      em um só lugar.
-                    </p>
+                    <h3>Cardápio com fotos que vendem</h3>
+                    <p>Fotos, descrições, categorias e destaques do dia. O cliente vê o prato e o preço antes de pedir.</p>
                   </div>
                 </li>
                 <li>
-                  <span className="rest-feature-icon">
-                    <FeatureRegionIcon />
-                  </span>
+                  <span className="rest-feature-icon"><FeatureWhatsappIcon /></span>
                   <div>
-                    <h3>Seja encontrado na região</h3>
-                    <p>
-                      Quem procura onde comer pode
-                      <br />
-                      descobrir sua loja.
-                    </p>
+                    <h3>Pedido pronto no seu WhatsApp</h3>
+                    <p>Itens, adicionais, observações, endereço e forma de pagamento chegam <strong>organizados em uma mensagem</strong>.</p>
                   </div>
                 </li>
                 <li>
-                  <span className="rest-feature-icon">
-                    <FeatureWhatsappIcon />
-                  </span>
+                  <span className="rest-feature-icon"><QrCode size={28} color="#ae4006" /></span>
                   <div>
-                    <h3>Receba pedidos pelo WhatsApp</h3>
-                    <p>
-                      Combine pagamento, <strong>entrega</strong> ou
-                      <br />
-                      retirada com o cliente.
-                    </p>
+                    <h3>Pix direto na sua conta</h3>
+                    <p>QR Code e Pix copia e cola no valor exato do pedido, na sua chave. <strong>Sem repasse e sem espera.</strong></p>
+                  </div>
+                </li>
+                <li>
+                  <span className="rest-feature-icon"><Pizza size={28} color="#ae4006" /></span>
+                  <div>
+                    <h3>Pizzas, tamanhos e adicionais</h3>
+                    <p>Tamanhos, sabores, bordas e ingredientes extras com preço. O cliente monta do jeito dele.</p>
+                  </div>
+                </li>
+                <li>
+                  <span className="rest-feature-icon"><Bike size={28} color="#ae4006" /></span>
+                  <div>
+                    <h3>Entrega, retirada e pagamento</h3>
+                    <p>Você escolhe se oferece entrega, retirada ou os dois, e quais formas de pagamento aceita.</p>
+                  </div>
+                </li>
+                <li>
+                  <span className="rest-feature-icon"><FeatureRegionIcon /></span>
+                  <div>
+                    <h3>Encontrado na sua cidade</h3>
+                    <p>Sua loja aparece para quem busca onde comer no seu estado e na sua cidade, além do link que você divulga.</p>
                   </div>
                 </li>
               </ul>
+              <a className="rest-primary-pill" href="/painel?cadastro=1">Quero essas vantagens grátis <ArrowRight size={18} /></a>
             </div>
+          </div>
+        </section>
+
+        <section id="comissao" className="hl-section hl-pitch" aria-labelledby="comissao-heading">
+          <div className="hl-inner hl-pitch-grid">
+            <div className="hl-pitch-copy">
+              <p className="hl-eyebrow">Faça as contas</p>
+              <h2 id="comissao-heading" className="hl-title">Quanto o aplicativo de delivery leva de você todo mês?</h2>
+              <p className="hl-lead">
+                Comissão parece pouco em um pedido, mas some com o lucro no fim do mês. Coloque na calculadora o seu número de pedidos, o
+                ticket médio e a taxa do seu contrato e veja o valor que <strong>poderia continuar no seu caixa</strong>.
+              </p>
+              <p className="hl-lead">
+                No FOODDF a conta é simples: <strong>0% de comissão</strong>, em qualquer plano. O cliente paga o pedido direto para você e
+                o contato dele fica com o seu restaurante, não com a plataforma.
+              </p>
+            </div>
+            <CommissionCalculator />
+          </div>
+          <div className="hl-inner rest-compare-block">
+            <ComparisonTable />
           </div>
         </section>
 
@@ -411,7 +467,7 @@ export default function RestaurantsLanding() {
           <div className="rest-container">
             <div className="rest-centered-title-wrap">
               <h2 id="passos-heading" className="rest-display-heading rest-steps-heading">
-                <span>Cadastro fácil, em três passos</span>
+                <span>Seu cardápio no ar em 3 passos</span>
                 <SparkBurst />
               </h2>
             </div>
@@ -422,8 +478,8 @@ export default function RestaurantsLanding() {
                   <StepStoreIcon />
                 </div>
                 <div className="rest-step-copy">
-                  <h3>Cadastre sua loja</h3>
-                  <p>Informe os dados do seu estabelecimento.</p>
+                  <h3>Crie sua conta grátis</h3>
+                  <p>Nome da loja, WhatsApp e endereço. Leva poucos minutos.</p>
                 </div>
               </li>
 
@@ -437,7 +493,7 @@ export default function RestaurantsLanding() {
                 </div>
                 <div className="rest-step-copy">
                   <h3>Monte seu cardápio</h3>
-                  <p>Adicione seus pratos, fotos, preços e categorias.</p>
+                  <p>Pratos, fotos, preços, categorias, adicionais e pizzas.</p>
                 </div>
               </li>
 
@@ -450,8 +506,8 @@ export default function RestaurantsLanding() {
                   <StepPublishRegionIcon />
                 </div>
                 <div className="rest-step-copy">
-                  <h3>Publique na sua região</h3>
-                  <p>Deixe seu cardápio visível para novos clientes no bairro.</p>
+                  <h3>Divulgue e receba pedidos</h3>
+                  <p>Publique na sua cidade, compartilhe o link e receba os pedidos no WhatsApp.</p>
                 </div>
               </li>
             </ol>
@@ -540,7 +596,7 @@ export default function RestaurantsLanding() {
               <strong>Exemplo real do painel</strong>
               <p>Hambúrguer com custo de R$ 16,40 vendido a R$ 34,90 deixa R$ 18,50 de lucro, com 53% de margem. Você vê isso antes de vender.</p>
             </div>
-            <a className="rest-primary-pill" href="/painel">
+            <a className="rest-primary-pill" href="/painel?cadastro=1">
               Quero saber meu lucro real <ArrowRight size={18} />
             </a>
           </div>
@@ -555,19 +611,27 @@ export default function RestaurantsLanding() {
               </div>
               <div className="rest-panel-text">
                 <h2 id="acompanhe-heading" className="rest-display-heading">
-                  Você acompanha o seu estabelecimento
+                  Um painel para tocar o delivery sem planilha
                 </h2>
                 <p>
-                  No seu painel, gerencie produtos, fotos e preços. Sua equipe confirma a disponibilidade dos itens, o
-                  pedido e o pagamento diretamente com o cliente.
+                  Altere pratos, fotos e preços em segundos e pause um item que acabou. No horário de pico, filtre os pedidos pendentes e
+                  compartilhe o andamento com o cliente pelo WhatsApp. Depois do turno, compare as visitas ao cardápio com os cliques no
+                  WhatsApp e os pedidos para saber o que destacar amanhã.
                 </p>
               </div>
             </section>
 
-            <section className="rest-faq-section" aria-labelledby="planos-heading">
-              <h2 id="planos-heading">Planos para restaurantes</h2>
-              <ul>{MASTER_PLAN_OPTIONS.map(plan => <li key={plan.id}><strong>{plan.shortLabel}</strong>{' · '}{plan.monthlyPrice === 0 ? 'Grátis' : plan.monthlyPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' por mês'}</li>)}</ul>
-              <p>Todos os planos têm comissão zero sobre pedidos. O Ilimitado inclui reservas, chat com clientes e gestão financeira. Para pizzarias, o cardápio permite configurar tamanhos, sabores e bordas.</p>
+            <section id="planos" className="rest-plans-section" aria-labelledby="planos-heading">
+              <p className="hl-eyebrow hl-center">Planos e preços</p>
+              <h2 id="planos-heading" className="hl-title hl-center">Planos do cardápio digital: comece grátis</h2>
+              <p className="hl-lead hl-center">
+                Todos os planos têm 0% de comissão sobre pedidos. Você só paga uma mensalidade fixa se o cardápio crescer, e cancela quando quiser.
+              </p>
+              <PlansGrid />
+              <p className="rest-services-note">
+                <strong>Sem tempo para montar?</strong> Serviços opcionais:{' '}
+                {MASTER_SERVICE_OPTIONS.map(service => service.label).join(' · ')}.
+              </p>
             </section>
             <section className="rest-faq-section" aria-labelledby="faq-heading">
               <h2 id="faq-heading" className="rest-display-heading rest-faq-heading">
@@ -593,6 +657,10 @@ export default function RestaurantsLanding() {
             <h2 id="cta-zero-heading" className="rest-zero-title">
               Seu cardápio no ar por <span>R$ 0.</span>
             </h2>
+            <p className="rest-zero-lead">
+              Cadastre os 10 pratos que mais vendem, divulgue o link hoje e receba o próximo pedido direto no seu WhatsApp. Sem comissão, sem
+              fidelidade e sem intermediário no seu dinheiro.
+            </p>
             <a className="rest-primary-pill rest-bottom-pill" href="/painel?cadastro=1">
               <span>Criar meu cardápio grátis</span>
               <ArrowRight size={20} strokeWidth={2.5} />

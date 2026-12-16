@@ -888,3 +888,160 @@ html[data-theme='dark'] .hl-btn-ghost:hover {
 html[data-theme='dark'] .hl-final {
   background: #2b0817;
 }
+
+/* ==========================================================================
+   Blocos extras usados em /como-funciona (passo a passo, cartões, checklist)
+   ========================================================================== */
+.hl-detail-steps {
+  list-style: none;
+  padding: 0;
+  margin: 30px auto 0;
+  max-width: 900px;
+  display: grid;
+  gap: 14px;
+}
+.hl-detail-steps li {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  background: #ffffff;
+  border: 1px solid #f1e3da;
+  border-radius: 18px;
+  padding: 20px 22px;
+}
+.hl-detail-steps .hl-step-num {
+  margin: 0;
+  flex-shrink: 0;
+}
+.hl-detail-steps h3 {
+  font-size: 19px;
+  color: #4a0e27;
+  margin-bottom: 4px;
+}
+.hl-detail-steps p {
+  color: #5b3a4c;
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+.hl-cards-3 {
+  list-style: none;
+  padding: 0;
+  margin: 30px 0 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.hl-cards-3 li,
+.hl-panel {
+  background: #fffaf6;
+  border: 1px solid #f1e3da;
+  border-radius: 20px;
+  padding: 24px;
+}
+.hl-panel {
+  background: #ffffff;
+}
+.hl-card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #fde2cc;
+  color: #cc4400;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+.hl-cards-3 h3 {
+  font-size: 19px;
+  color: #4a0e27;
+  margin-bottom: 6px;
+}
+.hl-cards-3 p,
+.hl-panel p {
+  color: #5b3a4c;
+  line-height: 1.6;
+  font-size: 15.5px;
+}
+.hl-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.hl-subtitle {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(23px, 2.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #4a0e27;
+  margin-bottom: 8px;
+}
+.hl-safety {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 44px;
+  align-items: center;
+}
+.hl-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.hl-checklist li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #f1e3da;
+  color: #4a0e27;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.hl-checklist svg {
+  color: #16a34a;
+  margin-top: 1px;
+}
+
+@media (max-width: 920px) {
+  .hl-cards-3,
+  .hl-two-col,
+  .hl-safety {
+    grid-template-columns: 1fr;
+  }
+  .hl-safety {
+    gap: 28px;
+  }
+}
+@media (max-width: 640px) {
+  .hl-detail-steps li {
+    padding: 18px;
+    gap: 14px;
+  }
+}
+
+html[data-theme='dark'] .hl-detail-steps li,
+html[data-theme='dark'] .hl-cards-3 li,
+html[data-theme='dark'] .hl-panel,
+html[data-theme='dark'] .hl-checklist li {
+  background: #1b131a;
+  border-color: #342533;
+}
+html[data-theme='dark'] .hl-detail-steps h3,
+html[data-theme='dark'] .hl-cards-3 h3,
+html[data-theme='dark'] .hl-subtitle,
+html[data-theme='dark'] .hl-checklist li {
+  color: #ffffff;
+}
+html[data-theme='dark'] .hl-detail-steps p,
+html[data-theme='dark'] .hl-cards-3 p,
+html[data-theme='dark'] .hl-panel p {
+  color: #dfd0dc;
+}
+html[data-theme='dark'] .hl-card-icon {
+  background: #2e202c;
+  color: #ff8a4c;
+}

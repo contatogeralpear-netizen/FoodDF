@@ -1,8 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, ChevronUp, MapPin, X } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ArrowRight, Check, ChevronRight, MapPin, X } from 'lucide-react';
 import SiteFooter from '@/components/footer';
 import { PublicTopbar } from '@/components/public-topbar';
 import { states } from '@/lib/domain';
@@ -89,13 +89,11 @@ const HOW_STEPS = [
   { id: 'receba', lines: ['Receba em casa', 'ou retire no', 'restaurante'], Icon: StepReceiveIcon },
 ] as const;
 
-export default function HowItWorksClient({ faqs }: { faqs: readonly FaqItem[] }) {
+/** Topo, passos ilustrados e seletor de cidade. O conteúdo editorial (renderizado no servidor) entra em children. */
+export default function HowItWorksClient({ children }: { children?: ReactNode }) {
   const [uf, setUf] = useState('DF');
   const [city, setCity] = useState('Brasília');
   const [locationOpen, setLocationOpen] = useState(false);
-  const [openMap, setOpenMap] = useState<Record<number, boolean>>(() =>
-    Object.fromEntries(faqs.map((_, idx) => [idx, true]))
-  );
 
   const cities = getCitiesForState(uf);
 
@@ -103,10 +101,6 @@ export default function HowItWorksClient({ faqs }: { faqs: readonly FaqItem[] })
   const exploreHref = isDefaultRegion
     ? '/buscas'
     : `/buscas?uf=${encodeURIComponent(uf)}${city ? `&cidade=${encodeURIComponent(city)}` : ''}`;
-
-  function toggleFaq(idx: number) {
-    setOpenMap(prev => ({ ...prev, [idx]: !prev[idx] }));
-  }
 
   return (
     <div className="home-landing-shell how-page-shell">
@@ -144,18 +138,28 @@ export default function HowItWorksClient({ faqs }: { faqs: readonly FaqItem[] })
 
           <div className="home-hero-container">
             <div className="home-hero-copy how-hero-copy">
-              <h1 className="home-hero-title">
-                Da sua cidade
-                <span>para a sua mesa.</span>
+              <h1 className="home-hero-title home-hero-title--seo">
+                Como funciona o FOODDF
+                <span>do cardápio ao WhatsApp.</span>
               </h1>
               <p className="home-hero-subtitle">
-                Escolha o que deseja e confirme o<br />
-                pedido com o restaurante.
+                Escolha o restaurante, monte o pedido no cardápio digital e envie direto para o WhatsApp da loja. Sem baixar aplicativo, sem criar
+                conta e sem taxa do FOODDF.
               </p>
-              <a className="home-hero-cta" href={exploreHref}>
-                <span>Explorar cardápios</span>
-                <ArrowRight size={20} strokeWidth={2.4} />
-              </a>
+              <div className="home-hero-actions">
+                <a className="home-hero-cta" href={exploreHref}>
+                  <span>Explorar cardápios</span>
+                  <ArrowRight size={20} strokeWidth={2.4} />
+                </a>
+                <a className="home-hero-cta home-hero-cta--ghost" href="/restaurantes/brasa-burger">
+                  <span>Testar um pedido de exemplo</span>
+                </a>
+              </div>
+              <ul className="home-hero-proof">
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Sem aplicativo</li>
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Sem cadastro</li>
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Pague direto ao restaurante</li>
+              </ul>
             </div>
           </div>
         </section>
@@ -164,7 +168,7 @@ export default function HowItWorksClient({ faqs }: { faqs: readonly FaqItem[] })
         <section className="home-steps-section" aria-labelledby="how-steps-heading">
           <div className="home-section-inner">
             <h2 id="how-steps-heading" className="home-section-heading">
-              <span>Como pedir pelo FOODDF</span>
+              <span>Como pedir comida pelo FOODDF em 5 passos</span>
               <SparkBurst />
             </h2>
             <ol className="home-steps-list">
@@ -194,41 +198,7 @@ export default function HowItWorksClient({ faqs }: { faqs: readonly FaqItem[] })
           </div>
         </section>
 
-        {/* Seção: Dúvidas frequentes */}
-        <section className="how-faq-section" aria-labelledby="duvidas-heading">
-          <div className="how-faq-inner">
-            <div className="how-faq-title-wrap">
-              <h2 id="duvidas-heading" className="home-section-heading">
-                <span>Dúvidas frequentes</span>
-                <SparkBurst />
-              </h2>
-            </div>
-
-            <div className="how-faq-stack">
-              {faqs.map((item, idx) => {
-                const isOpen = Boolean(openMap[idx]);
-                return (
-                  <article key={item.question} className={`how-faq-item ${isOpen ? 'is-open' : ''}`}>
-                    <button
-                      type="button"
-                      className="how-faq-trigger"
-                      aria-expanded={isOpen}
-                      onClick={() => toggleFaq(idx)}
-                    >
-                      <div className="how-faq-text">
-                        <h3>{item.question}</h3>
-                        {isOpen && <p>{item.answer}</p>}
-                      </div>
-                      <span className="how-faq-chevron" aria-hidden="true">
-                        {isOpen ? <ChevronUp size={24} strokeWidth={2.5} /> : <ChevronDown size={24} strokeWidth={2.5} />}
-                      </span>
-                    </button>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        {children}
       </main>
 
       <SiteFooter />
