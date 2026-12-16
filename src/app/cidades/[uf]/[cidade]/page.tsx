@@ -66,7 +66,7 @@ export default async function CityPage({ params }: Props) {
         </a>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
           <a href="/buscas" style={{ fontWeight: 700, color: '#ff5900' }}>Explorar Todos os Restaurantes</a>
-          <a href="/para-restaurantes">Cadastrar meu restaurante</a>
+          <a href="/pararestaurantes">Cadastrar meu restaurante</a>
         </div>
       </nav>
 
@@ -126,7 +126,7 @@ export default async function CityPage({ params }: Props) {
                 Ver cardápio de demonstração
               </a>
               <a href={statePath(state[0])}>Explorar outras cidades de {state[1]}</a>
-              <a href="/para-restaurantes">Cadastrar meu restaurante</a>
+              <a href="/pararestaurantes">Cadastrar meu restaurante</a>
             </div>
           </>
         )}

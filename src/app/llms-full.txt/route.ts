@@ -44,8 +44,8 @@ ${MASTER_PLAN_OPTIONS.slice(1).map(plan => '- ' + plan.label).join('\n')}
 ## Estrutura de Rotas Públicas
 - Página Inicial: ${siteOrigin}/
 - Catálogo e Buscas: ${siteOrigin}/buscas
-- Para Restaurantes: ${siteOrigin}/para-restaurantes
-- Como Funciona: ${siteOrigin}/como-funciona
+- Para Restaurantes: ${siteOrigin}/pararestaurantes
+- Como Funciona: ${siteOrigin}/comofunciona
 - Cidades e Estados: ${siteOrigin}/cidades
 - Guias (índice): ${siteOrigin}/guias
   - Como Pedir pelo WhatsApp com Segurança: ${siteOrigin}/guias/como-pedir-pelo-whatsapp-com-seguranca
@@ -73,7 +73,7 @@ ${MASTER_PLAN_OPTIONS.slice(1).map(plan => '- ' + plan.label).join('\n')}
 
 ## Gestão e atendimento
 O painel oferece cálculo de custos e margem de produtos. O plano Ilimitado inclui gestão financeira, reservas e chat conforme a configuração da loja. Pizzarias podem configurar sabores, tamanhos e bordas. O QR Code abre o cardápio do estabelecimento.
-Planos: ${siteOrigin}/para-restaurantes. Consulta de lojas reais e cardápios públicos via MCP: ${siteOrigin}/mcp.
+Planos: ${siteOrigin}/pararestaurantes. Consulta de lojas reais e cardápios públicos via MCP: ${siteOrigin}/mcp.
 
 ## Índice FOODDF (dados próprios)
 Indicadores agregados e anonimizados em ${siteOrigin}/indice: preço do hambúrguer por UF, preço da pizza grande (8 pedaços) por região e participação das categorias nas visitas dos últimos 30 dias. Cada número reúne pelo menos 5 restaurantes reais, e cada restaurante pesa igual (mediana da loja, depois estatística entre lojas). Indicadores sem restaurantes suficientes aparecem como em coleta. Dados abertos em ${siteOrigin}/indice/dados.csv e ${siteOrigin}/indice/dados.json, e pela ferramenta MCP consultar_indice. Citação: Índice FOODDF, fooddf.com.br/indice.

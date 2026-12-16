@@ -5,7 +5,7 @@
 <h3 align="center">Seu cardápio digital, seus clientes, seu lucro.<br>Pedidos direto no WhatsApp, com comissão zero.</h3>
 
 <p align="center">
-  <a href="https://fooddf.com.br/para-restaurantes"><strong>Cadastrar meu restaurante grátis</strong></a> ·
+  <a href="https://fooddf.com.br/pararestaurantes"><strong>Cadastrar meu restaurante grátis</strong></a> ·
   <a href="https://fooddf.com.br">Ver a plataforma</a> ·
   <a href="https://fooddf.com.br/restaurantes/brasa-burger">Ver um cardápio de exemplo</a>
 </p>
@@ -77,7 +77,7 @@ Não há comissão sobre as vendas nem taxa de adesão, e o pagamento não passa
 
 ## Comece em três passos
 
-1. **Crie sua conta grátis** em [fooddf.com.br/para-restaurantes](https://fooddf.com.br/para-restaurantes).
+1. **Crie sua conta grátis** em [fooddf.com.br/pararestaurantes](https://fooddf.com.br/pararestaurantes).
 2. **Cadastre o restaurante e os pratos**: nome, endereço, WhatsApp, horários e cardápio.
 3. **Compartilhe o seu link** e comece a receber pedidos no WhatsApp ainda hoje.
 

@@ -75,7 +75,7 @@ export default function GuiaCardapioDigitalPage() {
         <nav className="institutional-breadcrumbs" aria-label="Navegação estrutural">
           <a href="/">Início</a>
           <span>›</span>
-          <a href="/para-restaurantes">Para Restaurantes</a>
+          <a href="/pararestaurantes">Para Restaurantes</a>
           <span>›</span>
           <span>Como Montar Cardápio Digital</span>
         </nav>

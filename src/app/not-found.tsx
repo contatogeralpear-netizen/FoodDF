@@ -21,8 +21,8 @@ export default function NotFound() {
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '22px' }}>
           <a className="button primary" href="/">Ir para o início</a>
           <a className="button outline" href="/cidades">Ver cidades e estados</a>
-          <a className="button outline" href="/para-restaurantes">Para restaurantes</a>
-          <a className="button outline" href="/como-funciona">Como funciona</a>
+          <a className="button outline" href="/pararestaurantes">Para restaurantes</a>
+          <a className="button outline" href="/comofunciona">Como funciona</a>
         </div>
       </div>
     </main>

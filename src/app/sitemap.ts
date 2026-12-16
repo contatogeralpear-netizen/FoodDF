@@ -27,12 +27,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.95,
     },
     {
-      url: `${siteOrigin}/para-restaurantes`,
+      url: `${siteOrigin}/pararestaurantes`,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${siteOrigin}/como-funciona`,
+      url: `${siteOrigin}/comofunciona`,
       changeFrequency: 'monthly',
       priority: 0.8,
     },

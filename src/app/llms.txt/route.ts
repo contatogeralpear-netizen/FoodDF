@@ -9,15 +9,15 @@ export function GET() {
 
 - [Página inicial](${siteOrigin}/): Encontre restaurantes por estado e cidade, veja cardápios e envie pedidos pelo WhatsApp.
 - [Buscar restaurantes](${siteOrigin}/buscas): Catálogo público com filtros de estados, cidades e ordenação.
-- [Para restaurantes](${siteOrigin}/para-restaurantes): Cadastro 100% grátis e cardápio digital grátis com até 10 itens, sem comissão; planos mensais opcionais e pagos para mais itens.
-- [Como funciona](${siteOrigin}/como-funciona): Passo a passo detalhado para clientes e restaurantes realizarem pedidos.
+- [Para restaurantes](${siteOrigin}/pararestaurantes): Cadastro 100% grátis e cardápio digital grátis com até 10 itens, sem comissão; planos mensais opcionais e pagos para mais itens.
+- [Como funciona](${siteOrigin}/comofunciona): Passo a passo detalhado para clientes e restaurantes realizarem pedidos.
 - [Cidades e estados](${siteOrigin}/cidades): Restaurantes organizados por estado e cidade.
 
 ## Integrações
 
 - [Índice FOODDF](${siteOrigin}/indice): preço do hambúrguer, da pizza grande por região e categorias mais procuradas, agregados e anonimizados. Dados em ${siteOrigin}/indice/dados.csv e ${siteOrigin}/indice/dados.json.
 - Servidor MCP de consulta pública (Streamable HTTP): ${siteOrigin}/mcp
-- Gestão de custos, margem, reservas e atendimento: ${siteOrigin}/para-restaurantes
+- Gestão de custos, margem, reservas e atendimento: ${siteOrigin}/pararestaurantes
 
 ## Guias informativos
 

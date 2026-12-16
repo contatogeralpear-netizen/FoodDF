@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   keywords: ['como funciona o FOODDF', 'como pedir comida pelo WhatsApp', 'pedido pelo WhatsApp', 'cardápio digital', 'pagar delivery por Pix', 'delivery sem aplicativo'],
-  alternates: { canonical: '/como-funciona' },
+  alternates: { canonical: '/comofunciona' },
   robots: indexableRobots,
-  openGraph: ogDefaults('/como-funciona', title, description),
+  openGraph: ogDefaults('/comofunciona', title, description),
   twitter: twitterDefaults,
 };
 
@@ -124,7 +124,7 @@ export default function HowItWorksPage() {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'FOODDF', item: siteOrigin },
-      { '@type': 'ListItem', position: 2, name: 'Como funciona', item: `${siteOrigin}/como-funciona` },
+      { '@type': 'ListItem', position: 2, name: 'Como funciona', item: `${siteOrigin}/comofunciona` },
     ],
   };
 
@@ -232,7 +232,7 @@ export default function HowItWorksPage() {
               </p>
               <div className="hl-actions">
                 <a className="hl-btn hl-btn-primary" href="/painel?cadastro=1">Criar meu cardápio grátis <ArrowRight size={18} /></a>
-                <a className="hl-btn hl-btn-ghost" href="/para-restaurantes">Ver vantagens e planos</a>
+                <a className="hl-btn hl-btn-ghost" href="/pararestaurantes">Ver vantagens e planos</a>
               </div>
             </div>
             <ul className="hl-checklist">
@@ -258,7 +258,7 @@ export default function HowItWorksPage() {
             <p>Encontre os cardápios da sua cidade e peça direto ao restaurante, pelo WhatsApp, sem aplicativo.</p>
             <div className="hl-actions hl-center-row">
               <a className="hl-btn hl-btn-primary" href="/buscas">Explorar cardápios <ArrowRight size={18} /></a>
-              <a className="hl-btn hl-btn-light" href="/para-restaurantes">Sou restaurante</a>
+              <a className="hl-btn hl-btn-light" href="/pararestaurantes">Sou restaurante</a>
             </div>
           </div>
         </section>

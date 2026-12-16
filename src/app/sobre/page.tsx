@@ -39,7 +39,7 @@ export default function SobrePage() {
           <a href="/" className="institutional-brand" aria-label="FOODDF, início"><Image src="/images/home/fooddf-logo-hd.webp" alt="FOODDF" width={156} height={42} quality={95} preload className="brand-logo-img" /></a>
           <nav className="institutional-nav">
             <a href="/buscas">Restaurantes</a>
-            <a href="/como-funciona">Como Funciona</a>
+            <a href="/comofunciona">Como Funciona</a>
             <a href="/buscas" className="institutional-cta">Pedir Agora</a>
           </nav>
         </div>
@@ -111,7 +111,7 @@ export default function SobrePage() {
           <div className="institutional-cta-banner">
             <h2>Quer fazer parte do FOODDF?</h2>
             <p>Cadastre seu restaurante gratuitamente e comece a receber pedidos diretamente pelo WhatsApp.</p>
-            <a href="/para-restaurantes" className="button primary" style={{ background: '#ff5900', color: '#fff', border: 'none', padding: '12px 24px', borderRadius: '8px', fontWeight: 800, textDecoration: 'none' }}>
+            <a href="/pararestaurantes" className="button primary" style={{ background: '#ff5900', color: '#fff', border: 'none', padding: '12px 24px', borderRadius: '8px', fontWeight: 800, textDecoration: 'none' }}>
               Conhecer FOODDF para Restaurantes <ArrowRight size={18} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: 6 }} />
             </a>
           </div>

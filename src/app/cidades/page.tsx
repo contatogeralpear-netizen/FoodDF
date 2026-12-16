@@ -37,7 +37,7 @@ export default function Cities() {
         <a className="location-brand" href="/" aria-label="FOODDF, início">
           <Image src="/images/home/fooddf-logo-hd.webp" alt="FOODDF" width={164} height={44} quality={95} preload className="brand-logo-img" />
         </a>
-        <a href="/para-restaurantes">Cadastrar meu restaurante</a>
+        <a href="/pararestaurantes">Cadastrar meu restaurante</a>
       </nav>
       <section className="location-content">
         <p>ENCONTRE SUA REGIÃO</p>
@@ -57,7 +57,7 @@ export default function Cities() {
       </section>
       <footer className="location-footer">
         <a href="/">Voltar ao FOODDF</a>
-        <a href="/para-restaurantes">Para restaurantes</a>
+        <a href="/pararestaurantes">Para restaurantes</a>
       </footer>
     </main>
   );

@@ -24,7 +24,7 @@ export default function PoliticaRestaurantesPage() {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'FOODDF', item: siteOrigin },
-      { '@type': 'ListItem', position: 2, name: 'Para restaurantes', item: `${siteOrigin}/para-restaurantes` },
+      { '@type': 'ListItem', position: 2, name: 'Para restaurantes', item: `${siteOrigin}/pararestaurantes` },
       { '@type': 'ListItem', position: 3, name: 'Política de Restaurantes' },
     ],
   };
@@ -39,7 +39,7 @@ export default function PoliticaRestaurantesPage() {
         <div className="institutional-header-inner">
           <a href="/" className="institutional-brand" aria-label="FOODDF, início"><Image src="/images/home/fooddf-logo-hd.webp" alt="FOODDF" width={156} height={42} quality={95} preload className="brand-logo-img" /></a>
           <nav className="institutional-nav">
-            <a href="/para-restaurantes">Para Restaurantes</a>
+            <a href="/pararestaurantes">Para Restaurantes</a>
             <a href="/painel">Entrar no Painel</a>
             <a href="/painel?cadastro=1" className="institutional-cta">Cadastrar Grátis</a>
           </nav>
@@ -50,7 +50,7 @@ export default function PoliticaRestaurantesPage() {
         <nav className="institutional-breadcrumbs" aria-label="Navegação estrutural">
           <a href="/">Início</a>
           <span>›</span>
-          <a href="/para-restaurantes">Para Restaurantes</a>
+          <a href="/pararestaurantes">Para Restaurantes</a>
           <span>›</span>
           <span>Diretrizes para Restaurantes</span>
         </nav>

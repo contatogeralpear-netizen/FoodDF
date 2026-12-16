@@ -39,7 +39,7 @@ export default function PrivacidadePage() {
           <a href="/" className="institutional-brand" aria-label="FOODDF, início"><Image src="/images/home/fooddf-logo-hd.webp" alt="FOODDF" width={156} height={42} quality={95} preload className="brand-logo-img" /></a>
           <nav className="institutional-nav">
             <a href="/buscas">Restaurantes</a>
-            <a href="/como-funciona">Como Funciona</a>
+            <a href="/comofunciona">Como Funciona</a>
             <a href="/buscas" className="institutional-cta">Pedir Agora</a>
           </nav>
         </div>

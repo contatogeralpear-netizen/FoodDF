@@ -89,8 +89,8 @@ export function SiteFooter() {
           <div className="footer-col">
             <h3 className="footer-heading">Para Restaurantes</h3>
             <ul className="footer-links">
-              <li><a href="/para-restaurantes">Cadastrar Estabelecimento</a></li>
-              <li><a href="/como-funciona">Como Funciona o Serviço</a></li>
+              <li><a href="/pararestaurantes">Cadastrar Estabelecimento</a></li>
+              <li><a href="/comofunciona">Como Funciona o Serviço</a></li>
               <li><a href="/painel">Acessar Painel do Restaurante</a></li>
               <li><a href="/politica-de-restaurantes">Diretrizes para Restaurantes</a></li>
             </ul>

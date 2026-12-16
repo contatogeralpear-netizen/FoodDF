@@ -22,9 +22,9 @@ export function generateMetadata(): Metadata {
     title,
     description,
     keywords: ['cardápio digital grátis', 'cardápio digital para restaurante', 'cardápio online grátis', 'cardápio digital com WhatsApp', 'cardápio digital para pizzaria', 'delivery sem comissão', 'vender sem iFood', 'pedidos pelo WhatsApp'],
-    alternates: { canonical: '/para-restaurantes' },
+    alternates: { canonical: '/pararestaurantes' },
     robots: indexableRobots,
-    openGraph: { ...ogDefaults('/para-restaurantes', title, description), images: [{ url: image, width: 1200, height: 630, alt: 'Cardápio digital do Brasa Burger no FOODDF' }] },
+    openGraph: { ...ogDefaults('/pararestaurantes', title, description), images: [{ url: image, width: 1200, height: 630, alt: 'Cardápio digital do Brasa Burger no FOODDF' }] },
     twitter: { ...twitterDefaults, title, description, images: [image] },
   };
 }
@@ -216,7 +216,7 @@ export default function RestaurantsLanding() {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication',
     name: 'FOODDF', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
     description: 'Cardápio digital para restaurantes com pedidos pelo WhatsApp, Pix direto na conta do restaurante e 0% de comissão.',
-    url: siteOrigin + '/para-restaurantes',
+    url: siteOrigin + '/pararestaurantes',
     offers: MASTER_PLAN_OPTIONS.map(plan => ({ '@type': 'Offer', name: plan.shortLabel, priceCurrency: 'BRL', price: plan.monthlyPrice })),
   };
   const faqSchema = {
@@ -234,7 +234,7 @@ export default function RestaurantsLanding() {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'FOODDF', item: siteOrigin },
-      { '@type': 'ListItem', position: 2, name: 'Para restaurantes', item: `${siteOrigin}/para-restaurantes` },
+      { '@type': 'ListItem', position: 2, name: 'Para restaurantes', item: `${siteOrigin}/pararestaurantes` },
     ],
   };
 

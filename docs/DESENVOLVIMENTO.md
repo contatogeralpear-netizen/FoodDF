@@ -22,7 +22,7 @@ O endereço de retorno de confirmação e recuperação configurado pelo aplicat
 
 Cada restaurante publicado e ativo possui uma página em `/restaurantes/slug`, com nome e cardápio no HTML inicial. Os endereços antigos `/?restaurante=slug` continuam funcionando, com indicação de não indexação para evitar cópias. As páginas de pedidos, o restaurante de demonstração e os painéis também não devem ser indexados.
 
-`/para-restaurantes` apresenta o serviço e direciona ao cadastro. `/cidades` organiza os municípios brasileiros por estado; páginas de localidades sem restaurantes reais permanecem fora do índice. O sitemap inclui páginas públicas relevantes e restaurantes reais publicados e ativos; rascunhos, bloqueados e demonstrações não entram. O sitemap único comporta até 44.398 restaurantes, além dos municípios e demais páginas; acima disso será necessário dividi-lo. `robots.txt` declara a política de agentes, e `llms.txt` é apenas um guia opcional, sem garantia de resultados em mecanismos de busca.
+`/pararestaurantes` apresenta o serviço e direciona ao cadastro. `/cidades` organiza os municípios brasileiros por estado; páginas de localidades sem restaurantes reais permanecem fora do índice. O sitemap inclui páginas públicas relevantes e restaurantes reais publicados e ativos; rascunhos, bloqueados e demonstrações não entram. O sitemap único comporta até 44.398 restaurantes, além dos municípios e demais páginas; acima disso será necessário dividi-lo. `robots.txt` declara a política de agentes, e `llms.txt` é apenas um guia opcional, sem garantia de resultados em mecanismos de busca.
 
 ## Demonstração
 

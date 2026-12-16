@@ -44,6 +44,17 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
+  // Páginas renomeadas em 12/2026: as URLs antigas (já indexadas e divulgadas) seguem valendo.
+  const RENAMED_PAGES: Record<string, string> = {
+    '/para-restaurantes': '/pararestaurantes',
+    '/como-funciona': '/comofunciona',
+  };
+  const renamedTo = RENAMED_PAGES[pathname.replace(/\/+$/, '')];
+  if (renamedTo) {
+    url.pathname = renamedTo;
+    return NextResponse.redirect(url, 301);
+  }
+
   // Redireciona /restaurantes -> /buscas preservando query params (consolidação canônica)
   if (pathname === '/restaurantes') {
     url.pathname = '/buscas';

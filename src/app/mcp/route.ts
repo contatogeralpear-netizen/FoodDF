@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   const args = params.arguments ?? {};
   if (!tool || !tool.schema.safeParse(args).success) return failure(id, -32602, 'Ferramenta ou argumentos inválidos.');
   try {
-    if (tool.name === 'consultar_planos') return reply(resultText({ moeda: 'BRL', planos: MASTER_PLAN_OPTIONS.map(p => ({ nome: p.shortLabel, mensalidade: p.monthlyPrice })), url: siteOrigin + '/para-restaurantes' }));
+    if (tool.name === 'consultar_planos') return reply(resultText({ moeda: 'BRL', planos: MASTER_PLAN_OPTIONS.map(p => ({ nome: p.shortLabel, mensalidade: p.monthlyPrice })), url: siteOrigin + '/pararestaurantes' }));
     if (tool.name === 'consultar_indice') {
       const index = await getMarketIndex();
       if (!index) throw new Error('Índice indisponível');

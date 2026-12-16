@@ -7,7 +7,7 @@ test('buscadores encontram as páginas públicas sem indexar a demonstração ou
   expect(homeHtml).toContain('rel="canonical"');
   expect(homeHtml).toContain('application/ld+json');
   expect(homeHtml).toContain('name="google-site-verification"');
-  expect(homeHtml).toContain('href="/para-restaurantes"');
+  expect(homeHtml).toContain('href="/pararestaurantes"');
 
   const demo = await request.get('/restaurantes/brasa-burger');
   const demoHtml = await demo.text();
@@ -28,7 +28,7 @@ test('buscadores encontram as páginas públicas sem indexar a demonstração ou
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  expect(xml).toContain('https://fooddf.vercel.app/para-restaurantes');
+  expect(xml).toContain('https://fooddf.vercel.app/pararestaurantes');
   expect(xml).not.toContain('brasa-burger');
   expect(xml).not.toContain('paineladministativo');
 

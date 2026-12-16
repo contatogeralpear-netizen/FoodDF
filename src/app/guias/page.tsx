@@ -60,7 +60,7 @@ export default function GuidesIndexPage() {
           </a>
           <nav className="institutional-nav">
             <a href="/buscas">Restaurantes</a>
-            <a href="/como-funciona">Como Funciona</a>
+            <a href="/comofunciona">Como Funciona</a>
             <a href="/buscas" className="institutional-cta">Pedir Agora</a>
           </nav>
         </div>

@@ -181,7 +181,7 @@ export function HomeRestaurantSections() {
           <PlansGrid />
           <div className="hl-actions hl-center-row">
             <a className="hl-btn hl-btn-primary" href={SIGNUP_HREF}>Começar grátis agora <ArrowRight size={18} /></a>
-            <a className="hl-btn hl-btn-ghost" href="/para-restaurantes">Ver todos os recursos</a>
+            <a className="hl-btn hl-btn-ghost" href="/pararestaurantes">Ver todos os recursos</a>
           </div>
         </div>
       </section>

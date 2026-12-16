@@ -207,7 +207,7 @@ export function AuthScreen({ recovery, onRecoveryDone }: { recovery: boolean; on
               />
             </a>
             <span className="auth-topbar-divider" aria-hidden="true" />
-            <a href="/para-restaurantes" className="auth-topbar-context">
+            <a href="/pararestaurantes" className="auth-topbar-context">
               Para restaurantes
             </a>
           </div>

@@ -124,12 +124,12 @@ export function PublicTopbar({
             </a>
             <a
               className={`home-nav-link ${activeNav === 'como-funciona' ? 'is-active' : ''}`}
-              href="/como-funciona"
+              href="/comofunciona"
               aria-current={activeNav === 'como-funciona' ? 'page' : undefined}
             >
               Como funciona
             </a>
-            <a className="home-nav-link" href="/para-restaurantes">
+            <a className="home-nav-link" href="/pararestaurantes">
               Para restaurantes
             </a>
           </nav>
@@ -257,7 +257,7 @@ export function PublicTopbar({
               </a>
 
               <a
-                href="/como-funciona"
+                href="/comofunciona"
                 className={`mobile-nav-item ${activeNav === 'como-funciona' ? 'is-active' : ''}`}
                 aria-current={activeNav === 'como-funciona' ? 'page' : undefined}
                 onClick={() => setMenuOpen(false)}
@@ -273,7 +273,7 @@ export function PublicTopbar({
               </a>
 
               <a
-                href="/para-restaurantes"
+                href="/pararestaurantes"
                 className="mobile-nav-item"
                 onClick={() => setMenuOpen(false)}
               >
