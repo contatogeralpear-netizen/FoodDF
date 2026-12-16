@@ -72,10 +72,10 @@ export const DEFAULT_CRAVINGS_CATEGORIES: CravingCategoryItem[] = [
 ];
 
 export const DEFAULT_HOME_HERO_BANNER: Omit<SiteBannerItem, 'id'> = {
-  title: 'Hoje a fome',
-  description_1: 'pede o quê?',
-  description_2: 'Explore os cardápios da sua região e peça direto pelo WhatsApp.',
-  button_text: 'Ver restaurantes disponíveis',
+  title: 'Cardápio digital e pedidos no WhatsApp',
+  description_1: 'sem comissão.',
+  description_2: 'Restaurantes vendem direto e recebem por Pix na própria conta. Clientes pedem sem baixar aplicativo.',
+  button_text: 'Quero pedir comida',
   image_url: '/images/home/hero-couple-brasilia.webp',
   link_url: '/buscas',
   placement: 'home_hero',

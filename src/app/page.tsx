@@ -3,6 +3,9 @@ import FoodApp from '@/components/food-app';
 import { getRestaurants } from '@/lib/server/catalog';
 import { restaurantPath } from '@/lib/domain';
 import { siteOrigin, ogDefaults, twitterDefaults } from '@/lib/seo';
+import { HomeClosingSections, HomeRestaurantSections } from '@/components/home/home-landing-sections';
+import { HOME_FAQ } from '@/lib/home-content';
+import './home-landing.css';
 
 // Organization e WebSite ficam no layout raiz (uma vez por página).
 
@@ -15,10 +18,10 @@ export async function generateMetadata({ searchParams }: HomeProps): Promise<Met
   const privateOrDuplicate = Boolean(query.restaurante || query.pedido);
   const pageTitle = orderParam
     ? `Pedido ${orderParam} — Acompanhe e Avalie no FOODDF`
-    : 'FOODDF — Restaurantes e cardápios por cidade | Peça pelo WhatsApp';
+    : 'Cardápio Digital sem Comissão e Pedidos no WhatsApp | FOODDF';
   const description = orderParam
     ? `Acompanhe o andamento do pedido ${orderParam} em tempo real e realize sua avaliação do atendimento e da refeição escolhida.`
-    : 'Encontre restaurantes por estado e cidade, conheça os cardápios digitais e combine seu pedido direto pelo WhatsApp no FOODDF.';
+    : 'Crie grátis o cardápio digital do seu restaurante e receba pedidos no WhatsApp com Pix direto na sua conta e 0% de comissão. Clientes pedem sem baixar app.';
   const og = ogDefaults('/', pageTitle, description);
   if (legacySlug || orderParam) {
     const shareLogoUrl = `${siteOrigin}/api/og/restaurant?slug=${encodeURIComponent(legacySlug || 'brasa-burger')}${orderParam ? `&pedido=${encodeURIComponent(orderParam)}` : ''}`;
@@ -27,7 +30,7 @@ export async function generateMetadata({ searchParams }: HomeProps): Promise<Met
   return {
     title: { absolute: pageTitle },
     description,
-    keywords: ['restaurantes em Brasília', 'cardápio digital', 'pedir comida pelo WhatsApp', 'delivery Brasília', 'FOODDF'],
+    keywords: ['cardápio digital', 'cardápio digital grátis', 'cardápio digital sem comissão', 'pedidos pelo WhatsApp', 'delivery sem comissão', 'vender sem iFood', 'pedir comida pelo WhatsApp', 'FOODDF'],
     alternates: { canonical: legacySlug ? restaurantPath(legacySlug) : '/' },
     openGraph: og,
     twitter: legacySlug || orderParam ? { card: 'summary', images: [og.images[0].url] } : twitterDefaults,
@@ -35,9 +38,27 @@ export async function generateMetadata({ searchParams }: HomeProps): Promise<Met
   };
 }
 
+// Perguntas frequentes da home (as mesmas exibidas na página) para resultados de IA e buscadores.
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${siteOrigin}/#faq`,
+  mainEntity: HOME_FAQ.map(item => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
 export default async function Page() {
   const result = await getRestaurants().catch(() => null);
   return <>
-    <FoodApp initialRestaurants={result?.restaurants || []} initialCatalogError={!result} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
+    <FoodApp
+      initialRestaurants={result?.restaurants || []}
+      initialCatalogError={!result}
+      homeLead={<HomeRestaurantSections />}
+      homeTail={<HomeClosingSections />}
+    />
   </>;
 }

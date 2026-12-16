@@ -42,10 +42,10 @@ test('a home permite conhecer o serviço e iniciar o cadastro de restaurante', a
   const transitionErrors: string[] = [];
   page.on('pageerror', error => { if (error.message.includes('ViewTransition')) transitionErrors.push(error.message); });
   await page.goto('/');
-  await page.getByRole('link', { name: 'Conhecer o FOODDF para restaurantes' }).click();
-  await expect(page.getByRole('heading', { name: 'Seu cardápio mais perto de quem tem fome.' })).toBeVisible();
-  await page.getByRole('link', { name: /Cadastrar meu restaurante grátis|Criar conta para meu restaurante/ }).click();
-  await expect(page.getByRole('heading', { name: 'Crie sua conta' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /Cardápio digital e pedidos no WhatsApp/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Perguntas frequentes', exact: false }).or(page.getByRole('heading', { name: /Tudo o que você precisa saber/ }))).toBeVisible();
+  await page.getByRole('link', { name: 'Criar meu cardápio grátis' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Cadastre seu restaurante' })).toBeVisible();
   await expect(page.getByLabel('Nome da empresa')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(transitionErrors).toEqual([]);
@@ -53,7 +53,7 @@ test('a home permite conhecer o serviço e iniciar o cadastro de restaurante', a
 
 test('o novo endereço do cardápio preserva os links antigos e o carrinho', async ({ page }) => {
   await page.goto('/');
-  const demo = page.getByRole('link', { name: /Restaurante modelo.*Brasa Burger/ });
+  const demo = page.getByRole('link', { name: 'Ver um cardápio de exemplo' });
   await expect(demo).toHaveAttribute('href', '/restaurantes/brasa-burger');
   await demo.click();
   await expect(page).toHaveURL(/\/restaurantes\/brasa-burger$/);

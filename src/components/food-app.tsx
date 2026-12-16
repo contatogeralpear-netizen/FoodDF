@@ -4,7 +4,7 @@ import Image from 'next/image';
 import SiteFooter from './footer';
 import { PublicTopbar } from './public-topbar';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CalendarCheck, ArrowLeft, ArrowRight, Bike, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Copy, CreditCard, Eye, EyeOff, Flame, Info, LoaderCircle, MapPin, MessageCircle, Minus, Banknote, Pencil, Plus, QrCode, Search, ShieldCheck, ShoppingBag, Sparkles, Star, Store, Trash2, Truck, UserRound, UtensilsCrossed, X, CheckCircle2, Share2, ListPlus } from 'lucide-react';
 import QRCode from 'qrcode';
 import { cartItems, trackCatalog } from '@/lib/cart';
@@ -103,7 +103,7 @@ const emptyCustomer: Customer = { name: '', phone: '', cep: '', city: 'Brasília
 
 
 type PlatformBanner = Partial<SiteBannerItem> & { id: string; title: string; image_url: string; link_url: string };
-export default function FoodApp({ initialRestaurants = [], initialCatalog, initialCatalogError = false }: { initialRestaurants?: Restaurant[]; initialCatalog?: PublicCatalog; initialCatalogError?: boolean }) {
+export default function FoodApp({ initialRestaurants = [], initialCatalog, initialCatalogError = false, homeLead, homeTail }: { initialRestaurants?: Restaurant[]; initialCatalog?: PublicCatalog; initialCatalogError?: boolean; homeLead?: ReactNode; homeTail?: ReactNode }) {
   const [banners, setBanners] = useState<PlatformBanner[]>([]);
   const [cravings, setCravings] = useState<CravingCategoryItem[]>(DEFAULT_CRAVINGS_CATEGORIES);
   useEffect(() => {
@@ -340,7 +340,7 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
           </div>
           <div className="home-hero-container">
             <div className="home-hero-copy">
-              <h1 className="home-hero-title">
+              <h1 className="home-hero-title home-hero-title--seo">
                 {heroTitle}
                 {heroDesc1 ? <span>{heroDesc1}</span> : null}
               </h1>
@@ -350,11 +350,19 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                 </p>
               )}
               <div className="home-hero-actions">
-                <a className="home-hero-cta" href={heroLink}>
-                  <span>{heroBtnText}</span>
+                <a className="home-hero-cta" href="/painel?cadastro=1">
+                  <span>Criar meu cardápio grátis</span>
                   <ArrowRight size={20} strokeWidth={2.4} />
                 </a>
+                <a className="home-hero-cta home-hero-cta--ghost" href={heroLink}>
+                  <span>{heroBtnText}</span>
+                </a>
               </div>
+              <ul className="home-hero-proof">
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Até 10 itens grátis</li>
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />0% de comissão</li>
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Sem app para o cliente</li>
+              </ul>
             </div>
           </div>
         </section>
@@ -402,12 +410,16 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
           </section>
         )}
 
+        {homeLead}
+
         <section className="home-cravings-section" aria-labelledby="cravings-heading">
           <div className="home-section-inner">
+            <p className="hl-eyebrow">Para quem está com fome</p>
             <h2 id="cravings-heading" className="home-section-heading">
               <span>Escolha pelo que deu vontade</span>
               <SparkBurst />
             </h2>
+            <p className="hl-lead hl-center">Hambúrguer, pizza, açaí ou comida caseira: encontre cardápios da sua cidade e peça direto ao restaurante, sem taxa de aplicativo.</p>
             <div className="home-categories-grid">
               {cravings.map(cat => (
                 <a key={cat.id} href={resolveCravingHref(cat)} className="home-category-card">
@@ -428,20 +440,20 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
           </div>
         </section>
 
-        <section className="home-section-inner" aria-labelledby="home-restaurantes-heading">
-          <h2 id="home-restaurantes-heading" className="home-section-heading">Tem um restaurante?</h2>
-          <p>Crie seu cardápio digital com até 10 itens grátis e receba pedidos pelo WhatsApp com comissão zero.</p>
-          <a className="button primary" href="/para-restaurantes">Conhecer o Food DF para restaurantes</a>
-          {restaurants.some(store => !store.isDemo) && <nav aria-label="Cardápios publicados"><ul>
-            {restaurants.filter(store => !store.isDemo).slice(0, 8).map(store =>
-              <li key={store.id}><a href={restaurantPath(store.slug)}>{store.name} · {store.city}</a></li>
-            )}
-          </ul></nav>}
-        </section>
+        {restaurants.some(store => !store.isDemo) && <section className="hl-section hl-published" aria-labelledby="home-restaurantes-heading">
+          <div className="hl-inner">
+            <h2 id="home-restaurantes-heading" className="hl-title hl-center">Cardápios publicados no FOODDF</h2>
+            <nav aria-label="Cardápios publicados"><ul className="hl-published-list">
+              {restaurants.filter(store => !store.isDemo).slice(0, 12).map(store =>
+                <li key={store.id}><a href={restaurantPath(store.slug)}><strong>{store.name}</strong><span>{store.city} · {store.state}</span></a></li>
+              )}
+            </ul></nav>
+          </div>
+        </section>}
         <section className="home-steps-section" aria-labelledby="steps-heading">
           <div className="home-section-inner">
             <h2 id="steps-heading" className="home-section-heading">
-              <span>Como pedir pelo FOODDF</span>
+              <span>Como pedir comida pelo FOODDF</span>
               <SparkBurst />
             </h2>
             <ol className="home-steps-list">
@@ -468,8 +480,11 @@ export default function FoodApp({ initialRestaurants = [], initialCatalog, initi
                 </li>
               ))}
             </ol>
+            <p className="hl-steps-cta"><a className="home-hero-cta" href={heroLink}><span>Ver restaurantes na minha cidade</span><ArrowRight size={20} strokeWidth={2.4} /></a></p>
           </div>
         </section>
+
+        {homeTail}
       </div> : step === 'menu' ? <div key={`menu-${restaurant.id}`} className="step-transition store-redesign-page">
         <header className="store-top-header">
           <div className="store-top-logo">

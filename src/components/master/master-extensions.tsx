@@ -1323,7 +1323,7 @@ export function Banners(){
      title:DEFAULT_HOME_HERO_BANNER.title,
      desc1:DEFAULT_HOME_HERO_BANNER.description_1,
      desc2:DEFAULT_HOME_HERO_BANNER.description_2,
-     cta:'Ver restaurantes disponíveis',
+     cta:DEFAULT_HOME_HERO_BANNER.button_text,
      img:DEFAULT_HOME_HERO_BANNER.image_url,
     }
    :placement==='buscas_hero'
@@ -1503,7 +1503,7 @@ export function Banners(){
     <div className="master-banner-list is-preview-cards">
      {items.map(b=>{
       const bBadge=b.placement==='home_hero'?'HERO PÁGINA INICIAL':b.placement==='buscas_hero'?'HERO EXPLORAR CARDÁPIOS':'BANNER EXTRA HOME';
-      const defaultCta=b.placement==='home_hero'?'Ver restaurantes disponíveis':b.placement==='buscas_hero'?'Explorar restaurantes agora':'Conferir agora';
+      const defaultCta=b.placement==='home_hero'?DEFAULT_HOME_HERO_BANNER.button_text:b.placement==='buscas_hero'?'Explorar restaurantes agora':'Conferir agora';
       const bCta=b.button_text||defaultCta;
       return (
        <article key={b.id} className="master-saved-banner-card">

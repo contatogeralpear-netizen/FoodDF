@@ -1,0 +1,890 @@
+/* ==========================================================================
+   Página inicial: seções editoriais (SEO + conversão). Prefixo .hl-
+   Cores claras seguem a home (#4a0e27 vinho, #cc4400 laranja AA, creme e pêssego);
+   o modo escuro fica no fim deste arquivo.
+   ========================================================================== */
+
+/* Topo (hero) com dois CTAs e prova rápida */
+.home-hero-title--seo {
+  font-size: clamp(36px, 3.5vw, 50px);
+}
+.home-hero:has(.home-hero-title--seo) .home-hero-subtitle {
+  font-size: 18.5px;
+}
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.home-hero-cta--ghost {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  box-shadow: none;
+  padding: 13px 24px;
+}
+.home-hero-cta--ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+.home-hero-proof {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 0;
+  margin: 22px 0 0;
+  color: #fdf5ef;
+  font-size: 15px;
+  font-weight: 700;
+}
+.home-hero-proof li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.home-hero-proof svg {
+  color: #f59d52;
+}
+
+/* Base das seções */
+.hl-section {
+  padding: 64px 0;
+}
+.hl-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+.hl-eyebrow {
+  margin: 0 0 10px;
+  color: #cc4400;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hl-section .hl-eyebrow,
+.home-cravings-section .hl-eyebrow {
+  text-align: inherit;
+}
+.hl-center {
+  text-align: center;
+}
+.hl-compare-section .hl-eyebrow,
+.hl-steps-section .hl-eyebrow,
+.hl-plans-section .hl-eyebrow,
+.hl-guides-section .hl-eyebrow,
+.hl-faq-section .hl-eyebrow {
+  text-align: center;
+}
+.hl-title {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-size: clamp(29px, 3.1vw, 42px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #4a0e27;
+  margin: 0 0 16px;
+}
+.hl-lead {
+  font-size: 18px;
+  line-height: 1.6;
+  color: #5b3a4c;
+  margin: 0 0 22px;
+}
+.hl-lead.hl-center,
+.home-cravings-section .hl-lead {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.home-cravings-section .hl-lead {
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+.hl-lead strong {
+  color: #4a0e27;
+}
+
+/* Botões */
+.hl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.hl-center-row {
+  justify-content: center;
+}
+.hl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 14px 26px;
+  font-size: 16.5px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.hl-btn:hover {
+  transform: translateY(-2px);
+}
+.hl-btn-primary {
+  background: #cc4400;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(204, 68, 0, 0.26);
+}
+.hl-btn-primary:hover {
+  background: #b93d00;
+}
+.hl-btn-ghost {
+  border: 2px solid #4a0e27;
+  color: #4a0e27;
+  padding: 12px 24px;
+}
+.hl-btn-ghost:hover {
+  background: #4a0e27;
+  color: #ffffff;
+}
+.hl-btn-light {
+  background: #ffffff;
+  color: #4a0e27;
+}
+.hl-btn-wide {
+  width: 100%;
+}
+.hl-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #cc4400;
+  font-weight: 800;
+  text-decoration: none;
+}
+.hl-link:hover {
+  text-decoration: underline;
+}
+
+/* Faixa de confiança logo abaixo do topo */
+.hl-trust {
+  background: #ffffff;
+  border-bottom: 1px solid #f1e3da;
+}
+.hl-trust-list {
+  list-style: none;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 22px 28px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.hl-trust-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #5b3a4c;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.hl-trust-list svg {
+  color: #cc4400;
+}
+.hl-trust-list strong {
+  display: block;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: #4a0e27;
+  letter-spacing: -0.01em;
+}
+
+/* Argumento para restaurantes + calculadora */
+.hl-pitch {
+  background: #fffaf6;
+}
+.hl-pitch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 48px;
+  align-items: center;
+}
+.hl-points {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.hl-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: #4a0e27;
+  font-weight: 600;
+}
+.hl-points li > span {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #fde2cc;
+  color: #cc4400;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.hl-calc {
+  background: #ffffff;
+  border: 1px solid #f1e3da;
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 22px 50px rgba(74, 14, 39, 0.12);
+}
+.hl-calc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.hl-calc-head h3 {
+  font-size: 21px;
+  color: #4a0e27;
+  letter-spacing: -0.02em;
+}
+.hl-calc-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #4a0e27;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+.hl-calc-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.hl-calc-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #6b4a5c;
+}
+.hl-calc-field input {
+  width: 100%;
+  border: 1.5px solid #e9dce5;
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #4a0e27;
+  background: #fffaf6;
+}
+.hl-calc-field input:focus {
+  border-color: #cc4400;
+}
+.hl-calc-result {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #fff1ec;
+  border: 1px dashed #f2b9a3;
+}
+.hl-calc-result p {
+  font-size: 14px;
+  font-weight: 700;
+  color: #8a3b1c;
+}
+.hl-calc-result strong {
+  display: block;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(30px, 3.2vw, 40px);
+  font-weight: 800;
+  color: #b42318;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 4px 0;
+}
+.hl-calc-result small {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 800;
+}
+.hl-calc-result .hl-calc-year {
+  font-size: 15px;
+  color: #b42318;
+}
+.hl-calc-fooddf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #ecfbf1;
+  color: #146c3a;
+  font-weight: 800;
+}
+.hl-calc-fooddf strong {
+  font-size: 20px;
+}
+.hl-calc-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #856b80;
+  text-align: center;
+}
+
+/* Comparativo */
+.hl-compare-section {
+  background: #ffffff;
+}
+.hl-compare-wrap {
+  margin-top: 30px;
+  overflow-x: auto;
+  border-radius: 20px;
+  border: 1px solid #f1e3da;
+  box-shadow: 0 12px 32px rgba(74, 14, 39, 0.06);
+}
+.hl-compare {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.hl-compare th,
+.hl-compare td {
+  padding: 16px 20px;
+  text-align: left;
+  border-bottom: 1px solid #f4e9e2;
+  vertical-align: top;
+}
+.hl-compare tbody tr:last-child th,
+.hl-compare tbody tr:last-child td {
+  border-bottom: 0;
+}
+.hl-compare thead th {
+  background: #fcf6f0;
+  font-size: 14px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b4a5c;
+}
+.hl-compare thead th.hl-compare-us {
+  background: #4a0e27;
+  color: #ffffff;
+}
+.hl-compare tbody th {
+  font-weight: 900;
+  color: #4a0e27;
+  width: 24%;
+}
+.hl-compare td {
+  color: #5b3a4c;
+}
+.hl-compare td.hl-compare-us {
+  background: #fff7f1;
+  color: #4a0e27;
+  font-weight: 800;
+}
+.hl-compare td svg {
+  vertical-align: -3px;
+  margin-right: 8px;
+}
+.hl-no {
+  color: #b42318;
+}
+.hl-yes {
+  color: #16a34a;
+}
+.hl-footnote {
+  margin-top: 16px;
+  font-size: 14px;
+  color: #856b80;
+  text-align: center;
+}
+.hl-footnote a {
+  color: #cc4400;
+  font-weight: 800;
+}
+
+/* Três passos do restaurante */
+.hl-steps-section {
+  background: #fcf6f0;
+}
+.hl-steps {
+  list-style: none;
+  padding: 0;
+  margin: 32px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.hl-steps li {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 26px;
+  border: 1px solid #f1e3da;
+}
+.hl-step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #cc4400;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+.hl-steps h3 {
+  font-size: 20px;
+  color: #4a0e27;
+  margin-bottom: 6px;
+}
+.hl-steps p {
+  color: #5b3a4c;
+  line-height: 1.55;
+}
+
+/* Planos */
+.hl-plans-section {
+  background: #ffffff;
+}
+.hl-plans {
+  list-style: none;
+  padding: 0;
+  margin: 30px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.hl-plan {
+  position: relative;
+  border: 1.5px solid #f1e3da;
+  border-radius: 20px;
+  padding: 24px 22px;
+  background: #fffaf6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hl-plan.is-highlight {
+  background: #4a0e27;
+  border-color: #4a0e27;
+  color: #ffffff;
+  box-shadow: 0 18px 40px rgba(74, 14, 39, 0.25);
+}
+.hl-plan-tag {
+  position: absolute;
+  top: -12px;
+  left: 22px;
+  background: #cc4400;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.hl-plan h3 {
+  font-size: 18px;
+  color: inherit;
+}
+.hl-plan:not(.is-highlight) h3 {
+  color: #4a0e27;
+}
+.hl-plan-price strong {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.hl-plan:not(.is-highlight) .hl-plan-price strong {
+  color: #4a0e27;
+}
+.hl-plan-price span {
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.hl-plan-limit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.hl-plan-limit svg {
+  color: #16a34a;
+}
+.hl-plan.is-highlight .hl-plan-limit svg {
+  color: #7ee2a2;
+}
+.hl-plan-pitch {
+  margin-top: 4px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  opacity: 0.88;
+}
+
+/* Cardápios publicados */
+.hl-published {
+  background: #ffffff;
+  padding: 48px 0;
+}
+.hl-published-list {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.hl-published-list a {
+  display: grid;
+  gap: 2px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid #f1e3da;
+  text-decoration: none;
+  color: #4a0e27;
+  background: #fffaf6;
+}
+.hl-published-list a:hover {
+  border-color: #cc4400;
+}
+.hl-published-list span {
+  font-size: 13.5px;
+  color: #856b80;
+}
+
+/* CTA após "Como pedir comida" */
+.hl-steps-cta {
+  margin-top: 34px;
+}
+
+/* Guias */
+.hl-guides-section {
+  background: #fffaf6;
+}
+.hl-guides {
+  list-style: none;
+  padding: 0;
+  margin: 30px 0 22px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.hl-guide {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #f1e3da;
+  text-decoration: none;
+  color: #4a0e27;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.hl-guide:hover {
+  transform: translateY(-4px);
+  border-color: #f2b9a3;
+  box-shadow: 0 16px 32px rgba(74, 14, 39, 0.1);
+}
+.hl-guide h3 {
+  font-size: 18px;
+  line-height: 1.25;
+}
+.hl-guide p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #5b3a4c;
+  flex: 1;
+}
+.hl-guide-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #cc4400;
+  font-weight: 800;
+  font-size: 14.5px;
+}
+
+/* Perguntas frequentes */
+.hl-faq-section {
+  background: #ffffff;
+}
+.hl-faq-inner {
+  max-width: 860px;
+}
+.hl-faq {
+  margin-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+.hl-faq-item {
+  border: 1px solid #f1e3da;
+  border-radius: 16px;
+  background: #fffaf6;
+  padding: 0 22px;
+}
+.hl-faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+}
+.hl-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.hl-faq-item summary h3 {
+  font-size: 17.5px;
+  color: #4a0e27;
+  letter-spacing: -0.015em;
+}
+.hl-faq-item summary svg {
+  color: #cc4400;
+  transition: transform 0.2s ease;
+}
+.hl-faq-item[open] summary svg {
+  transform: rotate(180deg);
+}
+.hl-faq-item p {
+  padding: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #5b3a4c;
+}
+
+/* Chamada final */
+.hl-final {
+  background: #4f0b27;
+  color: #ffffff;
+  padding: 70px 0;
+  text-align: center;
+}
+.hl-final-inner {
+  max-width: 780px;
+}
+.hl-final-icons {
+  display: inline-flex;
+  gap: 14px;
+  color: #f59d52;
+  margin-bottom: 18px;
+}
+.hl-final h2 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+.hl-final p {
+  font-size: 18px;
+  line-height: 1.6;
+  color: #fdf5ef;
+}
+
+/* Responsivo */
+@media (max-width: 1120px) {
+  .hl-plans,
+  .hl-guides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 920px) {
+  .home-hero:has(.home-hero-title--seo) .home-hero-copy {
+    max-width: 600px;
+  }
+  .home-hero:has(.home-hero-title--seo) .home-hero-subtitle {
+    font-size: 17px;
+  }
+  .home-hero-actions,
+  .home-hero-proof {
+    justify-content: center;
+  }
+  .hl-trust-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hl-pitch-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .hl-steps {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .home-hero-title--seo {
+    font-size: 34px;
+  }
+  .home-hero-proof {
+    font-size: 14px;
+  }
+  .hl-section {
+    padding: 46px 0;
+  }
+  .hl-inner,
+  .hl-trust-list {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .hl-trust-list {
+    gap: 14px;
+  }
+  .hl-trust-list li {
+    font-size: 13.5px;
+    align-items: flex-start;
+  }
+  .hl-trust-list strong {
+    font-size: 20px;
+  }
+  .hl-lead {
+    font-size: 16.5px;
+  }
+  .hl-calc {
+    padding: 20px;
+  }
+  .hl-calc-fields {
+    grid-template-columns: 1fr;
+  }
+  .hl-plans,
+  .hl-guides {
+    grid-template-columns: 1fr;
+  }
+  .hl-btn {
+    width: 100%;
+  }
+  .hl-final {
+    padding: 54px 0;
+  }
+}
+
+/* ==========================================================================
+   Modo escuro
+   ========================================================================== */
+html[data-theme='dark'] .hl-trust,
+html[data-theme='dark'] .hl-compare-section,
+html[data-theme='dark'] .hl-plans-section,
+html[data-theme='dark'] .hl-faq-section,
+html[data-theme='dark'] .hl-published {
+  background: #130d12;
+  border-color: #322230;
+}
+html[data-theme='dark'] .hl-pitch,
+html[data-theme='dark'] .hl-steps-section,
+html[data-theme='dark'] .hl-guides-section {
+  background: #1d131c;
+}
+html[data-theme='dark'] .hl-title,
+html[data-theme='dark'] .hl-lead strong,
+html[data-theme='dark'] .hl-trust-list strong,
+html[data-theme='dark'] .hl-points li,
+html[data-theme='dark'] .hl-calc-head h3,
+html[data-theme='dark'] .hl-steps h3,
+html[data-theme='dark'] .hl-plan:not(.is-highlight) h3,
+html[data-theme='dark'] .hl-plan:not(.is-highlight) .hl-plan-price strong,
+html[data-theme='dark'] .hl-guide,
+html[data-theme='dark'] .hl-faq-item summary h3,
+html[data-theme='dark'] .hl-compare tbody th,
+html[data-theme='dark'] .hl-published-list a {
+  color: #ffffff;
+}
+html[data-theme='dark'] .hl-lead,
+html[data-theme='dark'] .hl-trust-list li,
+html[data-theme='dark'] .hl-steps p,
+html[data-theme='dark'] .hl-guide p,
+html[data-theme='dark'] .hl-faq-item p,
+html[data-theme='dark'] .hl-compare td,
+html[data-theme='dark'] .hl-calc-field {
+  color: #dfd0dc;
+}
+html[data-theme='dark'] .hl-eyebrow,
+html[data-theme='dark'] .hl-link,
+html[data-theme='dark'] .hl-guide-more,
+html[data-theme='dark'] .hl-footnote a,
+html[data-theme='dark'] .hl-trust-list svg {
+  color: #ff8a4c;
+}
+html[data-theme='dark'] .hl-calc,
+html[data-theme='dark'] .hl-steps li,
+html[data-theme='dark'] .hl-plan:not(.is-highlight),
+html[data-theme='dark'] .hl-guide,
+html[data-theme='dark'] .hl-faq-item,
+html[data-theme='dark'] .hl-published-list a,
+html[data-theme='dark'] .hl-compare-wrap {
+  background: #1b131a;
+  border-color: #342533;
+}
+html[data-theme='dark'] .hl-plan.is-highlight {
+  background: #4f0b27;
+  border-color: #ff6914;
+}
+html[data-theme='dark'] .hl-points li > span {
+  background: #2e202c;
+  color: #ff8a4c;
+}
+html[data-theme='dark'] .hl-calc-field input {
+  background: #241923;
+  border-color: #342533;
+  color: #ffffff;
+}
+html[data-theme='dark'] .hl-calc-result {
+  background: #2a1516;
+  border-color: #6b2a22;
+}
+html[data-theme='dark'] .hl-calc-result p,
+html[data-theme='dark'] .hl-calc-result strong,
+html[data-theme='dark'] .hl-calc-result .hl-calc-year {
+  color: #ff9b8a;
+}
+html[data-theme='dark'] .hl-calc-fooddf {
+  background: #12291b;
+  color: #7ee2a2;
+}
+html[data-theme='dark'] .hl-compare thead th {
+  background: #241923;
+  color: #dfd0dc;
+}
+html[data-theme='dark'] .hl-compare thead th.hl-compare-us {
+  background: #4f0b27;
+  color: #ffffff;
+}
+html[data-theme='dark'] .hl-compare td.hl-compare-us {
+  background: #241923;
+  color: #ffffff;
+}
+html[data-theme='dark'] .hl-compare th,
+html[data-theme='dark'] .hl-compare td {
+  border-color: #342533;
+}
+html[data-theme='dark'] .hl-btn-ghost {
+  border-color: #dfd0dc;
+  color: #ffffff;
+}
+html[data-theme='dark'] .hl-btn-ghost:hover {
+  background: #ffffff;
+  color: #4a0e27;
+}
+html[data-theme='dark'] .hl-final {
+  background: #2b0817;
+}
