@@ -389,12 +389,9 @@ export function RestaurantLandingTopbar() {
 
           <div className="rest-topbar-right">
             <ThemeToggle variant="pill" />
-            <a className="rest-login-link rest-desktop-only" href="/painel">
-              Entrar
-            </a>
-            <a className="rest-register-pill rest-desktop-only" href="/painel?cadastro=1">
-              <span>Cadastrar restaurante</span>
-              <ArrowRight size={16} strokeWidth={2.5} />
+            <a className="rest-register-pill rest-desktop-only" href="/painel">
+              <LogIn size={16} strokeWidth={2.5} />
+              <span>Entrar</span>
             </a>
             <button
               type="button"
