@@ -7,7 +7,7 @@ import '@/components/staff/staff.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Monitor da cozinha — FoodDF',
+  title: 'Monitor da cozinha',
   robots: { index: false, follow: false, nocache: true },
 };
 

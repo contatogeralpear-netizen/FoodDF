@@ -7,7 +7,7 @@ import '@/components/staff/staff.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Painel do garçom — FoodDF',
+  title: 'Painel do garçom',
   robots: { index: false, follow: false, nocache: true },
 };
 
