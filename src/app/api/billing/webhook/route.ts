@@ -1,5 +1,5 @@
 import { isUuid, toCents } from '@/lib/server/billing';
-import { MercadoPagoError, canUseMercadoPago, cancelPreapproval, getAuthorizedPayment, getPayment, getPreapproval, verifyWebhookSignature } from '@/lib/server/mercadopago';
+import { MercadoPagoError, canUseMercadoPago, getPayment, verifyWebhookSignature } from '@/lib/server/mercadopago';
 import { database } from '@/lib/server/supabase';
 import { canSendEmail, sendEmail } from '@/lib/server/email';
 import { renderEmail } from '@/lib/email-layout';
@@ -50,42 +50,18 @@ export async function POST(request: Request) {
 
   try {
     const db = database(true);
+    // Só pagamentos únicos (serviços e planos de 30 dias). Não há mais assinatura recorrente.
     if (type === 'payment') {
       const pay = await getPayment(id);
-      const subscriptionId = pay.metadata?.preapproval_id || pay.point_of_interaction?.transaction_data?.subscription_id;
-      if (subscriptionId) {
-        const res = await db.rpc('fooddf_billing_record_subscription_payment', {
-          p_preapproval_id: subscriptionId, p_mp_payment_id: String(pay.id), p_mp_status: pay.status,
-          p_amount: toCents(pay.transaction_amount), p_paid_at: pay.date_approved || null,
-        });
-        // Falha ao gravar: responde 500 para o Mercado Pago reenviar o aviso.
-        if (res.error) throw res.error;
-      } else if (isUuid(pay.external_reference)) {
+      if (isUuid(pay.external_reference)) {
         const res = await db.rpc('fooddf_billing_apply_payment', {
           p_purchase_id: pay.external_reference, p_mp_payment_id: String(pay.id), p_mp_status: pay.status,
           p_amount: toCents(pay.transaction_amount), p_paid_at: pay.date_approved || null,
         });
+        // Falha ao gravar: responde 500 para o Mercado Pago reenviar o aviso.
         if (res.error) throw res.error;
         await notifyServiceRequest(res.data as PaymentResult);
       }
-    } else if (type === 'subscription_preapproval' || type === 'preapproval') {
-      const pre = await getPreapproval(id);
-      const res = await db.rpc('fooddf_billing_apply_preapproval', {
-        p_purchase_id: isUuid(pre.external_reference) ? pre.external_reference : null,
-        p_preapproval_id: pre.id, p_mp_status: pre.status, p_next_payment: pre.next_payment_date || null,
-      });
-      if (res.error) throw res.error;
-      // Troca de plano: cancela no Mercado Pago a assinatura antiga para não cobrar duas vezes.
-      for (const old of ((res.data as { cancel?: string[] } | null)?.cancel || [])) {
-        if (old && old !== pre.id) await cancelPreapproval(old).catch(() => undefined);
-      }
-    } else if (type === 'subscription_authorized_payment' || type === 'authorized_payment') {
-      const charge = await getAuthorizedPayment(id);
-      const res = await db.rpc('fooddf_billing_record_subscription_payment', {
-        p_preapproval_id: charge.preapproval_id, p_mp_payment_id: String(charge.payment?.id || `ap-${charge.id}`),
-        p_mp_status: charge.payment?.status || charge.status, p_amount: toCents(charge.transaction_amount), p_paid_at: charge.debit_date || null,
-      });
-      if (res.error) throw res.error;
     }
     return ok();
   } catch (error) {

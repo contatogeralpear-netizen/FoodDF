@@ -33,7 +33,7 @@ async function mp<T>(path: string, init: { method?: string; body?: unknown; idem
 
 const reais = (cents: number) => Math.round(cents) / 100;
 
-/** Pagamento avulso (Checkout Pro: Pix, cartão, boleto conforme a conta). */
+/** Pagamento único (Checkout Pro: Pix ou cartão). Usado por serviços e pelos planos de 30 dias. */
 export function createPreference(input: { purchaseId: string; title: string; amount: number; payerEmail?: string | null; siteUrl: string }) {
   return mp<{ id: string; init_point: string }>('/checkout/preferences', {
     method: 'POST',
@@ -55,31 +55,9 @@ export function createPreference(input: { purchaseId: string; title: string; amo
   });
 }
 
-/** Assinatura mensal sem plano associado: o cliente autoriza o cartão no init_point. */
-export function createPreapproval(input: { purchaseId: string; title: string; amount: number; payerEmail: string; siteUrl: string }) {
-  return mp<{ id: string; init_point: string; status: string }>('/preapproval', {
-    method: 'POST',
-    idempotencyKey: `pre-${input.purchaseId}`,
-    body: {
-      reason: `FOODDF · ${input.title}`,
-      external_reference: input.purchaseId,
-      payer_email: input.payerEmail,
-      auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: reais(input.amount), currency_id: 'BRL' },
-      back_url: `${input.siteUrl}/painel?assinatura=retorno`,
-      status: 'pending',
-    },
-  });
-}
-
-export type MpPayment = { id: number; status: string; external_reference?: string | null; transaction_amount?: number; date_approved?: string | null; metadata?: { preapproval_id?: string } | null; point_of_interaction?: { transaction_data?: { subscription_id?: string } } };
-export type MpPreapproval = { id: string; status: string; external_reference?: string | null; next_payment_date?: string | null };
-export type MpAuthorizedPayment = { id: number; preapproval_id: string; status: string; transaction_amount?: number; debit_date?: string | null; payment?: { id?: number; status?: string } | null };
+export type MpPayment = { id: number; status: string; external_reference?: string | null; transaction_amount?: number; date_approved?: string | null };
 
 export const getPayment = (id: string) => mp<MpPayment>(`/v1/payments/${encodeURIComponent(id)}`);
-export const getPreapproval = (id: string) => mp<MpPreapproval>(`/preapproval/${encodeURIComponent(id)}`);
-export const getAuthorizedPayment = (id: string) => mp<MpAuthorizedPayment>(`/authorized_payments/${encodeURIComponent(id)}`);
-export const cancelPreapproval = (id: string) =>
-  mp<MpPreapproval>(`/preapproval/${encodeURIComponent(id)}`, { method: 'PUT', body: { status: 'cancelled' }, idempotencyKey: `cancel-${id}` });
 
 /** Estorno total de um pagamento avulso (devolve o valor ao cliente pelo mesmo meio de pagamento). */
 export const refundPayment = (id: string) =>

@@ -1,13 +1,14 @@
 import { OFFER_IDS, readJson, type Quote } from '@/lib/server/billing';
 import { checkOrigin, jsonError, rateLimit } from '@/lib/server/http';
-import { canUseMercadoPago, createPreapproval, createPreference } from '@/lib/server/mercadopago';
+import { canUseMercadoPago, createPreference } from '@/lib/server/mercadopago';
 import { restaurantManagerFromRequest } from '@/lib/server/restaurant-auth';
 import { database } from '@/lib/server/supabase';
 import { siteOrigin } from '@/lib/seo';
 
 export const runtime = 'nodejs';
 
-// Cria a compra e devolve o link do Mercado Pago (pagamento avulso ou assinatura mensal).
+// Cria a compra e devolve o link do Mercado Pago. Serviços e planos são pagamentos únicos (Pix ou cartão):
+// cada plano pago vale 30 dias, sem cobrança recorrente.
 export async function POST(request: Request) {
   if (!checkOrigin(request)) return jsonError('Origem não permitida.', 403);
   if (!process.env.SUPABASE_SECRET_KEY) return jsonError('Pagamentos indisponíveis no momento.', 503);
@@ -48,16 +49,13 @@ export async function POST(request: Request) {
       return Response.json({ free: true }, { headers: { 'Cache-Control': 'no-store' } });
     }
 
-    if (purchase.offer_kind === 'service') {
-      const preference = await createPreference({ purchaseId: purchase.purchase_id, title: purchase.title, amount: purchase.amount, payerEmail: email, siteUrl: siteOrigin });
-      await db.rpc('fooddf_billing_set_refs', { p_purchase_id: purchase.purchase_id, p_preference_id: preference.id, p_preapproval_id: null });
-      return Response.json({ url: preference.init_point }, { headers: { 'Cache-Control': 'no-store' } });
-    }
-
-    if (!email) return jsonError('Informe o e-mail da sua conta Mercado Pago para a assinatura.');
-    const preapproval = await createPreapproval({ purchaseId: purchase.purchase_id, title: purchase.title, amount: purchase.amount, payerEmail: email, siteUrl: siteOrigin });
-    await db.rpc('fooddf_billing_set_refs', { p_purchase_id: purchase.purchase_id, p_preference_id: null, p_preapproval_id: preapproval.id });
-    return Response.json({ url: preapproval.init_point }, { headers: { 'Cache-Control': 'no-store' } });
+    const preference = await createPreference({
+      purchaseId: purchase.purchase_id,
+      title: purchase.offer_kind === 'plan' ? `${purchase.title} · 30 dias` : purchase.title,
+      amount: purchase.amount, payerEmail: email, siteUrl: siteOrigin,
+    });
+    await db.rpc('fooddf_billing_set_refs', { p_purchase_id: purchase.purchase_id, p_preference_id: preference.id, p_preapproval_id: null });
+    return Response.json({ url: preference.init_point }, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
     return jsonError('Não foi possível abrir o Mercado Pago agora. Tente novamente em instantes.', 502);
   }

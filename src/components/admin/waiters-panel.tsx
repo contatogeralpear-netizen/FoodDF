@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRightLeft,
   Copy,
+  BookOpen,
+  ChefHat,
   Download,
+  ExternalLink,
   Eye,
   EyeOff,
   KeyRound,
@@ -32,6 +35,7 @@ import {
   itemDetailText,
   periodRange,
   serviceDayIso,
+  kitchenPath,
   waiterPath,
   type ItemDetails,
   type Period,
@@ -55,6 +59,67 @@ const TABS: { id: Tab; label: string }[] = [
 function errorText(err: { message?: string } | null, fallback: string) {
   const msg = err?.message || '';
   return msg && !/violates|syntax|function|permission denied|column/i.test(msg) ? msg : fallback;
+}
+
+/** Instruções resumidas e as rotas da equipe (garçom e cozinha). */
+function StaffGuide({ restaurantSlug, copy }: { restaurantSlug: string; copy: (text: string, label: string) => Promise<void> }) {
+  const origin = typeof window === 'undefined' ? 'https://fooddf.com.br' : window.location.origin;
+  const routes = [
+    {
+      key: 'waiter',
+      Icon: UserRound,
+      title: 'Painel do garçom',
+      where: 'No celular de cada garçom',
+      url: `${origin}${waiterPath(restaurantSlug)}`,
+      steps: [
+        'Cadastre o garçom em “Novo garçom” e marque “Trabalha hoje”.',
+        'Envie a ele o link abaixo e o código dele (cada garçom tem o seu).',
+        'No celular, ele abre o link e entra com o código.',
+        'Mesas → abrir mesa → lançar os itens → “Enviar para Cozinha”.',
+        '“FECHAR MESA” → forma de pagamento (cartão, dinheiro ou Pix na maquininha) → “Liberar MESA” depois da limpeza.',
+      ],
+    },
+    {
+      key: 'kitchen',
+      Icon: ChefHat,
+      title: 'Monitor da cozinha',
+      where: 'No tablet, computador ou TV da cozinha',
+      url: `${origin}${kitchenPath(restaurantSlug)}`,
+      steps: [
+        'Em Pedidos → Cozinha, clique em “Gerar código de 5 números”.',
+        'Abra o link abaixo no aparelho da cozinha e digite o código.',
+        'Os pedidos das mesas e os de delivery (depois de “Confirmar e iniciar preparo”) chegam por ordem.',
+        'Toque em “Preparar” e depois em “Pronto”: o garçom (ou o painel, no delivery) recebe o aviso.',
+      ],
+    },
+  ];
+  return (
+    <details className="staff-guide" open>
+      <summary><BookOpen size={16} /> Como usar: rotas e instruções da equipe</summary>
+      <div className="staff-guide-grid">
+        {routes.map(r => (
+          <article key={r.key} className="staff-guide-card">
+            <header>
+              <span className="staff-guide-icon"><r.Icon size={18} /></span>
+              <div>
+                <strong>{r.title}</strong>
+                <small>{r.where}</small>
+              </div>
+            </header>
+            <div className="staff-guide-route">
+              <code>{r.url.replace(/^https?:\/\//, '')}</code>
+              <button type="button" className="button secondary small" onClick={() => void copy(r.url, 'Link')}><Copy size={13} /> Copiar</button>
+              <a className="button secondary small" href={r.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> Abrir</a>
+            </div>
+            <ol>{r.steps.map(step => <li key={step}>{step}</li>)}</ol>
+          </article>
+        ))}
+      </div>
+      <p className="waiters-muted">
+        Cada código só funciona no endereço do seu restaurante. O garçom vê só as mesas dele, a cozinha não vê valores, e nenhum dos dois acessa este painel.
+      </p>
+    </details>
+  );
 }
 
 /** Aba "Garçons" do painel do restaurante (plano Ilimitado). */
@@ -167,6 +232,7 @@ function TeamTab({
 
   return (
     <div className="waiters-team">
+      <StaffGuide restaurantSlug={restaurantSlug} copy={copy} />
       <div className="waiters-toolbar">
         <div>
           <strong>Link do painel do garçom</strong>

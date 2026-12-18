@@ -24,7 +24,8 @@ export function GET() {
 
 ## Condições Comerciais Atuais
 - Cadastro do restaurante: 100% grátis. Cardápio digital com até 10 itens: grátis. Sem taxa de adesão e sem comissão sobre pedidos.
-- Planos mensais opcionais para mais itens (cobrança mensal no cartão de crédito pelo Mercado Pago, cancelável a qualquer momento no painel):
+- Teste grátis: todo restaurante novo ganha 7 dias do Plano Ilimitado, sem cartão.
+- Planos mensais opcionais para mais itens (pagamento de 30 dias por Pix ou cartão pelo Mercado Pago, sem renovação automática nem fidelidade; sem novo pagamento, o restaurante volta ao plano grátis de 10 itens):
 ${MASTER_PLAN_OPTIONS.slice(1).map(plan => '- ' + plan.label).join('\n')}
 - Serviços avulsos opcionais (pagamento único por Pix, cartão ou boleto pelo Mercado Pago):
   - Criação de imagens do cardápio: R$ 74,90.

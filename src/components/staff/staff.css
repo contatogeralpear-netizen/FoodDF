@@ -2265,3 +2265,68 @@ html[data-theme='dark'] .waiters-modal {
 .waiters-modal .waiters-segment {
   justify-self: start;
 }
+
+/* Instruções e rotas da equipe (aba Garçons) */
+.staff-guide {
+  border: 1px solid var(--wp-line);
+  border-radius: 14px;
+  background: var(--wp-soft);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.staff-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.staff-guide summary::-webkit-details-marker { display: none; }
+.staff-guide summary::after { content: '▾'; margin-left: auto; color: var(--wp-muted); }
+.staff-guide:not([open]) summary::after { content: '▸'; }
+.staff-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 12px 0 8px;
+}
+.staff-guide-card {
+  border: 1px solid var(--wp-line);
+  border-radius: 12px;
+  background: var(--wp-card);
+  padding: 12px;
+  min-width: 0;
+}
+.staff-guide-card header { display: flex; align-items: center; gap: 10px; }
+.staff-guide-card header strong { display: block; }
+.staff-guide-card header small { color: var(--wp-muted); }
+.staff-guide-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--wp-orange) 14%, transparent);
+  color: var(--wp-orange);
+  flex: none;
+}
+.staff-guide-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+.staff-guide-route code {
+  flex: 1 1 100%;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--wp-soft);
+  border: 1px dashed var(--wp-line);
+  overflow-wrap: anywhere;
+}
+.staff-guide-route a.button { text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+.staff-guide-card ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 0.9rem; }

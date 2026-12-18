@@ -5,6 +5,7 @@ import Image from 'next/image';
 import {
   CalendarClock,
   CheckCircle2,
+  RefreshCw,
   Clock3,
   Flame,
   Image as ImageIcon,
@@ -22,6 +23,7 @@ import {
 } from 'lucide-react';
 import { adminClient } from '@/lib/admin';
 import { money } from '@/lib/domain';
+import { PlanCountdown } from './plan-countdown';
 
 type Quote = { offer_id: string; offer_kind: 'service' | 'plan'; title: string; list_price: number; discount: number; amount: number; coupon_code: string | null; coupon_label: string | null };
 type StatementPurchase = {
@@ -33,7 +35,7 @@ type Statement = { purchases: StatementPurchase[]; frozen_items: number };
 type Notice = { kind: 'ok' | 'warn' | 'error'; text: string };
 
 const PURCHASE_STATUS: Record<string, string> = {
-  pending: 'Aguardando pagamento', approved: 'Pago', authorized: 'Assinatura ativa', rejected: 'Recusado',
+  pending: 'Aguardando pagamento', approved: 'Pago', authorized: 'Pago', rejected: 'Recusado',
   cancelled: 'Cancelado', paused: 'Pausada', refunded: 'Estornado',
 };
 const shortDate = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—');
@@ -58,6 +60,8 @@ export interface RestaurantServicePlanOrder {
   status: 'requested' | 'active' | 'expired' | 'removed' | 'completed' | 'cancelled';
   starts_on: string | null;
   expires_on: string | null;
+  ends_at?: string | null;
+  is_trial?: boolean;
   requested_at: string;
 }
 
@@ -212,6 +216,8 @@ export default function ServicesPlansPanel({
   activePlan = 'none',
   activeServices = [],
   orders = [],
+  planEndsAt = null,
+  planIsTrial = false,
   onRequested,
 }: {
   restaurantId?: string;
@@ -220,17 +226,17 @@ export default function ServicesPlansPanel({
   activePlan?: string;
   activeServices?: string[];
   orders?: RestaurantServicePlanOrder[];
+  planEndsAt?: string | null;
+  planIsTrial?: boolean;
   onRequested?: () => void;
 }) {
   const [selectedOffer, setSelectedOffer] = useState<OfferItem | null>(null);
   const [requestSaved, setRequestSaved] = useState(false);
   const [coupon, setCoupon] = useState('');
   const [quote, setQuote] = useState<Quote | null>(null);
-  const [payerEmail, setPayerEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [modalError, setModalError] = useState('');
   const [statement, setStatement] = useState<Statement | null>(null);
-  const [confirmCancel, setConfirmCancel] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
   const normalizedPlan = activePlan === 'pro' ? 'plano-ilimitado' : activePlan;
@@ -248,16 +254,13 @@ export default function ServicesPlansPanel({
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const payment = params.get('pagamento');
-    const subscription = params.get('assinatura');
-    if (!payment && !subscription) return;
+    if (!payment) return;
     setNotice(
       payment === 'aprovado' ? { kind: 'ok', text: 'Pagamento aprovado! A liberação é automática assim que o Mercado Pago confirmar (normalmente em segundos).' }
       : payment === 'pendente' ? { kind: 'warn', text: 'Pagamento pendente. Assim que o Mercado Pago confirmar (Pix ou boleto), liberamos automaticamente.' }
-      : payment === 'falhou' ? { kind: 'error', text: 'O pagamento não foi concluído. Você pode tentar novamente.' }
-      : { kind: 'ok', text: 'Assinatura enviada ao Mercado Pago. Assim que for autorizada, seu plano é liberado automaticamente.' }
+      : { kind: 'error', text: 'O pagamento não foi concluído. Você pode tentar novamente.' }
     );
     params.delete('pagamento');
-    params.delete('assinatura');
     const qs = params.toString();
     window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : ''));
     const timer = window.setTimeout(() => { onRequested?.(); void loadStatement(); }, 5000);
@@ -272,8 +275,6 @@ export default function ServicesPlansPanel({
     setQuote(null);
     setModalError('');
     if (!restaurantId) return;
-    const { data: { user } } = await adminClient().auth.getUser();
-    setPayerEmail(user?.email || '');
     const result = await billingApi('/api/billing/quote', { restaurantId, offerId: item.id });
     if (result.ok) setQuote(result.data as Quote);
   }
@@ -310,7 +311,7 @@ export default function ServicesPlansPanel({
     setModalError('');
     try {
       const result = await billingApi('/api/billing/checkout', {
-        restaurantId, offerId: selectedOffer.id, couponCode: quote?.coupon_code ? coupon.trim() : '', payerEmail,
+        restaurantId, offerId: selectedOffer.id, couponCode: quote?.coupon_code ? coupon.trim() : '',
       });
       if (result.ok && result.data.url) { window.location.href = result.data.url; return; }
       if (result.ok && result.data.free) {
@@ -325,18 +326,6 @@ export default function ServicesPlansPanel({
     } finally {
       setBusy(false);
     }
-  }
-
-  async function cancelPlan() {
-    if (!restaurantId) return;
-    setBusy(true);
-    const result = await billingApi('/api/billing/cancel', { restaurantId });
-    setBusy(false);
-    setConfirmCancel(false);
-    if (!result.ok) { setNotice({ kind: 'error', text: result.data.error || 'Não foi possível cancelar agora.' }); return; }
-    setNotice({ kind: 'ok', text: 'Assinatura cancelada. Seu cardápio voltou ao plano padrão (10 itens): os itens excedentes foram congelados, não excluídos.' });
-    onRequested?.();
-    void loadStatement();
   }
 
   function findOrderFor(offerId: string): RestaurantServicePlanOrder | undefined {
@@ -392,6 +381,17 @@ export default function ServicesPlansPanel({
         </div>
       )}
 
+      {activePlanObj && (
+        <PlanCountdown
+          variant="card"
+          plan={activePlanObj.id}
+          endsAt={planEndsAt}
+          isTrial={planIsTrial}
+          onRenew={() => void handleAcquireClick(activePlanObj)}
+          onExpired={() => onRequested?.()}
+        />
+      )}
+
       {/* RESUMO DOS SERVIÇOS E PLANOS ATIVOS LIBERADOS PELO PAINEL MASTER */}
       {(activePlanObj || activeServiceObjs.length > 0) && (
         <div className="sp-active-banner" role="status">
@@ -405,8 +405,8 @@ export default function ServicesPlansPanel({
               const exp = formatDateBr(ord?.expires_on);
               return (
                 <span className="sp-active-pill is-plan">
-                  <CheckCircle2 size={14} /> Plano {activePlanObj.title} ({itemLimit === null ? 'Ilimitado' : `até ${itemLimit} itens`})
-                  {exp ? ` · Vence em ${exp}` : ''}
+                  <CheckCircle2 size={14} /> {ord?.is_trial ? 'Teste grátis · ' : ''}Plano {activePlanObj.title} ({itemLimit === null ? 'Ilimitado' : `até ${itemLimit} itens`})
+                  {exp ? ` · Vale até ${exp}` : ''}
                 </span>
               );
             })()}
@@ -533,6 +533,10 @@ export default function ServicesPlansPanel({
           <h2 id="sp-plans-heading">Planos mensais de cadastro de itens</h2>
           <SectionSparks />
         </div>
+        <p className="sp-plans-note">
+          Cada pagamento (Pix ou cartão) libera <b>30 dias</b>. Não há cobrança automática: renove antes do vencimento para não voltar ao plano padrão.
+          Restaurantes novos ganham <b>7 dias grátis</b> do Plano Ilimitado.
+        </p>
 
         <div className="sp-cards-grid">
           {MONTHLY_PLANS.map(plan => {
@@ -570,19 +574,24 @@ export default function ServicesPlansPanel({
 
                 {isPlanActive && expLabel && (
                   <div className="sp-deadline-pill">
-                    <CalendarClock size={14} /> Vigente até <strong>{expLabel}</strong>
+                    <CalendarClock size={14} /> {orderInfo?.is_trial ? 'Teste grátis até' : 'Vigente até'} <strong>{expLabel}</strong>
                   </div>
                 )}
 
                 <div className="sp-card-footer">
                   <div className="sp-price-wrap">
                     <strong>{plan.priceLabel}</strong>
-                    <small>Sem fidelidade · 0% comissão</small>
+                    <small>30 dias · sem renovação automática</small>
                   </div>
                   {isPlanActive ? (
-                    <span className="sp-active-badge-btn">
-                      <CheckCircle2 size={15} /> PLANO ATIVO
-                    </span>
+                    <button
+                      type="button"
+                      className="sp-acquire-btn"
+                      onClick={() => void handleAcquireClick(plan)}
+                      title="Pagar mais 30 dias, somados ao fim do período atual"
+                    >
+                      <RefreshCw size={14} /> {orderInfo?.is_trial ? 'ASSINAR' : 'RENOVAR'}
+                    </button>
                   ) : isRequested ? (
                     <button
                       type="button"
@@ -601,21 +610,6 @@ export default function ServicesPlansPanel({
                     </button>
                   )}
                 </div>
-                {isPlanActive && (
-                  confirmCancel ? (
-                    <div className="sp-cancel-row" role="alert">
-                      <span>Cancelar a assinatura? A cobrança para e o cardápio volta para 10 itens; os excedentes ficam congelados (não são excluídos).</span>
-                      <div>
-                        <button type="button" className="button outline small" onClick={() => setConfirmCancel(false)}>Manter plano</button>
-                        <button type="button" className="button small sp-cancel-confirm" disabled={busy} onClick={() => void cancelPlan()}>
-                          {busy ? 'Cancelando…' : 'Confirmar cancelamento'}
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <button type="button" className="sp-cancel-link" onClick={() => setConfirmCancel(true)}>Cancelar assinatura</button>
-                  )
-                )}
               </article>
             );
           })}
@@ -650,16 +644,15 @@ export default function ServicesPlansPanel({
                     <tr key={p.id}>
                       <td>{shortDate(p.paid_at || p.created_at)}</td>
                       <td className="sp-statement-title">{p.title}</td>
-                      <td>{p.offer_kind === 'plan' ? 'Assinatura mensal' : 'Avulso'}</td>
+                      <td>{p.offer_kind === 'plan' ? 'Plano (30 dias)' : 'Avulso'}</td>
                       <td>
-                        <strong>{money(p.amount)}{p.offer_kind === 'plan' ? '/mês' : ''}</strong>
+                        <strong>{money(p.amount)}</strong>
                         {p.discount > 0 && <small>Cupom {p.coupon_code} (−{money(p.discount)})</small>}
                       </td>
                       <td><span className={`sp-status sp-status-${p.status}`}>{PURCHASE_STATUS[p.status] || p.status}</span></td>
                       <td className="sp-statement-details">
-                        {p.offer_kind === 'plan' && p.status === 'authorized' && p.next_payment_at ? `Próxima cobrança em ${shortDate(p.next_payment_at)}` : ''}
                         {p.cancelled_at ? `Encerrado em ${shortDate(p.cancelled_at)}` : ''}
-                        {charges > 0 ? `${p.cancelled_at || p.next_payment_at ? ' · ' : ''}${charges} ${charges === 1 ? 'cobrança paga' : 'cobranças pagas'}` : ''}
+                        {charges > 0 ? `${p.cancelled_at ? ' · ' : ''}${charges === 1 ? 'Pagamento confirmado' : `${charges} pagamentos`}` : ''}
                       </td>
                     </tr>
                   );
@@ -685,7 +678,7 @@ export default function ServicesPlansPanel({
             <button type="button" autoFocus className="admin-modal-close" aria-label="Fechar" onClick={() => setSelectedOffer(null)}>
               <X size={21} />
             </button>
-            <span className="sp-modal-tag">{selectedOffer.kind === 'plan' ? 'Assinatura mensal · sem fidelidade' : 'Pagamento único'}</span>
+            <span className="sp-modal-tag">{selectedOffer.kind === 'plan' ? 'Plano mensal · 30 dias · sem renovação automática' : 'Pagamento único'}</span>
             <h2 id="sp-modal-title">{selectedOffer.title}</h2>
 
             {requestSaved ? (
@@ -698,12 +691,12 @@ export default function ServicesPlansPanel({
             ) : (
               <>
                 <div className="sp-checkout-summary">
-                  <div><span>Valor</span><strong>{quote ? money(quote.list_price) : selectedOffer.priceLabel}{selectedOffer.kind === 'plan' && quote ? '/mês' : ''}</strong></div>
+                  <div><span>Valor</span><strong>{quote ? money(quote.list_price) : selectedOffer.priceLabel}{selectedOffer.kind === 'plan' && quote ? ' (30 dias)' : ''}</strong></div>
                   {quote && quote.discount > 0 && (
                     <div className="is-discount"><span>Cupom {quote.coupon_code}</span><strong>− {money(quote.discount)}</strong></div>
                   )}
                   {quote && (
-                    <div className="is-total"><span>Total{selectedOffer.kind === 'plan' ? ' por mês' : ''}</span><strong>{money(quote.amount)}</strong></div>
+                    <div className="is-total"><span>Total{selectedOffer.kind === 'plan' ? ' (30 dias)' : ''}</span><strong>{money(quote.amount)}</strong></div>
                   )}
                 </div>
 
@@ -716,11 +709,13 @@ export default function ServicesPlansPanel({
                 </label>
 
                 {selectedOffer.kind === 'plan' && (
-                  <label className="sp-checkout-field">
-                    <span>E-mail da sua conta Mercado Pago</span>
-                    <input type="email" value={payerEmail} maxLength={200} onChange={e => setPayerEmail(e.target.value)} />
-                    <small>A cobrança é mensal no cartão e pode ser cancelada aqui no painel a qualquer momento.</small>
-                  </label>
+                  <p className="sp-modal-subtext">
+                    {normalizedPlan === selectedOffer.id
+                      ? 'Os 30 dias são somados ao fim do seu período atual. Nada é cobrado de novo automaticamente.'
+                      : activePlanObj
+                        ? `O novo plano começa hoje e vale 30 dias, no lugar do ${activePlanObj.title}${planIsTrial ? ' (teste grátis)' : ''}. Nada é cobrado de novo automaticamente.`
+                        : 'O plano começa assim que o pagamento for confirmado e vale 30 dias. Nada é cobrado de novo automaticamente.'}
+                  </p>
                 )}
 
                 {modalError && <p className="sp-checkout-error" role="alert">{modalError}</p>}
@@ -729,7 +724,7 @@ export default function ServicesPlansPanel({
                   {busy ? 'Abrindo…' : quote && quote.amount === 0 ? 'Ativar grátis com o cupom' : 'Pagar com Mercado Pago'}
                 </button>
                 <p className="sp-checkout-secure">
-                  <ShieldCheck size={14} /> Pagamento processado pelo Mercado Pago{selectedOffer.kind === 'plan' ? ' (cartão de crédito)' : ' (Pix, cartão ou boleto)'}. Liberação automática após a confirmação.
+                  <ShieldCheck size={14} /> Pagamento processado pelo Mercado Pago (Pix ou cartão de crédito). Liberação automática após a confirmação.
                 </p>
               </>
             )}

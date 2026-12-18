@@ -7323,3 +7323,71 @@ html[data-theme='dark'] .is-cleaning { --t-soft: rgba(124, 58, 237, .2); --t-col
 .tables-modal-tab ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
 .tables-modal-tab li { display: flex; justify-content: space-between; gap: 10px; }
 .tables-modal-tab small { color: var(--muted, #856b80); }
+
+/* Contagem regressiva do plano (faixa no topo e cartão em Planos) */
+.plan-countdown-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin: 0 0 14px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid #f3d7c4;
+  background: #fff6ef;
+  color: #4b2a14;
+  font-size: 0.9rem;
+}
+.plan-countdown-strip > span { flex: 1 1 260px; }
+.plan-countdown-inline { font-variant-numeric: tabular-nums; color: #c2410c; }
+.plan-countdown-hint { color: #8a6a55; }
+.plan-countdown-action {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: #ff5900;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+.plan-countdown-strip.is-urgent { background: #fff1f1; border-color: #f5c2c2; color: #5b1414; }
+.plan-countdown-strip.is-urgent .plan-countdown-inline { color: #c81e1e; }
+.plan-countdown-card {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid #f0d9c8;
+  background: linear-gradient(135deg, #fff8f2, #fff);
+  color: #2a1a12;
+}
+.plan-countdown-head { display: flex; align-items: center; gap: 10px; color: #c2410c; }
+.plan-countdown-head strong { display: block; color: #2a1a12; font-size: 1.05rem; }
+.plan-countdown-head small { color: #7a6253; }
+.plan-countdown-clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 460px; }
+.plan-countdown-clock div {
+  display: grid;
+  justify-items: center;
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: #4b0b28;
+  color: #fff;
+}
+.plan-countdown-clock b { font-size: clamp(1.4rem, 4vw, 2rem); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.plan-countdown-clock span { font-size: 0.75rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.04em; }
+.plan-countdown-card p { margin: 0; color: #5b4537; font-size: 0.92rem; max-width: 760px; }
+.plan-countdown-card .button { justify-self: start; display: inline-flex; align-items: center; gap: 6px; }
+.plan-countdown-card.is-urgent { border-color: #f5c2c2; background: linear-gradient(135deg, #fff1f1, #fff); }
+.plan-countdown-card.is-urgent .plan-countdown-clock div { background: #b91c1c; }
+.sp-plans-note { margin: -4px 0 14px; color: #6b5a66; font-size: 0.92rem; }
+html[data-theme='dark'] .plan-countdown-strip { background: #2a1a12; border-color: #5a3a24; color: #f5e3d6; }
+html[data-theme='dark'] .plan-countdown-hint { color: #c9ab95; }
+html[data-theme='dark'] .plan-countdown-inline { color: #ffa36b; }
+html[data-theme='dark'] .plan-countdown-strip.is-urgent { background: #2c1414; border-color: #6b2a2a; color: #fde2e2; }
+html[data-theme='dark'] .plan-countdown-card { background: #1f1512; border-color: #4a3024; color: #f5e3d6; }
+html[data-theme='dark'] .plan-countdown-head strong { color: #fff; }
+html[data-theme='dark'] .plan-countdown-head small,
+html[data-theme='dark'] .plan-countdown-card p,
+html[data-theme='dark'] .sp-plans-note { color: #d4bfb1; }
+html[data-theme='dark'] .plan-countdown-card.is-urgent { background: #261313; border-color: #6b2a2a; }

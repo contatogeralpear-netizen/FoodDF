@@ -116,3 +116,14 @@ Migrações: `20261218090000_waiters_kitchen.sql` e `20261218100000_kitchen_nume
 - **Cozinha e pedidos**: "Confirmar e iniciar preparo" (status `preparing`) cria o ticket da cozinha pelo gatilho `orders_kitchen_sync`; a cozinha marcar "Pronto" muda o pedido para `ready`. Avisos de pronto: o garçom recebe som, vibração e notificação; o dono recebe na hora para delivery/retirada, e para mesa só se o garçom não retirar em 5 minutos.
 - **Fechar mesa**: registra Cartão, Dinheiro ou Pix (pagamento feito fora do sistema, na maquininha; não há QR de Pix), taxa de serviço opcional e divisão da conta; a mesa fica "Em limpeza" até o garçom (ou o dono) clicar em Liberar mesa.
 - **Dia de operação**: começa às 06:00 de Brasília. Garçom temporário só entra no dia em que estiver em "Trabalha hoje" e perde o acesso às 06:00 do dia seguinte.
+
+## Planos mensais e teste grátis
+
+Migração: `20261218110000_monthly_plans_trial.sql` (aplicada em 18/12/2026).
+
+- **Sem cobrança recorrente**: serviços e planos são pagamentos únicos pelo Checkout do Mercado Pago (Pix ou cartão). Cada plano pago vale **30 dias** (`service_plan_orders.expires_on`); o plano vale até o fim desse dia no horário de Brasília (`fooddf_private.plan_ends_at`). A rota `/api/billing/cancel` e o fluxo de assinatura (`preapproval`) foram removidos.
+- **Renovar**: pagar o mesmo plano antes do vencimento soma 30 dias ao fim atual (até 60 dias de antecedência). Trocar de plano começa um novo período de 30 dias a partir de hoje.
+- **Vencimento**: o pg_cron `fooddf-expire-plans` roda de hora em hora (`fooddf_private.expire_plans`) e devolve ao plano padrão (10 itens, sem recursos do Ilimitado) quem não pagou. Os itens excedentes ficam congelados, não são excluídos.
+- **Teste grátis**: o gatilho `restaurants_start_trial` dá 7 dias do Plano Ilimitado (`is_trial = true`) a todo restaurante novo, uma vez por e-mail (`fooddf_private.trial_grants`). Restaurantes que já existiam não ganham teste.
+- **Cronômetro**: `fooddf_restaurant_services_plans` devolve `plan_ends_at` e `plan_is_trial`; o painel mostra a contagem regressiva no topo de todas as telas e em Planos.
+- Teste do fluxo (transação desfeita): criar restaurante → teste ativo; mesmo e-mail de novo → sem teste; pagar → +30 dias; renovar → +60; troca de plano; vencimento → 10 itens; estorno → remove o plano.

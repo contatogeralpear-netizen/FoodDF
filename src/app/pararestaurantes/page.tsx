@@ -290,7 +290,7 @@ export default function RestaurantsLanding() {
               <ul className="home-hero-proof">
                 <li><Check size={16} strokeWidth={3} aria-hidden="true" />Sem comissão por pedido</li>
                 <li><Check size={16} strokeWidth={3} aria-hidden="true" />Pix na sua conta</li>
-                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Cancele quando quiser</li>
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />7 dias grátis do Plano Ilimitado</li>
               </ul>
             </div>
           </div>
