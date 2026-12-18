@@ -1066,3 +1066,41 @@ html[data-theme='dark'] .rest-services-note strong {
 }
 html[data-theme='dark'] .rest-niche-links { color: #d9c6d4; }
 html[data-theme='dark'] .rest-niche-links a { color: #ff8a4c; }
+
+/* Dores do restaurante (antes da solução) */
+.rest-pain { width: 100%; padding-block: clamp(40px, 5.5vw, 80px); }
+.rest-pain h2 { margin: 14px 0 0; font-size: clamp(28px, 3.8vw, 46px); line-height: 1.12; max-width: 24ch; }
+.rest-pain-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.rest-pain-grid article { display: grid; gap: 8px; align-content: start; padding: 22px; border-radius: 18px; background: #fff7f5; border: 1px solid #f3d4cc; }
+.rest-pain-grid article > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fde2dc; color: #b42318; }
+.rest-pain-grid h3 { margin: 4px 0 0; font-size: 19px; line-height: 1.25; }
+.rest-pain-grid p { margin: 0; line-height: 1.55; font-size: 15.5px; }
+.rest-pain-turn { display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-top: 24px; padding: 24px 28px; border-radius: 20px; background: #3f1229; color: #fff5ed; }
+.rest-pain-turn p { margin: 0; max-width: 70ch; line-height: 1.6; font-size: 17px; }
+.rest-pain-turn strong { color: #ffb07a; }
+.rest-pain-turn .rest-primary-pill { flex-shrink: 0; }
+html[data-theme='dark'] .rest-pain { color: #fff5ed; }
+html[data-theme='dark'] .rest-pain-grid article { background: #31202b; border-color: #57434d; }
+html[data-theme='dark'] .rest-pain-grid article > span { background: rgba(180, 35, 24, 0.25); color: #ff9b8f; }
+html[data-theme='dark'] .rest-pain-turn { background: #24131d; border: 1px solid #57434d; }
+@media (max-width: 1080px) { .rest-pain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .rest-pain-grid { grid-template-columns: 1fr; gap: 14px; }
+  .rest-pain-turn { flex-direction: column; align-items: stretch; padding: 20px; }
+}
+
+/* Destaque do teste grátis na seção de planos */
+.rest-trial-callout { display: flex; align-items: center; gap: 18px; margin: 4px auto 26px; max-width: 980px; padding: 20px 24px; border-radius: 20px; background: linear-gradient(135deg, #fff1e6, #fff); border: 2px solid #ffb07a; }
+.rest-trial-callout > span { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, #f25c05, #ff9a3d); color: #fff; }
+.rest-trial-callout strong { display: block; font-size: 18px; color: #3f1229; }
+.rest-trial-callout p { margin: 4px 0 0; line-height: 1.5; }
+.rest-trial-callout .rest-primary-pill { flex-shrink: 0; margin-left: auto; }
+html[data-theme='dark'] .rest-trial-callout { background: #2a1a14; border-color: #8a4a22; }
+html[data-theme='dark'] .rest-trial-callout strong { color: #ffb07a; }
+@media (max-width: 760px) {
+  .rest-trial-callout { flex-direction: column; align-items: flex-start; }
+  .rest-trial-callout .rest-primary-pill { margin-left: 0; }
+}
+.rest-pain-turn { flex-wrap: wrap; }
+.rest-pain-turn > p:first-child { flex: 1 1 520px; }
+.rest-pain-free { flex: 1 1 100%; order: 3; margin: 0; padding-top: 14px; border-top: 1px solid rgba(255, 245, 237, 0.18); font-size: 16px; line-height: 1.6; }

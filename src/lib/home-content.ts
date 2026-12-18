@@ -19,7 +19,7 @@ export const HOME_PLANS = MASTER_PLAN_OPTIONS.map(plan => ({
       ? 'Para lanchonetes e cardápios enxutos que já vendem todo dia.'
       : plan.itemLimit === 50
         ? 'Cardápio completo, com categorias, adicionais e pizzas.'
-        : 'Tudo liberado: reservas online, chat com clientes, lucro real por prato e redes sociais no cardápio.',
+        : 'Tudo liberado: garçom no celular, cozinha na tela, reservas, chat e lucro real por prato.',
   highlight: plan.itemLimit === null,
 }));
 
@@ -36,7 +36,7 @@ export const HOME_FAQ = [
   },
   {
     question: 'Quanto custa criar um cardápio digital no FOODDF?',
-    answer: `Nada para até 10 itens. Para cardápios maiores, há planos mensais opcionais: ${brl(plan20.monthlyPrice)} (até 20 itens), ${brl(plan50.monthlyPrice)} (até 50 itens) e ${brl(planUnlimited.monthlyPrice)} (itens ilimitados, com reservas, chat e gestão financeira). Os planos podem ser cancelados a qualquer momento.`,
+    answer: `Nada para até 10 itens. Para cardápios maiores, há planos mensais opcionais: ${brl(plan20.monthlyPrice)} (até 20 itens), ${brl(plan50.monthlyPrice)} (até 50 itens) e ${brl(planUnlimited.monthlyPrice)} (itens ilimitados, com garçom, cozinha, reservas, chat e gestão financeira). Sem fidelidade e sem cobrança automática.`,
   },
   {
     question: 'O cliente precisa baixar aplicativo ou criar conta?',

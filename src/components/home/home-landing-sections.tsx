@@ -177,7 +177,7 @@ export function HomeRestaurantSections() {
         <div className="hl-inner">
           <Eyebrow>Planos e preços</Eyebrow>
           <h2 id="hl-plans-title" className="hl-title hl-center">Comece grátis. Cresça sem pagar comissão.</h2>
-          <p className="hl-lead hl-center">Você só paga uma mensalidade fixa se o cardápio crescer. Comissão zero em todos os planos, e você cancela quando quiser.</p>
+          <p className="hl-lead hl-center">Você só paga um plano fixo se o cardápio crescer, sem fidelidade. Comissão zero em todos os planos.</p>
           <PlansGrid />
           <div className="hl-actions hl-center-row">
             <a className="hl-btn hl-btn-primary" href={SIGNUP_HREF}>Começar grátis agora <ArrowRight size={18} /></a>

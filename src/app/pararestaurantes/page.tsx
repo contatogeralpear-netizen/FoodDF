@@ -2,7 +2,7 @@ import { MASTER_PLAN_OPTIONS, MASTER_SERVICE_OPTIONS } from '@/lib/domain';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { WhatsAppLogo } from '@/components/whatsapp-logo';
-import { ArrowRight, Bike, Calculator, CalendarCheck, Check, ChevronRight, Menu, Pizza, Plus, QrCode, Search, Share2, ShoppingBag, TrendingUp } from 'lucide-react';
+import { Armchair, ArrowRight, Bike, Calculator, CalendarCheck, Check, ChefHat, ChevronRight, ClipboardX, ConciergeBell, Gift, Menu, MessageCircleX, Percent, Pizza, Plus, QrCode, Search, Share2, ShoppingBag, TrendingDown, TrendingUp, Trophy } from 'lucide-react';
 import CommissionCalculator from '@/components/home/commission-calculator';
 import { ComparisonTable, PlansGrid, TrustStrip } from '@/components/home/home-landing-sections';
 import SiteFooter from '@/components/footer';
@@ -17,12 +17,12 @@ export const dynamic = 'force-dynamic';
 export function generateMetadata(): Metadata {
   const title = 'Cardápio Digital Grátis para Restaurante';
   const description =
-    'Crie grátis o cardápio digital do seu restaurante: fotos, preços e adicionais, pedidos prontos no WhatsApp e Pix direto na sua conta, com 0% de comissão.';
+    'Cadastro grátis, sem pagar antes de testar: cardápio digital com pedidos no WhatsApp, Pix na sua conta, 0% de comissão, garçom no celular e cozinha organizada.';
   const image = `${siteOrigin}/images/og/pararestaurantes.jpg`;
   return {
     title,
     description,
-    keywords: ['cardápio digital grátis', 'cardápio digital para restaurante', 'cardápio online grátis', 'cardápio digital com WhatsApp', 'cardápio digital para pizzaria', 'delivery sem comissão', 'vender sem iFood', 'pedidos pelo WhatsApp'],
+    keywords: ['cardápio digital grátis', 'cardápio digital para restaurante', 'cardápio online grátis', 'cardápio digital com WhatsApp', 'cardápio digital para pizzaria', 'delivery sem comissão', 'vender sem iFood', 'pedidos pelo WhatsApp', 'sistema para garçom', 'comanda digital', 'monitor de cozinha'],
     alternates: { canonical: '/pararestaurantes' },
     robots: indexableRobots,
     openGraph: { ...ogDefaults('/pararestaurantes', title, description), images: [{ url: image, width: 1200, height: 630, alt: 'Cardápio digital do Brasa Burger no FOODDF' }] },
@@ -57,11 +57,15 @@ const PHONE_ITEMS = [
 const FAQ_LIST = [
   {
     question: 'O FOODDF é gratuito para restaurantes?',
-    answer: 'O cadastro é 100% grátis e o cardápio com até 10 itens também, sem comissão por pedido. Planos para mais itens e serviços extras são opcionais e pagos, e podem ser cancelados a qualquer momento.',
+    answer: 'Sim. O cadastro é 100% grátis e o cardápio com até 10 itens também, sem comissão por pedido. Você monta a loja, testa com clientes de verdade e só investe se quiser crescer. Planos para mais itens e serviços extras são opcionais.',
   },
   {
     question: 'Quanto custa criar um cardápio digital?',
-    answer: 'No FOODDF, nada para até 10 itens. Se precisar de mais, há planos mensais opcionais: R$ 19,90 (até 20 itens), R$ 49,90 (até 50) e R$ 119,90 (ilimitado), sempre sem comissão por pedido.',
+    answer: 'No FOODDF, nada para até 10 itens. Se precisar de mais, há planos mensais opcionais: R$ 19,90 (até 20 itens), R$ 49,90 (até 50) e R$ 119,90 (ilimitado, com garçom, cozinha, mesas e reservas), sempre sem comissão por pedido.',
+  },
+  {
+    question: 'Serve para restaurante com salão e garçom?',
+    answer: 'Sim. No plano Ilimitado, cada garçom entra pelo celular com um código próprio, abre a mesa, lança os itens e envia para a cozinha. A cozinha acompanha tudo em um tablet ou TV e avisa o garçom quando o prato fica pronto. Na hora de fechar, ele registra cartão, dinheiro ou Pix na maquininha e libera a mesa.',
   },
   {
     question: 'O FOODDF cobra comissão sobre as vendas?',
@@ -216,7 +220,7 @@ export default function RestaurantsLanding() {
   const softwareSchema = {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication',
     name: 'FOODDF', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
-    description: 'Cardápio digital para restaurantes com pedidos pelo WhatsApp, Pix direto na conta do restaurante e 0% de comissão.',
+    description: 'Cardápio digital para restaurantes com pedidos pelo WhatsApp, Pix direto na conta do restaurante, 0% de comissão, painel do garçom e monitor de cozinha.',
     url: siteOrigin + '/pararestaurantes',
     offers: MASTER_PLAN_OPTIONS.map(plan => ({ '@type': 'Offer', name: plan.shortLabel, priceCurrency: 'BRL', price: plan.monthlyPrice })),
   };
@@ -278,7 +282,7 @@ export default function RestaurantsLanding() {
                 <span>com pedidos no WhatsApp.</span>
               </h1>
               <p className="rest-hero-subtitle">
-                Coloque o cardápio no ar antes do próximo turno, receba o pedido pronto no seu WhatsApp e o Pix direto na sua conta. Até 10 itens grátis e 0% de comissão em qualquer plano.
+                Pare de pagar comissão e de perder pedido no WhatsApp. Coloque o cardápio no ar hoje, receba o pedido pronto, o Pix direto na sua conta e organize salão e cozinha no mesmo painel. Até 10 itens grátis, para sempre.
               </p>
               <div className="rest-hero-actions">
                 <a className="rest-primary-pill" href="/painel?cadastro=1">
@@ -288,15 +292,57 @@ export default function RestaurantsLanding() {
                 <a className="rest-ghost-pill" href="/restaurantes/brasa-burger">Ver cardápio de exemplo</a>
               </div>
               <ul className="home-hero-proof">
-                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Sem comissão por pedido</li>
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />0% de comissão por pedido</li>
                 <li><Check size={16} strokeWidth={3} aria-hidden="true" />Pix na sua conta</li>
-                <li><Check size={16} strokeWidth={3} aria-hidden="true" />7 dias grátis do Plano Ilimitado</li>
+                <li><Check size={16} strokeWidth={3} aria-hidden="true" />Cadastro grátis, sem cartão</li>
               </ul>
             </div>
           </div>
         </section>
 
         <TrustStrip />
+
+        <section id="dores" className="rest-pain rest-container" aria-labelledby="dores-heading">
+          <span className="rest-profit-kicker">A rotina que tira o lucro do restaurante</span>
+          <h2 id="dores-heading">Você trabalha dobrado e fica com a menor parte</h2>
+          <p className="rest-profit-lead">
+            O forno não para, a equipe corre e o movimento existe. Mesmo assim, no fim do mês, sobra pouco. Se alguma destas cenas parece
+            familiar, o problema não é falta de esforço: é a forma de vender.
+          </p>
+          <div className="rest-pain-grid">
+            <article>
+              <span aria-hidden="true"><Percent size={22} /></span>
+              <h3>A comissão come o seu lucro</h3>
+              <p>O aplicativo fica com uma parte de cada pedido e ainda guarda o contato do seu cliente. Quanto mais você vende, mais paga.</p>
+            </article>
+            <article>
+              <span aria-hidden="true"><MessageCircleX size={22} /></span>
+              <h3>Pedido bagunçado no WhatsApp</h3>
+              <p>Áudio, foto do cardápio, endereço pela metade, troco esquecido. No horário de pico, um pedido errado vira prejuízo e cliente que não volta.</p>
+            </article>
+            <article>
+              <span aria-hidden="true"><ClipboardX size={22} /></span>
+              <h3>Comanda de papel no salão</h3>
+              <p>O garçom anota errado, a cozinha não entende a letra, o prato sai atrasado e, no fim, a conta da mesa não fecha.</p>
+            </article>
+            <article>
+              <span aria-hidden="true"><TrendingDown size={22} /></span>
+              <h3>Vende muito e não sabe quanto sobra</h3>
+              <p>Sem saber o custo de cada prato, o preço é no chute. O caixa parece cheio, mas o mês fecha no aperto.</p>
+            </article>
+          </div>
+          <div className="rest-pain-turn">
+            <p>
+              <strong>O FOODDF resolve isso em um só lugar.</strong> Cardápio digital, pedido organizado no seu WhatsApp, Pix direto na sua
+              conta, garçom no celular, cozinha na tela e o lucro real de cada prato. Sem comissão e sem intermediário no seu dinheiro.
+            </p>
+            <p className="rest-pain-free">
+              <strong>E você não paga para conhecer.</strong> Enquanto muitos sistemas cobram antes mesmo de você testar, no FOODDF o cadastro é
+              grátis: você monta o cardápio, recebe pedidos reais e só depois decide se quer mais.
+            </p>
+            <a className="rest-primary-pill" href="/painel?cadastro=1">Quero vender sem comissão <ArrowRight size={18} /></a>
+          </div>
+        </section>
 
         <section className="rest-tour rest-container" aria-labelledby="tour-heading">
           <h2 id="tour-heading">Veja o FOODDF funcionando, do cardápio do cliente ao seu painel</h2>
@@ -524,6 +570,71 @@ export default function RestaurantsLanding() {
           </div>
         </section>
 
+        <section id="salao" className="rest-profit rest-container" aria-labelledby="salao-heading">
+          <span className="rest-profit-kicker">Novo: salão e cozinha</span>
+          <h2 id="salao-heading">Do salão à cozinha sem comanda de papel</h2>
+          <p className="rest-profit-lead">
+            Garçom com o pedido no celular, cozinha com tudo na tela e mesa fechada em segundos. Cada pessoa vê só o que precisa: o garçom,
+            as mesas dele; a cozinha, os pratos sem valores. E você acompanha tudo pelo painel.
+          </p>
+          <div className="rest-profit-grid">
+            <article>
+              <span aria-hidden="true"><ConciergeBell size={24} /></span>
+              <h3>Painel do garçom no celular</h3>
+              <p>
+                O garçom abre a mesa, lança os itens do cardápio com observações e envia para a cozinha com um toque. Na hora de fechar, mostra
+                o total, divide a conta, calcula o troco e registra cartão, dinheiro ou Pix na maquininha.
+              </p>
+              <ul>
+                <li>Entrada com código próprio, sem senha para decorar</li>
+                <li>Aviso com som e vibração quando o prato fica pronto</li>
+                <li>Mesa em limpeza até o garçom liberar</li>
+                <li>Exclusivo do plano Ilimitado</li>
+              </ul>
+            </article>
+            <article>
+              <span aria-hidden="true"><ChefHat size={24} /></span>
+              <h3>Cozinha organizada por ordem de chegada</h3>
+              <p>
+                Pedidos das mesas e do delivery chegam numa tela única, no tablet, no computador ou na TV, com o número da mesa ou
+                &ldquo;Delivery&rdquo; em destaque. A cozinha toca em Preparar e Pronto, e quem precisa é avisado na hora.
+              </p>
+              <ul>
+                <li>Acesso com código de 5 números, só no seu restaurante</li>
+                <li>Cor de alerta quando o pedido passa do tempo</li>
+                <li>A cozinha não vê valores nem dados de clientes</li>
+                <li>Exclusivo do plano Ilimitado</li>
+              </ul>
+            </article>
+            <article>
+              <span aria-hidden="true"><Trophy size={24} /></span>
+              <h3>Vendas e ranking da equipe</h3>
+              <p>
+                Saiba quanto cada garçom vendeu, por mesa e por produto, com data e hora. Veja os atendimentos do dia, da semana e do mês e
+                o top 3 da equipe para premiar quem mais vende.
+              </p>
+              <ul>
+                <li>Garçom fixo ou temporário, com acesso só no dia de trabalho</li>
+                <li>Exportação para planilha</li>
+                <li>Exclusivo do plano Ilimitado</li>
+              </ul>
+            </article>
+            <article>
+              <span aria-hidden="true"><Armchair size={24} /></span>
+              <h3>Mesas e reservas no mesmo mapa</h3>
+              <p>
+                Veja quais mesas estão livres, ocupadas ou em limpeza, quem está atendendo e quanto cada uma já consumiu. As reservas feitas
+                pelo cardápio entram no mesmo mapa, e o financeiro soma salão e delivery.
+              </p>
+              <ul>
+                <li>Transferência de mesa entre garçons</li>
+                <li>Vendas do salão por forma de pagamento</li>
+                <li>Exclusivo do plano Ilimitado</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
         <section id="lucro" className="rest-profit rest-container" aria-labelledby="lucro-heading">
           <span className="rest-profit-kicker">Novo no painel</span>
           <h2 id="lucro-heading">Pare de vender no escuro: saiba quanto cada pedido realmente coloca no seu bolso</h2>
@@ -621,7 +732,7 @@ export default function RestaurantsLanding() {
               </div>
               <div className="rest-panel-text">
                 <h2 id="acompanhe-heading" className="rest-display-heading">
-                  Um painel para tocar o delivery sem planilha
+                  Um painel para tocar delivery e salão sem planilha
                 </h2>
                 <p>
                   Altere pratos, fotos e preços em segundos e pause um item que acabou. No horário de pico, filtre os pedidos pendentes e
@@ -635,8 +746,16 @@ export default function RestaurantsLanding() {
               <p className="hl-eyebrow hl-center">Planos e preços</p>
               <h2 id="planos-heading" className="hl-title hl-center">Planos do cardápio digital: comece grátis</h2>
               <p className="hl-lead hl-center">
-                Todos os planos têm 0% de comissão sobre pedidos. Você só paga uma mensalidade fixa se o cardápio crescer, e cancela quando quiser.
+                Todos os planos têm 0% de comissão sobre pedidos.
               </p>
+              <div className="rest-trial-callout">
+                <span aria-hidden="true"><Gift size={24} /></span>
+                <div>
+                  <strong>Aqui você testa antes de pagar</strong>
+                  <p>Muitos sistemas cobram antes de você conhecer. No FOODDF o cadastro é grátis, sem cartão: coloque o cardápio no ar e veja os pedidos chegando.</p>
+                </div>
+                <a className="rest-primary-pill" href="/painel?cadastro=1">Cadastrar grátis agora <ArrowRight size={18} /></a>
+              </div>
               <PlansGrid />
               <p className="rest-services-note">
                 <strong>Sem tempo para montar?</strong> Serviços opcionais:{' '}
@@ -668,8 +787,8 @@ export default function RestaurantsLanding() {
               Seu cardápio no ar por <span>R$ 0.</span>
             </h2>
             <p className="rest-zero-lead">
-              Cadastre os 10 pratos que mais vendem, divulgue o link hoje e receba o próximo pedido direto no seu WhatsApp. Sem comissão, sem
-              fidelidade e sem intermediário no seu dinheiro.
+              Enquanto outros cobram antes de você testar, aqui o cadastro é grátis. Cadastre os pratos que mais vendem, divulgue o link hoje e
+              receba o próximo pedido direto no seu WhatsApp. Sem comissão, sem cartão e sem intermediário no seu dinheiro.
             </p>
             <a className="rest-primary-pill rest-bottom-pill" href="/painel?cadastro=1">
               <span>Criar meu cardápio grátis</span>
