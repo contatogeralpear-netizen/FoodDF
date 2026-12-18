@@ -19,8 +19,9 @@ export default async function StaffPage({ params }: { params: Promise<{ slug: st
   if (!/^[a-z0-9-]{1,100}$/.test(slug)) notFound();
   let restaurantName = '';
   try {
-    const { restaurant, mode } = await getCatalog(slug);
-    if (mode === 'live' && restaurant.slug === slug) restaurantName = restaurant.name;
+    const { restaurant } = await getCatalog(slug);
+    // Não depende de o restaurante estar recebendo pedidos online: o salão funciona com o delivery pausado.
+    if (restaurant.slug === slug) restaurantName = restaurant.name;
   } catch {
     restaurantName = '';
   }
