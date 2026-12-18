@@ -8,7 +8,7 @@ import { ArrowUp } from 'lucide-react';
 export default function BackToTop() {
   const pathname = usePathname() || '';
   const [visible, setVisible] = useState(false);
-  const hidden = pathname.startsWith('/painel') || pathname.startsWith('/adminmaster');
+  const hidden = pathname.startsWith('/painel') || pathname.startsWith('/adminmaster') || /^\/[^/]+\/(garcom|cozinha)\/?$/.test(pathname);
 
   useEffect(() => {
     if (hidden) return;

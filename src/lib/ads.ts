@@ -17,5 +17,7 @@ const NO_ADS_PREFIXES = ['/painel', '/paineladministativo', '/adminmaster'];
 
 export function adsAllowedOn(pathname: string | null) {
   if (!pathname) return false;
+  // Telas da equipe (garçom e cozinha): sem anúncios.
+  if (/^\/[^/]+\/(garcom|cozinha)\/?$/.test(pathname)) return false;
   return !NO_ADS_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }

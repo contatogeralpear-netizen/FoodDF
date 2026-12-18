@@ -149,5 +149,5 @@ const duplicate = (code?: string) => code === '23505';
 
 function friendly(message: string | undefined, fallback: string) {
   const m = (message || '').trim();
-  return /^(Mesa|Esta mesa|Informe)/.test(m) ? m : fallback;
+  return /^(Mesa|Esta mesa|Informe|A mesa)/.test(m) ? m : fallback;
 }

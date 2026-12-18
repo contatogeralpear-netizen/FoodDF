@@ -6,6 +6,10 @@ import { adminClient, type AdminProduct } from '@/lib/admin';
 import { money } from '@/lib/domain';
 import { orderItemCost, pct, productCost, type IngredientCosts, type ProductCosting } from '@/lib/costing';
 import type { Order } from './orders-panel';
+import { PAYMENT_LABEL, type PaymentMethod, type TableTab } from '@/lib/staff';
+
+type Channel = 'all' | 'online' | 'table';
+type TabSaleItem = { tab_id: string; product_id: string | null; product_name: string; quantity: number; total: number };
 
 type Period = 'today' | '7d' | '30d' | 'month' | 'all' | 'custom';
 const PERIODS: { id: Period; label: string }[] = [
@@ -20,6 +24,7 @@ type GroupBy = 'product' | 'category';
 
 type Line = {
   orderId: string;
+  channel: 'online' | 'table';
   day: string; // AAAA-MM-DD
   productId: string;
   name: string;
@@ -62,6 +67,9 @@ export function FinancePanel({
   onEditProduct: (p: AdminProduct) => void;
 }) {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [tableTabs, setTableTabs] = useState<TableTab[]>([]);
+  const [tableItems, setTableItems] = useState<TabSaleItem[]>([]);
+  const [channel, setChannel] = useState<Channel>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [period, setPeriod] = useState<Period>('30d');
@@ -78,6 +86,21 @@ export function FinancePanel({
     const { data, error } = await adminClient().rpc('fooddf_restaurant_orders', { rid: restaurantId });
     if (error) setError('Não foi possível carregar as vendas. Tente atualizar.');
     else setOrders(Array.isArray(data) ? (data as Order[]) : []);
+    // Vendas no salão (mesas fechadas pelos garçons). Taxa de serviço fica fora do faturamento dos produtos.
+    const db = adminClient();
+    const tabs = await db.from('table_tabs').select('*').eq('restaurant_id', restaurantId).in('status', ['closed', 'released']).order('closed_at', { ascending: false }).limit(5000);
+    const tabList = (tabs.data as TableTab[]) || [];
+    const items: TabSaleItem[] = [];
+    for (let i = 0; i < tabList.length; i += 150) {
+      const res = await db
+        .from('tab_items')
+        .select('tab_id,product_id,product_name,quantity,total')
+        .in('tab_id', tabList.slice(i, i + 150).map(t => t.id))
+        .is('cancelled_at', null);
+      if (res.data) items.push(...(res.data as TabSaleItem[]));
+    }
+    setTableTabs(tabList);
+    setTableItems(items);
     setLoading(false);
   }, [restaurantId]);
 
@@ -103,6 +126,7 @@ export function FinancePanel({
         const base = product ? productCost(product.ingredients || [], c, ingCosts).total : 0;
         out.push({
           orderId: o.id,
+          channel: 'online',
           day,
           productId: product?.id || `nome:${item.name}`,
           name: product?.name || item.name,
@@ -114,8 +138,27 @@ export function FinancePanel({
         });
       }
     }
+    const tabDay = new Map(tableTabs.map(t => [t.id, dayKey(new Date(t.closed_at || t.opened_at))]));
+    for (const item of tableItems) {
+      const day = tabDay.get(item.tab_id);
+      if (!day) continue;
+      const product = item.product_id ? productMap.get(item.product_id) : undefined;
+      const base = product ? productCost(product.ingredients || [], costs[product.id], ingCosts).total : 0;
+      out.push({
+        orderId: `mesa:${item.tab_id}`,
+        channel: 'table',
+        day,
+        productId: product?.id || `nome:${item.product_name}`,
+        name: product?.name || item.product_name,
+        category: product?.category || 'Sem categoria',
+        qty: item.quantity,
+        revenue: item.total,
+        cost: base * item.quantity,
+        hasCost: base > 0,
+      });
+    }
     return out;
-  }, [orders, onlyCompleted, productMap, costs, ingCosts]);
+  }, [orders, onlyCompleted, productMap, costs, ingCosts, tableTabs, tableItems]);
 
   const range = periodRange(period, from, to);
   const lines = useMemo(
@@ -123,10 +166,11 @@ export function FinancePanel({
       allLines.filter(
         l =>
           (!range || (l.day >= range[0] && l.day <= range[1])) &&
+          (channel === 'all' || l.channel === channel) &&
           (!category || l.category === category) &&
           (!productId || l.productId === productId)
       ),
-    [allLines, range?.[0], range?.[1], category, productId] // eslint-disable-line react-hooks/exhaustive-deps
+    [allLines, range?.[0], range?.[1], category, productId, channel] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const kpi = useMemo(() => {
@@ -198,6 +242,26 @@ export function FinancePanel({
     () => products.filter(p => !category || p.category === category).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
     [products, category]
   );
+  const salon = useMemo(() => {
+    const inRange = tableTabs.filter(t => {
+      const d = dayKey(new Date(t.closed_at || t.opened_at));
+      return !range || (d >= range[0] && d <= range[1]);
+    });
+    const byPay = new Map<PaymentMethod, { count: number; total: number }>();
+    for (const t of inRange) {
+      if (!t.payment_method) continue;
+      const cur = byPay.get(t.payment_method) || { count: 0, total: 0 };
+      cur.count += 1;
+      cur.total += t.total;
+      byPay.set(t.payment_method, cur);
+    }
+    return {
+      count: inRange.length,
+      total: inRange.reduce((s, t) => s + t.total, 0),
+      fees: inRange.reduce((s, t) => s + t.service_fee, 0),
+      byPay: [...byPay.entries()].sort((a, b) => b[1].total - a[1].total),
+    };
+  }, [tableTabs, range?.[0], range?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   const missingCost = products.filter(p => p.active && !productCost(p.ingredients || [], costs[p.id], ingCosts).total);
 
   return (
@@ -271,6 +335,14 @@ export function FinancePanel({
               ))}
             </select>
           </label>
+          <label className="field">
+            <span>Canal</span>
+            <select value={channel} onChange={e => setChannel(e.target.value as Channel)}>
+              <option value="all">Delivery, retirada e mesas</option>
+              <option value="online">Só delivery e retirada</option>
+              <option value="table">Só mesas (garçons)</option>
+            </select>
+          </label>
           <label className="finance-check">
             <input type="checkbox" checked={onlyCompleted} onChange={e => setOnlyCompleted(e.target.checked)} />
             Só pedidos concluídos
@@ -293,9 +365,35 @@ export function FinancePanel({
               note="Faturamento menos o custo"
             />
             <Kpi Icon={Percent} tone={kpi.margin < 20 ? 'warn' : 'good'} label="Margem média" value={kpi.revenue ? pct(kpi.margin) : '—'} note="Lucro sobre o faturamento" />
-            <Kpi Icon={ShoppingBag} label="Pedidos" value={String(kpi.orders)} note="Cancelados ficam de fora" />
+            <Kpi Icon={ShoppingBag} label="Pedidos e mesas" value={String(kpi.orders)} note="Cancelados ficam de fora" />
             <Kpi Icon={Receipt} label="Ticket médio" value={money(Math.round(kpi.ticket))} note="Faturamento por pedido" />
           </div>
+
+          {salon.count > 0 && channel !== 'online' && (
+            <section className="admin-card finance-salon">
+              <div className="admin-section-title">
+                <h2>Vendas no salão (mesas dos garçons)</h2>
+              </div>
+              <p className="admin-muted">
+                {salon.count} {salon.count === 1 ? 'mesa fechada' : 'mesas fechadas'} · <b>{money(salon.total)}</b> recebidos
+                {salon.fees > 0 && <> · {money(salon.fees)} de taxa de serviço (fora do faturamento dos produtos)</>}
+              </p>
+              <ul className="finance-bars">
+                {salon.byPay.map(([method, v]) => (
+                  <li key={method}>
+                    <div>
+                      <span>
+                        {PAYMENT_LABEL[method]} ({v.count})
+                      </span>
+                      <strong>{money(v.total)}</strong>
+                    </div>
+                    <i style={{ width: `${salon.total ? Math.max(2, (v.total / salon.total) * 100) : 0}%` }} />
+                    <small>{salon.total ? pct((v.total / salon.total) * 100) : ''}</small>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {(kpi.noCostRevenue > 0 || missingCost.length > 0) && (
             <div className="finance-warning">

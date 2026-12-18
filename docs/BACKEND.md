@@ -103,3 +103,16 @@ Inatividade: contas de restaurante sem acesso ao painel por 6 meses são excluí
 `tests/admin-flow.spec.ts` usa APIs simuladas e isoladas para validar a interface em desktop/celular, inclusive fotos, adicionais, salvamento, troca de restaurante e planos. Esses testes não comprovam entrega de e-mail nem uma sessão autenticada real de ponta a ponta.
 
 Referências: [RLS no Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security), [chaves de API](https://supabase.com/docs/guides/getting-started/api-keys), [arquivos privados e URLs assinadas](https://supabase.com/docs/guides/storage/serving/downloads).
+
+## Garçons, mesas e cozinha (plano Ilimitado)
+
+Migrações: `20261218090000_waiters_kitchen.sql` e `20261218100000_kitchen_numeric_code.sql` (aplicadas no projeto FoodDF em 18/12/2026).
+
+- **Rotas da equipe**: `/{slug}/garcom` (painel do garçom, celular) e `/{slug}/cozinha` (monitor da cozinha, tablet/TV). `/{slug}/garçom` redireciona para `/garcom`. As duas saem com `noindex` e `no-store`, sem anúncios.
+- **Login da equipe**: garçom entra com o código próprio (6 a 12 letras e números); a cozinha entra com o código de **5 números** gerado em Pedidos → Cozinha. O código só vale no endereço do próprio restaurante. Garçom e cozinha não são usuários do Supabase Auth: o servidor cria a sessão em cookie httpOnly (`fooddf_garcom`, caminho `/api/garcom`; `fooddf_cozinha`, caminho `/api/cozinha`) e o banco guarda só o hash SHA-256 do token.
+- **APIs**: `GET/POST /api/garcom` e `GET/POST /api/cozinha`. Todas as RPCs da equipe são só `service_role` e precisam de `SUPABASE_SECRET_KEY` no servidor (sem ela, as APIs respondem 503). Os preços dos itens lançados pelo garçom são calculados no servidor (`priceOrder`).
+- **Isolamento**: o garçom vê só as próprias mesas e pedidos, sem telefones ou endereços de clientes; a cozinha não recebe preços; o dono lê tudo do próprio restaurante pelo RLS (`can_manage`). Teste: `tests/waiter-security.sql` (transação desfeita no final).
+- **Proteção contra adivinhação de código**: limite por IP no servidor (10 tentativas/min) e por restaurante no banco (30 erros a cada 10 min).
+- **Cozinha e pedidos**: "Confirmar e iniciar preparo" (status `preparing`) cria o ticket da cozinha pelo gatilho `orders_kitchen_sync`; a cozinha marcar "Pronto" muda o pedido para `ready`. Avisos de pronto: o garçom recebe som, vibração e notificação; o dono recebe na hora para delivery/retirada, e para mesa só se o garçom não retirar em 5 minutos.
+- **Fechar mesa**: registra Cartão, Dinheiro ou Pix (pagamento feito fora do sistema, na maquininha; não há QR de Pix), taxa de serviço opcional e divisão da conta; a mesa fica "Em limpeza" até o garçom (ou o dono) clicar em Liberar mesa.
+- **Dia de operação**: começa às 06:00 de Brasília. Garçom temporário só entra no dia em que estiver em "Trabalha hoje" e perde o acesso às 06:00 do dia seguinte.

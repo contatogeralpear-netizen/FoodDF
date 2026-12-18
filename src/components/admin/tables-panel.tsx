@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   Armchair,
   CalendarClock,
@@ -39,6 +39,9 @@ import {
   type TableState,
 } from '@/lib/tables';
 import type { TableDraft, useTables } from './use-tables';
+import { adminClient } from '@/lib/admin';
+import { money } from '@/lib/domain';
+import { PAYMENT_LABEL, type TableTab } from '@/lib/staff';
 
 type TablesApi = ReturnType<typeof useTables>;
 type View = 'now' | 'plan';
@@ -179,7 +182,7 @@ export function TablesPanel({
         </div>
 
         <div className="tables-legend" aria-hidden="true">
-          {(['free', 'reserved', 'occupied', 'inactive'] as TableState[]).map(s => (
+          {(['free', 'reserved', 'occupied', 'cleaning', 'inactive'] as TableState[]).map(s => (
             <span key={s} className={`is-${s}`}>
               <i /> {TABLE_STATE_LABEL[s]}
             </span>
@@ -623,6 +626,15 @@ function TableActionModal({
           </div>
         )}
 
+        {state === 'cleaning' && (
+          <div className="tables-modal-box is-cleaning">
+            <strong>Conta fechada pelo garçom</strong>
+            <span>A mesa está em limpeza. Quando estiver pronta, clique em Liberar mesa.</span>
+          </div>
+        )}
+
+        {(state === 'occupied' || state === 'cleaning') && <TableTabInfo tableId={table.id} />}
+
         {state !== 'inactive' && (
           <div className="tables-modal-reservations">
             <h3>
@@ -643,7 +655,7 @@ function TableActionModal({
         )}
 
         <div className="tables-modal-actions">
-          {state === 'occupied' ? (
+          {state === 'occupied' || state === 'cleaning' ? (
             <button type="button" className="button primary" onClick={onRelease}>
               <Check size={16} /> Liberar mesa
             </button>
@@ -689,7 +701,7 @@ function TableActionModal({
           <button
             type="button"
             className="text-button tables-delete"
-            onClick={() => (state === 'occupied' ? setErr('Libere a mesa antes de excluir.') : setConfirmDelete(true))}
+            onClick={() => (state === 'occupied' || state === 'cleaning' ? setErr('Libere a mesa antes de excluir.') : setConfirmDelete(true))}
           >
             <Trash2 size={14} /> Excluir mesa
           </button>
@@ -1181,6 +1193,45 @@ function BulkDeleteModal({
           <RotateCcw size={14} /> Voltar
         </button>
       </section>
+    </div>
+  );
+}
+
+/** Conta do garçom na mesa (comanda aberta ou fechada aguardando limpeza). Lida pelo RLS do dono. */
+function TableTabInfo({ tableId }: { tableId: string }) {
+  const [tab, setTab] = useState<TableTab | null>(null);
+  const [items, setItems] = useState<{ product_name: string; quantity: number; total: number }[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const db = adminClient();
+      const { data } = await db.from('table_tabs').select('*').eq('table_id', tableId).in('status', ['open', 'closed']).maybeSingle();
+      if (!alive || !data) return;
+      setTab(data as TableTab);
+      const res = await db.from('tab_items').select('product_name,quantity,total').eq('tab_id', (data as TableTab).id).is('cancelled_at', null).order('created_at');
+      if (alive && res.data) setItems(res.data as typeof items);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [tableId]);
+  if (!tab) return null;
+  const consumed = items.reduce((s, i) => s + i.total, 0);
+  return (
+    <div className="tables-modal-tab">
+      <strong>
+        Garçom: {tab.waiter_name || '—'} · {tab.status === 'open' ? `consumo ${money(consumed)}` : `fechada em ${money(tab.total)}${tab.payment_method ? ` (${PAYMENT_LABEL[tab.payment_method]})` : ''}`}
+      </strong>
+      {items.length > 0 && (
+        <ul>
+          {items.map((i, n) => (
+            <li key={n}>
+              {i.quantity}× {i.product_name} <b>{money(i.total)}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+      {tab.status === 'open' && <small>Para trocar o garçom desta mesa, use Garçons → Equipe → Mesas abertas agora.</small>}
     </div>
   );
 }

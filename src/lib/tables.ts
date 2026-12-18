@@ -19,6 +19,8 @@ export type RestaurantTable = {
   occupied_guests: number | null;
   occupied_name: string;
   occupied_reservation_id: string | null;
+  /** Mesa fechada pelo garçom, aguardando limpeza (volta a Livre em "Liberar mesa"). */
+  cleaning_since?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -35,12 +37,13 @@ export type TableSession = {
   ended_at: string | null;
 };
 
-export type TableState = 'free' | 'reserved' | 'occupied' | 'inactive';
+export type TableState = 'free' | 'reserved' | 'occupied' | 'cleaning' | 'inactive';
 
 export const TABLE_STATE_LABEL: Record<TableState, string> = {
   free: 'Livre',
   reserved: 'Reservada',
   occupied: 'Ocupada',
+  cleaning: 'Em limpeza',
   inactive: 'Desativada',
 };
 
@@ -92,6 +95,7 @@ export function laterTodayFor(table: RestaurantTable, reservations: Reservation[
 
 export function tableState(table: RestaurantTable, reservations: Reservation[], now: Date): TableState {
   if (!table.active) return 'inactive';
+  if (table.cleaning_since) return 'cleaning';
   if (table.occupied_since) return 'occupied';
   return upcomingReservationFor(table, reservations, now) ? 'reserved' : 'free';
 }

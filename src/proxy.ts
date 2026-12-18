@@ -61,6 +61,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
+  // Painel do garçom: aceita o endereço com "ç" e maiúsculas (fooddf.com.br/restaurante/garçom).
+  const staffMatch = /^\/([a-z0-9-]{1,100})\/(gar(?:c|ç|%c3%a7)om|cozinha)\/?$/i.exec(pathname);
+  if (staffMatch) {
+    const canonical = `/${staffMatch[1].toLowerCase()}/${staffMatch[2].toLowerCase() === 'cozinha' ? 'cozinha' : 'garcom'}`;
+    if (canonical !== pathname) {
+      url.pathname = canonical;
+      return NextResponse.redirect(url, 308);
+    }
+  }
+
   const response = NextResponse.next();
 
   // 2. Cabeçalhos de segurança e privacidade essenciais
@@ -74,7 +84,8 @@ export function proxy(request: NextRequest) {
   const isPrivateRoute =
     pathname.startsWith('/painel') ||
     pathname.startsWith('/adminmaster') ||
-    pathname.startsWith('/api/');
+    pathname.startsWith('/api/') ||
+    Boolean(staffMatch);
 
   const isDemoRoute = pathname === '/restaurantes/brasa-burger';
 

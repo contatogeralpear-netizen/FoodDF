@@ -79,6 +79,28 @@ export const FINANCE_LOCK = {
   ],
 };
 
+export const KITCHEN_LOCK = {
+  title: 'Tela da cozinha organizada por ordem de chegada',
+  lead: 'Cada pedido confirmado e cada pedido dos garçons aparece na tela da cozinha, com mesa ou DELIVERY em destaque, cronômetro e aviso de pronto. Disponível somente no plano Ilimitado.',
+  benefits: [
+    'Colunas Novos, Em preparo e Prontos, com som a cada pedido novo',
+    'Monitor da cozinha em tablet ou TV com código próprio, sem expor o seu painel',
+    'Aviso de pronto para você (delivery) ou para o garçom da mesa',
+    'Cliente acompanha o pedido sendo embalado no rastreio',
+  ],
+};
+
+export const WAITERS_LOCK = {
+  title: 'Garçons com painel próprio no celular',
+  lead: 'Cada garçom entra com um código, abre a mesa, lança os pedidos pelo seu cardápio e envia direto para a cozinha. Você acompanha vendas, atendimentos e o ranking da equipe. Disponível somente no plano Ilimitado.',
+  benefits: [
+    'Garçons fixos ou temporários, com código de acesso e escala do dia',
+    'Vendas por mesa e por produto, com dia e horário',
+    'Atendimentos do dia, da semana e do mês e ranking dos 3 melhores',
+    'Fechamento da mesa com Cartão, Dinheiro ou Pix e mesa liberada para o próximo cliente',
+  ],
+};
+
 export const COSTS_LOCK = {
   title: 'Custos e margem de lucro',
   lead: 'Informe quanto paga em ingredientes, embalagem, energia, gás e mão de obra, e o FOODDF calcula o custo real, sugere o preço ideal e mostra sua margem. Disponível somente no plano Ilimitado.',

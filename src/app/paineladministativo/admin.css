@@ -7315,3 +7315,11 @@ html[data-theme='dark'] .reservations-guide-steps li { background: #1b1219; bord
 html[data-theme='dark'] .reservations-guide-steps p { color: #c9b6c4; }
 html[data-theme='dark'] .reservations-guide-steps .text-button { color: #fb923c; }
 html[data-theme='dark'] .reservations-guide-num { background: rgba(249, 115, 22, .18); color: #fb923c; }
+
+/* Mesa fechada pelo garçom, aguardando limpeza */
+.is-cleaning { --t-color: #7c3aed; --t-soft: #f1eaff; }
+html[data-theme='dark'] .is-cleaning { --t-soft: rgba(124, 58, 237, .2); --t-color: #c4b5fd; }
+.tables-modal-tab { display: grid; gap: 6px; padding: 12px 14px; border-radius: 13px; border: 1px dashed var(--t-color, #ff5900); font-size: 13px; }
+.tables-modal-tab ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.tables-modal-tab li { display: flex; justify-content: space-between; gap: 10px; }
+.tables-modal-tab small { color: var(--muted, #856b80); }
